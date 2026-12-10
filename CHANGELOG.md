@@ -4,6 +4,14 @@ All notable changes to Fluentify will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+# [3.1.2] - 2026-12-10
+
+## Changed
+
+- Update the build-time Graphify bootstrap to `1.3.2` and Valuify to `1.11.2`.
+- Raise the `System.Collections.Immutable` minimum to `10.0.16`, retaining the exclusive `11.0.0` upper bound.
+- Update `MooVC.Syntax.CSharp` to `10.1.1`, `SonarAnalyzer.CSharp` to `10.38.0.16364`, and `TUnit` to `1.91.0`.
+
 # [3.1.1] - 2026-11-24
 
 ## Fixed
