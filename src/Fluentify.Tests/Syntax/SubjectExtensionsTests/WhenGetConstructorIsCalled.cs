@@ -1,6 +1,7 @@
 namespace Fluentify.Syntax.SubjectExtensionsTests;
 
 using Fluentify.Model;
+using static Fluentify.Syntax.SubjectExtensions_Resources;
 
 public sealed class WhenGetConstructorIsCalled
 {
@@ -13,7 +14,7 @@ public sealed class WhenGetConstructorIsCalled
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("subject");
-        exception.Message.ShouldStartWith(SubjectExtensions_GetConstructor_Resources.GetConstructorSubjectRequired);
+        exception.Message.ShouldStartWith(GetConstructorSubjectRequired);
     }
 
     [Test]
@@ -32,7 +33,7 @@ public sealed class WhenGetConstructorIsCalled
 
         // Assert
         InvalidOperationException exception = act.ShouldThrow<InvalidOperationException>();
-        exception.Message.ShouldBe(string.Format(SubjectExtensions_GetConstructor_Resources.ConstructorNestingUnsupported, Declaration));
+        exception.Message.ShouldBe(string.Format(ConstructorNestingUnsupported, Declaration));
     }
 
     [Test]

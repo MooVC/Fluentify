@@ -1,6 +1,7 @@
 ﻿namespace Fluentify.Semantics.IPropertySymbolExtensionsTests;
 
 using Microsoft.CodeAnalysis;
+using static Fluentify.Semantics.IPropertySymbolExtensions_Resources;
 
 public sealed class WhenGetParameterIsCalled
 {
@@ -13,7 +14,7 @@ public sealed class WhenGetParameterIsCalled
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("property");
-        exception.Message.ShouldStartWith(IPropertySymbolExtensions_GetParameter_Resources.GetParameterPropertyRequired);
+        exception.Message.ShouldStartWith(GetParameterPropertyRequired);
     }
 
     [Test]

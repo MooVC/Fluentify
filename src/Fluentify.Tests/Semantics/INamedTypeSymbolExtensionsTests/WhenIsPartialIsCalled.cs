@@ -1,6 +1,7 @@
 namespace Fluentify.Semantics.INamedTypeSymbolExtensionsTests;
 
 using Microsoft.CodeAnalysis;
+using static Fluentify.Semantics.INamedTypeSymbolExtensions_Resources;
 
 public sealed class WhenIsPartialIsCalled
 {
@@ -13,7 +14,7 @@ public sealed class WhenIsPartialIsCalled
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("symbol");
-        exception.Message.ShouldStartWith(INamedTypeSymbolExtensions_IsPartial_Resources.IsPartialSymbolRequired);
+        exception.Message.ShouldStartWith(IsPartialSymbolRequired);
     }
 
     [Test]
@@ -25,6 +26,6 @@ public sealed class WhenIsPartialIsCalled
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("nesting");
-        exception.Message.ShouldStartWith(INamedTypeSymbolExtensions_IsPartial_Resources.IsPartialNestingRequired);
+        exception.Message.ShouldStartWith(IsPartialNestingRequired);
     }
 }

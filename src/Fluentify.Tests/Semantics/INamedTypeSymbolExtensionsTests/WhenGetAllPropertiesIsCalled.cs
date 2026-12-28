@@ -2,6 +2,7 @@ namespace Fluentify.Semantics.INamedTypeSymbolExtensionsTests;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using static Fluentify.Semantics.INamedTypeSymbolExtensions_Resources;
 
 public sealed class WhenGetAllPropertiesIsCalled
 {
@@ -14,7 +15,7 @@ public sealed class WhenGetAllPropertiesIsCalled
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("symbol");
-        exception.Message.ShouldStartWith(INamedTypeSymbolExtensions_GetAllProperties_Resources.GetAllPropertiesSymbolRequired);
+        exception.Message.ShouldStartWith(GetAllPropertiesSymbolRequired);
     }
 
     [Test]
@@ -26,6 +27,6 @@ public sealed class WhenGetAllPropertiesIsCalled
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("compilation");
-        exception.Message.ShouldStartWith(INamedTypeSymbolExtensions_GetAllProperties_Resources.GetAllPropertiesCompilationRequired);
+        exception.Message.ShouldStartWith(GetAllPropertiesCompilationRequired);
     }
 }

@@ -3,10 +3,8 @@ namespace Fluentify.Semantics;
 using Fluentify.Syntax;
 using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
+using static Fluentify.Semantics.ITypeSymbolExtensions_Resources;
 
-/// <summary>
-/// Provides extensions relating to <see cref="ITypeSymbol"/>.
-/// </summary>
 internal static partial class ITypeSymbolExtensions
 {
     /// <summary>
@@ -17,7 +15,7 @@ internal static partial class ITypeSymbolExtensions
     /// <returns>True if initialization expressions can be resolved, otherwise False.</returns>
     public static bool TryGetInitialization(this ITypeSymbol type, out string initialization)
     {
-        _ = type.MustNotBeNull(message: ITypeSymbolExtensions_TryGetInitialization_Resources.TryGetInitializationTypeRequired);
+        _ = type.MustNotBeNull(message: TryGetInitializationTypeRequired);
 
         initialization = string.Empty;
 

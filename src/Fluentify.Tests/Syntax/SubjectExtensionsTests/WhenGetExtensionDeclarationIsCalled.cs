@@ -2,6 +2,7 @@ namespace Fluentify.Syntax.SubjectExtensionsTests;
 
 using Fluentify.Model;
 using MooVC.Syntax.CSharp;
+using static Fluentify.Syntax.SubjectExtensions_Resources;
 using Generic = Fluentify.Model.Generic;
 
 public sealed class WhenGetExtensionDeclarationIsCalled
@@ -15,7 +16,7 @@ public sealed class WhenGetExtensionDeclarationIsCalled
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("subject");
-        exception.Message.ShouldStartWith(SubjectExtensions_GetExtensionDeclaration_Resources.GetExtensionDeclarationSubjectRequired);
+        exception.Message.ShouldStartWith(GetExtensionDeclarationSubjectRequired);
     }
 
     [Test]
@@ -27,7 +28,7 @@ public sealed class WhenGetExtensionDeclarationIsCalled
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("name");
-        exception.Message.ShouldStartWith(SubjectExtensions_GetExtensionDeclaration_Resources.GetExtensionDeclarationNameRequired);
+        exception.Message.ShouldStartWith(GetExtensionDeclarationNameRequired);
     }
 
     [Test]
@@ -41,7 +42,7 @@ public sealed class WhenGetExtensionDeclarationIsCalled
         // Assert
         ArgumentException exception = act.ShouldThrow<ArgumentException>();
         exception.ParamName.ShouldBe("name");
-        exception.Message.ShouldStartWith(SubjectExtensions_GetExtensionDeclaration_Resources.GetExtensionDeclarationNameRequired);
+        exception.Message.ShouldStartWith(GetExtensionDeclarationNameRequired);
     }
 
     [Test]

@@ -111,7 +111,7 @@ public static partial class Classes
 
                     if (subject.Attributes != null)
                     {
-                        value = global::System.Linq.Enumerable.ToArray(global::System.Linq.Enumerable.Union(subject.Attributes, values));
+                        value = global::System.Linq.Enumerable.ToArray(global::System.Linq.Enumerable.Concat(subject.Attributes, values));
                     }
 
                     global::Fluentify.Internal.Extensions.ThrowIfNull(value, "value");

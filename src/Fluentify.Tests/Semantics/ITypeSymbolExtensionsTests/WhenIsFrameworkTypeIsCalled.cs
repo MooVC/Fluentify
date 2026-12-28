@@ -4,6 +4,7 @@ using System.Collections.Immutable;
 using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using static Fluentify.Semantics.ITypeSymbolExtensions_Resources;
 
 public sealed class WhenIsFrameworkTypeIsCalled
 {
@@ -18,7 +19,7 @@ public sealed class WhenIsFrameworkTypeIsCalled
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("type");
-        exception.Message.ShouldStartWith(ITypeSymbolExtensions_IsFrameworkType_Resources.IsFrameworkTypeTypeRequired);
+        exception.Message.ShouldStartWith(IsFrameworkTypeTypeRequired);
     }
 
     [Test]

@@ -2,6 +2,7 @@
 
 using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
+using static Fluentify.Semantics.ISymbolExtensions_Resources;
 
 /// <summary>
 /// Provides extensions relating to <see cref="ISymbol"/>.
@@ -18,8 +19,8 @@ internal static partial class ISymbolExtensions
     /// </returns>
     public static AttributeData? GetAttribute(this ISymbol symbol, string name)
     {
-        _ = symbol.MustNotBeNull(message: ISymbolExtensions_GetAttribute_Resources.GetAttributeSymbolRequired);
-        _ = name.MustNotBeNullOrWhiteSpace(message: ISymbolExtensions_GetAttribute_Resources.GetAttributeNameRequired);
+        _ = symbol.MustNotBeNull(message: GetAttributeSymbolRequired);
+        _ = name.MustNotBeNullOrWhiteSpace(message: GetAttributeNameRequired);
 
         return symbol
             .GetAttributes()

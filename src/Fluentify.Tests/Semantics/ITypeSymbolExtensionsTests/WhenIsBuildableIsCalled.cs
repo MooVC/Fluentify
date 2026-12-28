@@ -3,6 +3,7 @@
 using Fluentify.Semantics;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using static Fluentify.Semantics.ITypeSymbolExtensions_Resources;
 
 public sealed class WhenIsBuildableIsCalled
 {
@@ -55,7 +56,7 @@ public sealed class WhenIsBuildableIsCalled
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("type");
-        exception.Message.ShouldStartWith(ITypeSymbolExtensions_IsBuildable_Resources.IsBuildableTypeRequired);
+        exception.Message.ShouldStartWith(IsBuildableTypeRequired);
     }
 
     [Test]
@@ -67,7 +68,7 @@ public sealed class WhenIsBuildableIsCalled
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("compilation");
-        exception.Message.ShouldStartWith(ITypeSymbolExtensions_IsBuildable_Resources.IsBuildableCompilationRequired);
+        exception.Message.ShouldStartWith(IsBuildableCompilationRequired);
     }
 
     [Test]

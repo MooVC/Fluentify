@@ -4,10 +4,8 @@ using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
 
 using static Fluentify.FluentifyAttributeGenerator;
+using static Fluentify.Semantics.INamedTypeSymbolExtensions_Resources;
 
-/// <summary>
-/// Provides extensions relating to <see cref="INamedTypeSymbol"/>.
-/// </summary>
 internal static partial class INamedTypeSymbolExtensions
 {
     /// <summary>
@@ -17,7 +15,7 @@ internal static partial class INamedTypeSymbolExtensions
     /// <returns>True if the Fluentify attribute is present on the <paramref name="symbol"/>, otherwise False.</returns>
     public static bool HasFluentify(this INamedTypeSymbol symbol)
     {
-        _ = symbol.MustNotBeNull(message: INamedTypeSymbolExtensions_HasFluentify_Resources.HasFluentifySymbolRequired);
+        _ = symbol.MustNotBeNull(message: HasFluentifySymbolRequired);
 
         return symbol.HasAttribute(Name);
     }

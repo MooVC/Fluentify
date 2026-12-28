@@ -3,10 +3,8 @@ namespace Fluentify.Semantics;
 using System;
 using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
+using static Fluentify.Semantics.ITypeSymbolExtensions_Resources;
 
-/// <summary>
-/// Provides extensions relating to <see cref="ITypeSymbol"/>.
-/// </summary>
 internal static partial class ITypeSymbolExtensions
 {
     private static readonly HashSet<SpecialType> _exclusions =
@@ -35,7 +33,7 @@ internal static partial class ITypeSymbolExtensions
     /// <returns>True if the <paramref name="type"/> is defined within the base class library, otherwise False.</returns>
     public static bool IsFrameworkType(this ITypeSymbol type)
     {
-        _ = type.MustNotBeNull(message: ITypeSymbolExtensions_IsFrameworkType_Resources.IsFrameworkTypeTypeRequired);
+        _ = type.MustNotBeNull(message: IsFrameworkTypeTypeRequired);
 
         if (type is INamedTypeSymbol named
             && named.ConstructedFrom.SpecialType == SpecialType.System_Nullable_T

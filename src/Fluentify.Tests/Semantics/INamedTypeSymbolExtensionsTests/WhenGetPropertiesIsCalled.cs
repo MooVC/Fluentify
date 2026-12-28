@@ -4,6 +4,7 @@ using Fluentify.Model;
 using Fluentify.Semantics;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using static Fluentify.Semantics.INamedTypeSymbolExtensions_Resources;
 
 public sealed class WhenGetPropertiesIsCalled
 {
@@ -154,7 +155,7 @@ public sealed class WhenGetPropertiesIsCalled
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("symbol");
-        exception.Message.ShouldStartWith(INamedTypeSymbolExtensions_GetProperties_Resources.GetPropertiesSymbolRequired);
+        exception.Message.ShouldStartWith(GetPropertiesSymbolRequired);
     }
 
     [Test]
@@ -166,7 +167,7 @@ public sealed class WhenGetPropertiesIsCalled
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("compilation");
-        exception.Message.ShouldStartWith(INamedTypeSymbolExtensions_GetProperties_Resources.GetPropertiesCompilationRequired);
+        exception.Message.ShouldStartWith(GetPropertiesCompilationRequired);
     }
 
     [Test]

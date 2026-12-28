@@ -3,6 +3,7 @@
 using Fluentify.Model;
 using Fluentify.Semantics;
 using Microsoft.CodeAnalysis;
+using static Fluentify.Semantics.INamedTypeSymbolExtensions_Resources;
 
 public sealed class WhenGetGenericsIsCalled
 {
@@ -15,7 +16,7 @@ public sealed class WhenGetGenericsIsCalled
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("symbol");
-        exception.Message.ShouldStartWith(INamedTypeSymbolExtensions_GetGenerics_Resources.GetGenericsSymbolRequired);
+        exception.Message.ShouldStartWith(GetGenericsSymbolRequired);
     }
 
     [Test]

@@ -4,6 +4,7 @@ using System.Collections.Immutable;
 using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using static Fluentify.Semantics.IPropertySymbolExtensions_Resources;
 
 public sealed class WhenTryGetInitializationIsCalled
 {
@@ -24,7 +25,7 @@ public sealed class WhenTryGetInitializationIsCalled
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("property");
-        exception.Message.ShouldStartWith(IPropertySymbolExtensions_GetInitialization_Resources.TryGetInitializationPropertyRequired);
+        exception.Message.ShouldStartWith(TryGetInitializationPropertyRequired);
     }
 
     [Test]

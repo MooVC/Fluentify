@@ -4,10 +4,8 @@ using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
 
 using static Fluentify.IgnoreAttributeGenerator;
+using static Fluentify.Semantics.IPropertySymbolExtensions_Resources;
 
-/// <summary>
-/// Provides extensions relating to <see cref="IPropertySymbol"/>.
-/// </summary>
 internal static partial class IPropertySymbolExtensions
 {
     /// <summary>
@@ -17,7 +15,7 @@ internal static partial class IPropertySymbolExtensions
     /// <returns>True if the Ignore attribute is present on the <paramref name="property"/>, otherwise False.</returns>
     public static bool HasIgnore(this IPropertySymbol property)
     {
-        _ = property.MustNotBeNull(message: IPropertySymbolExtensions_HasIgnore_Resources.HasIgnorePropertyRequired);
+        _ = property.MustNotBeNull(message: HasIgnorePropertyRequired);
 
         return property.HasAttribute(Name);
     }

@@ -4,10 +4,8 @@ using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using static Fluentify.Syntax.TypeDeclarationSyntaxExtensions_Resources;
 
-/// <summary>
-/// Provides extensions relating to <see cref="TypeDeclarationSyntax"/>.
-/// </summary>
 internal static partial class TypeDeclarationSyntaxExtensions
 {
     /// <summary>
@@ -17,7 +15,7 @@ internal static partial class TypeDeclarationSyntaxExtensions
     /// <returns>True if the partial keyword is present on the <paramref name="syntax"/>, otherwise False.</returns>
     public static bool IsPartial(this TypeDeclarationSyntax syntax)
     {
-        _ = syntax.MustNotBeNull(message: TypeDeclarationSyntaxExtensions_IsPartial_Resources.IsPartialSyntaxRequired);
+        _ = syntax.MustNotBeNull(message: IsPartialSyntaxRequired);
 
         return syntax.Modifiers.Any(modifier => modifier.IsKind(SyntaxKind.PartialKeyword));
     }

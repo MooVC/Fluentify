@@ -132,7 +132,7 @@ public static partial class Records
 
                     if (subject.Attributes != null)
                     {
-                        value = global::System.Linq.Enumerable.ToArray(global::System.Linq.Enumerable.Union(subject.Attributes, values));
+                        value = global::System.Linq.Enumerable.ToArray(global::System.Linq.Enumerable.Concat(subject.Attributes, values));
                     }
 
                     return subject with

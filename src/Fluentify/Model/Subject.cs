@@ -23,6 +23,12 @@ internal sealed partial class Subject
     public Accessibility Accessibility { get; set; }
 
     /// <summary>
+    /// Gets or sets the arguments passed to a positional record's primary constructor in declaration order.
+    /// </summary>
+    [Traverse(Scope = TraverseScope.None)]
+    public IReadOnlyList<string> ConstructorArguments { get; set; } = [];
+
+    /// <summary>
     /// Gets or sets the generic parameters associated with the subject.
     /// </summary>
     /// <value>

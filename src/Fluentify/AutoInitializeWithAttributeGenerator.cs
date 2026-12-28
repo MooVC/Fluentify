@@ -4,6 +4,7 @@ using System.Text;
 using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Text;
+using static Fluentify.AutoInitializeWithAttributeGenerator_Resources;
 
 /// <summary>
 /// Generates the AutoInitializeWith attribute, used to denote the static member to call when automatically instantiating a type.
@@ -31,7 +32,7 @@ public sealed class AutoInitializeWithAttributeGenerator
     /// <inheritdoc/>
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
-        _ = context.MustNotBeDefault(message: AutoInitializeWithAttributeGenerator_Resources.InitializeContextRequired);
+        _ = context.MustNotBeDefault(message: InitializeContextRequired);
 
         context.RegisterPostInitializationOutput(Generate);
     }

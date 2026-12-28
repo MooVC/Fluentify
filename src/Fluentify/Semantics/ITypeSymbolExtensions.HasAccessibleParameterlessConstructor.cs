@@ -2,6 +2,7 @@
 
 using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
+using static Fluentify.Semantics.ITypeSymbolExtensions_Resources;
 
 /// <summary>
 /// Provides extensions relating to <see cref="ITypeSymbol"/>.
@@ -28,8 +29,8 @@ internal static partial class ITypeSymbolExtensions
     /// <returns>True if the <paramref name="type"/> adheres to the new() constraint, otherwise False.</returns>
     public static bool HasAccessibleParameterlessConstructor(this ITypeSymbol type, Compilation compilation, out bool isInternal)
     {
-        _ = type.MustNotBeNull(message: ITypeSymbolExtensions_HasAccessibleParameterlessConstructor_Resources.HasAccessibleParameterlessConstructorTypeRequired);
-        _ = compilation.MustNotBeNull(message: ITypeSymbolExtensions_HasAccessibleParameterlessConstructor_Resources.HasAccessibleParameterlessConstructorCompilationRequired);
+        _ = type.MustNotBeNull(message: HasAccessibleParameterlessConstructorTypeRequired);
+        _ = compilation.MustNotBeNull(message: HasAccessibleParameterlessConstructorCompilationRequired);
 
         isInternal = SymbolEqualityComparer.Default.Equals(compilation.Assembly, type.ContainingAssembly);
 

@@ -6,6 +6,7 @@ using System.Threading;
 using Fluentify.Model;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using static Fluentify.Semantics.IPropertySymbolExtensions_Resources;
 
 public sealed class WhenGetKindIsCalled
 {
@@ -22,7 +23,7 @@ public sealed class WhenGetKindIsCalled
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("property");
-        exception.Message.ShouldStartWith(IPropertySymbolExtensions_GetKind_Resources.GetKindPropertyRequired);
+        exception.Message.ShouldStartWith(GetKindPropertyRequired);
     }
 
     [Test]
@@ -34,7 +35,7 @@ public sealed class WhenGetKindIsCalled
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("compilation");
-        exception.Message.ShouldStartWith(IPropertySymbolExtensions_GetKind_Resources.GetKindCompilationRequired);
+        exception.Message.ShouldStartWith(GetKindCompilationRequired);
     }
 
     [Test]

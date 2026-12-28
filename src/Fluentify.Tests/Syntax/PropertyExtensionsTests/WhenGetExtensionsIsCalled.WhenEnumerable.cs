@@ -110,7 +110,7 @@ public sealed partial class WhenGetExtensionsIsCalled
 
                     if (subject.TestProperty != null)
                     {
-                        value = global::System.Linq.Enumerable.ToArray(global::System.Linq.Enumerable.Union(subject.TestProperty, values));
+                        value = global::System.Linq.Enumerable.ToArray(global::System.Linq.Enumerable.Concat(subject.TestProperty, values));
                     }
 
                     {{scalar}}
@@ -181,7 +181,7 @@ public sealed partial class WhenGetExtensionsIsCalled
 
                     if (subject.TestProperty != null)
                     {
-                        value = global::System.Linq.Enumerable.ToArray(global::System.Linq.Enumerable.Union(subject.TestProperty, values));
+                        value = global::System.Linq.Enumerable.ToArray(global::System.Linq.Enumerable.Concat(subject.TestProperty, values));
                     }
 
                     {{scalar}}
@@ -250,7 +250,7 @@ public sealed partial class WhenGetExtensionsIsCalled
 
                     if (subject.TestProperty != null)
                     {
-                        value = global::System.Linq.Enumerable.ToArray(global::System.Linq.Enumerable.Union(subject.TestProperty, values));
+                        value = global::System.Linq.Enumerable.ToArray(global::System.Linq.Enumerable.Concat(subject.TestProperty, values));
                     }
 
                     {{scalar}}
@@ -322,7 +322,7 @@ public sealed partial class WhenGetExtensionsIsCalled
 
                     if (subject.TestProperty != null)
                     {
-                        value = global::System.Linq.Enumerable.ToArray(global::System.Linq.Enumerable.Union(subject.TestProperty, values));
+                        value = global::System.Linq.Enumerable.ToArray(global::System.Linq.Enumerable.Concat(subject.TestProperty, values));
                     }
 
                     {{scalar}}

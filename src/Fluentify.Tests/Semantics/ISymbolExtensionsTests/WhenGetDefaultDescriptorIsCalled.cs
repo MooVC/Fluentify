@@ -2,6 +2,7 @@
 
 using Fluentify.Semantics;
 using Microsoft.CodeAnalysis;
+using static Fluentify.Semantics.ISymbolExtensions_Resources;
 
 public sealed class WhenGetDefaultDescriptorIsCalled
 {
@@ -55,7 +56,7 @@ public sealed class WhenGetDefaultDescriptorIsCalled
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("symbol");
-        exception.Message.ShouldStartWith(ISymbolExtensions_GetDefaultDescriptor_Resources.GetDefaultDescriptorSymbolRequired);
+        exception.Message.ShouldStartWith(GetDefaultDescriptorSymbolRequired);
     }
 
     [Test]

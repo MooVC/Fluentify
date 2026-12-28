@@ -1,6 +1,7 @@
 ﻿namespace Fluentify.Semantics.IPropertySymbolExtensionsTests;
 
 using Microsoft.CodeAnalysis;
+using static Fluentify.Semantics.IPropertySymbolExtensions_Resources;
 
 public sealed class WhenHasAttributeIsCalled
 {
@@ -13,7 +14,7 @@ public sealed class WhenHasAttributeIsCalled
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("property");
-        exception.Message.ShouldStartWith(IPropertySymbolExtensions_HasAttribute_Resources.HasAttributePropertyRequired);
+        exception.Message.ShouldStartWith(HasAttributePropertyRequired);
     }
 
     [Test]
@@ -25,7 +26,7 @@ public sealed class WhenHasAttributeIsCalled
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("name");
-        exception.Message.ShouldStartWith(IPropertySymbolExtensions_HasAttribute_Resources.HasAttributeNameRequired);
+        exception.Message.ShouldStartWith(HasAttributeNameRequired);
     }
 
     [Test]
@@ -39,7 +40,7 @@ public sealed class WhenHasAttributeIsCalled
         // Assert
         ArgumentException exception = act.ShouldThrow<ArgumentException>();
         exception.ParamName.ShouldBe("name");
-        exception.Message.ShouldStartWith(IPropertySymbolExtensions_HasAttribute_Resources.HasAttributeNameRequired);
+        exception.Message.ShouldStartWith(HasAttributeNameRequired);
     }
 
     [Test]

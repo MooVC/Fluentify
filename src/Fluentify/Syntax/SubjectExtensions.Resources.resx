@@ -12,4 +12,28 @@
 {1}
 
 #pragma warning restore CS8604</value></data>
+  <data name="ConstructorNestingUnsupported" xml:space="preserve">
+    <value>Cannot generate a constructor inside the declaration '{0}'.</value>
+  </data>
+  <data name="GetConstructorSubjectRequired" xml:space="preserve">
+    <value>A subject is required.</value>
+  </data>
+  <data name="GetExtensionClassNameSubjectRequired" xml:space="preserve">
+    <value>A subject is required.</value>
+  </data>
+  <data name="GetExtensionDeclarationNameRequired" xml:space="preserve">
+    <value>An extension method name is required.</value>
+  </data>
+  <data name="GetExtensionDeclarationSubjectRequired" xml:space="preserve">
+    <value>A subject is required.</value>
+  </data>
+  <data name="GetWithExtensionsSubjectRequired" xml:space="preserve">
+    <value>A subject is required.</value>
+  </data>
+  <data name="ToExtensionSourceMethodsRequired" xml:space="preserve">
+    <value>An array of extension methods is required.</value>
+  </data>
+  <data name="ToExtensionSourceSubjectRequired" xml:space="preserve">
+    <value>A subject is required.</value>
+  </data>
 </root>

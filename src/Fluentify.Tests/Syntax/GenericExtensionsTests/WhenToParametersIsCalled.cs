@@ -2,6 +2,7 @@
 
 using System.Collections.Generic;
 using Fluentify.Model;
+using static Fluentify.Syntax.GenericExtensions_Resources;
 
 public sealed class WhenToParametersIsCalled
 {
@@ -14,7 +15,7 @@ public sealed class WhenToParametersIsCalled
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("generics");
-        exception.Message.ShouldStartWith(GenericExtensions_ToParameters_Resources.ToParametersGenericsRequired);
+        exception.Message.ShouldStartWith(ToParametersGenericsRequired);
     }
 
     [Test]

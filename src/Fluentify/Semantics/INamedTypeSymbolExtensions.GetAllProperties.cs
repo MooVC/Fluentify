@@ -3,6 +3,7 @@
 using Fluentify.Model;
 using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
+using static Fluentify.Semantics.INamedTypeSymbolExtensions_Resources;
 
 /// <summary>
 /// Provides extensions relating to <see cref="INamedTypeSymbol"/>.
@@ -18,8 +19,8 @@ internal static partial class INamedTypeSymbolExtensions
     /// <returns>The collection of <see cref="Property"/> for each property available within <paramref name="symbol"/>.</returns>
     public static IReadOnlyList<Property> GetAllProperties(this INamedTypeSymbol symbol, Compilation compilation, CancellationToken cancellationToken)
     {
-        _ = symbol.MustNotBeNull(message: INamedTypeSymbolExtensions_GetAllProperties_Resources.GetAllPropertiesSymbolRequired);
-        _ = compilation.MustNotBeNull(message: INamedTypeSymbolExtensions_GetAllProperties_Resources.GetAllPropertiesCompilationRequired);
+        _ = symbol.MustNotBeNull(message: GetAllPropertiesSymbolRequired);
+        _ = compilation.MustNotBeNull(message: GetAllPropertiesCompilationRequired);
 
         INamedTypeSymbol? current = symbol;
         var mutable = new List<IPropertySymbol>();

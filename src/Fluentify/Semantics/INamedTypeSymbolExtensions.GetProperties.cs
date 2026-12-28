@@ -4,10 +4,8 @@ using System.Threading;
 using Fluentify.Model;
 using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
+using static Fluentify.Semantics.INamedTypeSymbolExtensions_Resources;
 
-/// <summary>
-/// Provides extensions relating to <see cref="INamedTypeSymbol"/>.
-/// </summary>
 internal static partial class INamedTypeSymbolExtensions
 {
     /// <summary>
@@ -19,8 +17,8 @@ internal static partial class INamedTypeSymbolExtensions
     /// <returns>The collection of <see cref="Property"/> for each property explicitly declared within <paramref name="symbol"/>.</returns>
     public static IReadOnlyList<Property> GetProperties(this INamedTypeSymbol symbol, Compilation compilation, CancellationToken cancellationToken)
     {
-        _ = symbol.MustNotBeNull(message: INamedTypeSymbolExtensions_GetProperties_Resources.GetPropertiesSymbolRequired);
-        _ = compilation.MustNotBeNull(message: INamedTypeSymbolExtensions_GetProperties_Resources.GetPropertiesCompilationRequired);
+        _ = symbol.MustNotBeNull(message: GetPropertiesSymbolRequired);
+        _ = compilation.MustNotBeNull(message: GetPropertiesCompilationRequired);
 
         return symbol
             .GetMembers()

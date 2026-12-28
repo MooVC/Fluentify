@@ -4,12 +4,13 @@ using Fluentify.Model;
 using Fluentify.Syntax;
 using Graphify;
 using Light.GuardClauses;
+using static Fluentify.Visitors.GenerateWithExtensionsWhenSubjectVisited_Resources;
 
 internal sealed class GenerateWithExtensionsWhenSubjectVisited : ISubjectVisitor<Subject.Graph, Source>
 {
     public IEnumerable<Source> Observe(Subject.Graph instance)
     {
-        _ = instance.MustNotBeNull(message: GenerateWithExtensionsWhenSubjectVisited_Resources.ObserveInstanceRequired);
+        _ = instance.MustNotBeNull(message: ObserveInstanceRequired);
 
         return Generate(instance);
     }

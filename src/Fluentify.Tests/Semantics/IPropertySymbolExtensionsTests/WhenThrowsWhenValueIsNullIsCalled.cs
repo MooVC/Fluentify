@@ -4,6 +4,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using static Fluentify.Semantics.IPropertySymbolExtensions_Resources;
 
 public sealed class WhenThrowsWhenValueIsNullIsCalled
 {
@@ -21,7 +22,7 @@ public sealed class WhenThrowsWhenValueIsNullIsCalled
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("property");
-        exception.Message.ShouldStartWith(IPropertySymbolExtensions_ThrowsWhenValueIsNull_Resources.ThrowsWhenValueIsNullPropertyRequired);
+        exception.Message.ShouldStartWith(ThrowsWhenValueIsNullPropertyRequired);
     }
 
     [Test]

@@ -2,6 +2,7 @@
 
 using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
+using static Fluentify.Semantics.ITypeParameterSymbolExtensions_Resources;
 
 /// <summary>
 /// Provides extensions relating to <see cref="ITypeParameterSymbol"/>.
@@ -15,7 +16,7 @@ internal static partial class ITypeParameterSymbolExtensions
     /// <returns>A collection of constraints that directly relate to <paramref name="parameter"/>.</returns>
     public static IReadOnlyList<string> GetConstraints(this ITypeParameterSymbol parameter)
     {
-        _ = parameter.MustNotBeNull(message: ITypeParameterSymbolExtensions_GetConstraints_Resources.GetConstraintsParameterRequired);
+        _ = parameter.MustNotBeNull(message: GetConstraintsParameterRequired);
 
         var constraints = new List<string>();
 

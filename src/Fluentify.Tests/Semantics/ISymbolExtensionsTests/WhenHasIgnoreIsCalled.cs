@@ -1,5 +1,7 @@
 namespace Fluentify.Semantics.ISymbolExtensionsTests;
 
+using static Fluentify.Semantics.ISymbolExtensions_Resources;
+
 public sealed class WhenHasIgnoreIsCalled
 {
     [Test]
@@ -11,6 +13,6 @@ public sealed class WhenHasIgnoreIsCalled
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("symbol");
-        exception.Message.ShouldStartWith(ISymbolExtensions_HasIgnore_Resources.HasIgnoreSymbolRequired);
+        exception.Message.ShouldStartWith(HasIgnoreSymbolRequired);
     }
 }

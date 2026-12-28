@@ -6,9 +6,6 @@ using Light.GuardClauses;
 
 using static Fluentify.Syntax.PropertyExtensions_Resources;
 
-/// <summary>
-/// Provides extensions relating to <see cref="Property"/>.
-/// </summary>
 internal static partial class PropertyExtensions
 {
     private static string? GetEnumerableExtensionMethodBody(this Property property, Func<Property, string?> scalar)
@@ -81,7 +78,7 @@ internal static partial class PropertyExtensions
 
         public static Initialization GetInitialization(string type)
         {
-            _ = type.MustNotBeNull(message: PropertyExtensions_GetEnumerableExtensionMethodBody_Resources.GetInitializationTypeRequired);
+            _ = type.MustNotBeNull(message: GetInitializationTypeRequired);
 
             Initialization? initialization = _candidates.FirstOrDefault(candidate => type.StartsWith(candidate.MatchPrefix, StringComparison.Ordinal));
 
@@ -95,8 +92,8 @@ internal static partial class PropertyExtensions
 
         public string Create(Kind kind, string propertyName)
         {
-            _ = kind.MustNotBeNull(message: PropertyExtensions_GetEnumerableExtensionMethodBody_Resources.CreateKindRequired);
-            _ = propertyName.MustNotBeNull(message: PropertyExtensions_GetEnumerableExtensionMethodBody_Resources.CreatePropertyNameRequired);
+            _ = kind.MustNotBeNull(message: CreateKindRequired);
+            _ = propertyName.MustNotBeNull(message: CreatePropertyNameRequired);
 
             if (!string.IsNullOrWhiteSpace(Method))
             {

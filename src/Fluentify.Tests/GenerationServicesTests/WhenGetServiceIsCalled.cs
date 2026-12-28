@@ -1,5 +1,7 @@
 namespace Fluentify.GenerationServicesTests;
 
+using static Fluentify.GenerationServices_Resources;
+
 public sealed class WhenGetServiceIsCalled
 {
     [Test]
@@ -11,6 +13,6 @@ public sealed class WhenGetServiceIsCalled
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("serviceType");
-        exception.Message.ShouldStartWith(GenerationServices_Resources.GetServiceServiceTypeRequired);
+        exception.Message.ShouldStartWith(GetServiceServiceTypeRequired);
     }
 }

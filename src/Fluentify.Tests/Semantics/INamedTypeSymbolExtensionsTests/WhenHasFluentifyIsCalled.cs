@@ -3,6 +3,7 @@
 using System.Collections.Immutable;
 using Fluentify.Semantics;
 using Microsoft.CodeAnalysis;
+using static Fluentify.Semantics.INamedTypeSymbolExtensions_Resources;
 
 public sealed class WhenHasFluentifyIsCalled
 {
@@ -15,7 +16,7 @@ public sealed class WhenHasFluentifyIsCalled
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("symbol");
-        exception.Message.ShouldStartWith(INamedTypeSymbolExtensions_HasFluentify_Resources.HasFluentifySymbolRequired);
+        exception.Message.ShouldStartWith(HasFluentifySymbolRequired);
     }
 
     [Test]

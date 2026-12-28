@@ -2,10 +2,8 @@
 
 using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
+using static Fluentify.Semantics.ISymbolExtensions_Resources;
 
-/// <summary>
-/// Provides extensions relating to <see cref="ISymbol"/>.
-/// </summary>
 internal static partial class ISymbolExtensions
 {
     /// <summary>
@@ -17,7 +15,7 @@ internal static partial class ISymbolExtensions
     /// </returns>
     public static string GetDefaultDescriptor(this ISymbol symbol)
     {
-        _ = symbol.MustNotBeNull(message: ISymbolExtensions_GetDefaultDescriptor_Resources.GetDefaultDescriptorSymbolRequired);
+        _ = symbol.MustNotBeNull(message: GetDefaultDescriptorSymbolRequired);
 
         return IsBoolean(symbol)
             ? symbol.Name

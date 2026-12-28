@@ -4,6 +4,7 @@ using Fluentify.Model;
 using Fluentify.Semantics;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using static Fluentify.Syntax.TypeDeclarationSyntaxExtensions_Resources;
 
 public sealed class WhenToSubjectIsCalled
 {
@@ -90,7 +91,7 @@ public sealed class WhenToSubjectIsCalled
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("compilation");
-        exception.Message.ShouldStartWith(TypeDeclarationSyntaxExtensions_ToSubject_Resources.ToSubjectCompilationRequired);
+        exception.Message.ShouldStartWith(ToSubjectCompilationRequired);
     }
 
     [Test]
@@ -101,6 +102,7 @@ public sealed class WhenToSubjectIsCalled
         var expected = new Subject
         {
             Accessibility = Accessibility.Public,
+            ConstructorArguments = definition.Syntax is RecordDeclarationSyntax ? ["default(int)", "default(bool)", "default(string)"] : [],
             IsPartial = isPartial,
             IsRecord = definition.Syntax is RecordDeclarationSyntax,
             Name = "Boolean",
@@ -174,6 +176,7 @@ public sealed class WhenToSubjectIsCalled
         var expected = new Subject
         {
             Accessibility = Accessibility.Public,
+            ConstructorArguments = definition.Syntax is RecordDeclarationSyntax ? ["default(string)", "default(global::Fluentify.Records.Testing.Simple)"] : [],
             IsPartial = isPartial,
             IsRecord = definition.Syntax is RecordDeclarationSyntax,
             Name = "CrossReferenced",
@@ -237,6 +240,7 @@ public sealed class WhenToSubjectIsCalled
         var expected = new Subject
         {
             Accessibility = Accessibility.Public,
+            ConstructorArguments = definition.Syntax is RecordDeclarationSyntax ? ["default(int)", "default(string)", "default(IReadOnlyList<object>?)"] : [],
             IsPartial = isPartial,
             IsRecord = definition.Syntax is RecordDeclarationSyntax,
             Name = "Global",
@@ -314,6 +318,7 @@ public sealed class WhenToSubjectIsCalled
         var expected = new Subject
         {
             Accessibility = Accessibility.Public,
+            ConstructorArguments = definition.Syntax is RecordDeclarationSyntax ? ["default(T1?)", "default(T2?)", "default(T3)"] : [],
             Generics =
             [
                 new Generic
@@ -410,6 +415,7 @@ public sealed class WhenToSubjectIsCalled
         var expected = new Subject
         {
             Accessibility = Accessibility.Public,
+            ConstructorArguments = definition.Syntax is RecordDeclarationSyntax ? ["default(int)", "default(string)", "default(IReadOnlyList<object>?)"] : [],
             IsPartial = isPartial,
             IsRecord = definition.Syntax is RecordDeclarationSyntax,
             Name = "NestedInClass",
@@ -488,6 +494,7 @@ public sealed class WhenToSubjectIsCalled
         var expected = new Subject
         {
             Accessibility = Accessibility.Public,
+            ConstructorArguments = definition.Syntax is RecordDeclarationSyntax ? ["default(int)", "default(string)", "default(IReadOnlyList<object>?)"] : [],
             IsPartial = isPartial,
             IsRecord = definition.Syntax is RecordDeclarationSyntax,
             Name = "Simple",
@@ -561,6 +568,7 @@ public sealed class WhenToSubjectIsCalled
         var expected = new Subject
         {
             Accessibility = Accessibility.Public,
+            ConstructorArguments = definition.Syntax is RecordDeclarationSyntax ? ["default(int)", "default(string)", "default(T?)"] : [],
             Generics =
             [
                 new Generic

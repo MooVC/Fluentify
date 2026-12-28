@@ -4,10 +4,8 @@ using System.Collections.Generic;
 using System.Linq;
 using Fluentify.Model;
 using Light.GuardClauses;
+using static Fluentify.Syntax.SubjectExtensions_Resources;
 
-/// <summary>
-/// Provides extensions relating to <see cref="Subject"/>.
-/// </summary>
 internal static partial class SubjectExtensions
 {
     /// <summary>
@@ -17,7 +15,7 @@ internal static partial class SubjectExtensions
     /// <returns>The generated extension class name for <paramref name="subject"/>.</returns>
     public static string GetExtensionClassName(this Subject subject)
     {
-        _ = subject.MustNotBeNull(message: SubjectExtensions_GetExtensionName_Resources.GetExtensionClassNameSubjectRequired);
+        _ = subject.MustNotBeNull(message: GetExtensionClassNameSubjectRequired);
 
         IEnumerable<string> names = subject.Nesting
             .Select(nesting => nesting.Name)

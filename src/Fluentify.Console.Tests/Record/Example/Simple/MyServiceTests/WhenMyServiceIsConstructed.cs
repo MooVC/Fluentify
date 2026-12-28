@@ -1,5 +1,7 @@
 namespace Fluentify.Console.Record.Example.Simple.MyServiceTests;
 
+using static Fluentify.Console.Record.Example.Simple.MyService_Resources;
+
 public sealed class WhenMyServiceIsConstructed
 {
     [Test]
@@ -11,7 +13,7 @@ public sealed class WhenMyServiceIsConstructed
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("connectionString");
-        exception.Message.ShouldStartWith(MyService_Resources.ServiceConnectionStringRequired);
+        exception.Message.ShouldStartWith(ServiceConnectionStringRequired);
     }
 
     [Test]
@@ -25,7 +27,7 @@ public sealed class WhenMyServiceIsConstructed
         // Assert
         ArgumentException exception = act.ShouldThrow<ArgumentException>();
         exception.ParamName.ShouldBe("connectionString");
-        exception.Message.ShouldStartWith(MyService_Resources.ServiceConnectionStringRequired);
+        exception.Message.ShouldStartWith(ServiceConnectionStringRequired);
     }
 
     [Test]
@@ -37,7 +39,7 @@ public sealed class WhenMyServiceIsConstructed
         // Assert
         ArgumentOutOfRangeException exception = act.ShouldThrow<ArgumentOutOfRangeException>();
         exception.ParamName.ShouldBe("timeout");
-        exception.Message.ShouldStartWith(MyService_Resources.ServiceTimeoutTooShort);
+        exception.Message.ShouldStartWith(ServiceTimeoutTooShort);
     }
 
     [Test]

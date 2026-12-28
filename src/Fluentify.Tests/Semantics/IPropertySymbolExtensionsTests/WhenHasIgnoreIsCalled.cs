@@ -2,6 +2,7 @@
 
 using Microsoft.CodeAnalysis;
 using static Fluentify.IgnoreAttributeGenerator;
+using static Fluentify.Semantics.IPropertySymbolExtensions_Resources;
 
 public sealed class WhenHasIgnoreIsCalled
 {
@@ -14,7 +15,7 @@ public sealed class WhenHasIgnoreIsCalled
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("property");
-        exception.Message.ShouldStartWith(IPropertySymbolExtensions_HasIgnore_Resources.HasIgnorePropertyRequired);
+        exception.Message.ShouldStartWith(HasIgnorePropertyRequired);
     }
 
     [Test]

@@ -2,6 +2,7 @@ namespace Fluentify.Semantics.ISymbolExtensionsTests;
 
 using Microsoft.CodeAnalysis;
 using static Fluentify.HideAttributeGenerator;
+using static Fluentify.Semantics.ISymbolExtensions_Resources;
 
 public sealed class WhenHasHideIsCalled
 {
@@ -14,7 +15,7 @@ public sealed class WhenHasHideIsCalled
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("symbol");
-        exception.Message.ShouldStartWith(ISymbolExtensions_HasHide_Resources.HasHideSymbolRequired);
+        exception.Message.ShouldStartWith(HasHideSymbolRequired);
     }
 
     [Test]

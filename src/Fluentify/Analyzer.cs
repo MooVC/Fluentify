@@ -4,6 +4,7 @@ using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
+using static Fluentify.Analyzer_Resources;
 
 /// <summary>
 /// Supports the impelmentation of analyzers relating to the specified <typeparamref name="TSyntax"/>.
@@ -28,7 +29,7 @@ public abstract class Analyzer<TSyntax>
     /// <inheritdoc/>
     public sealed override void Initialize(AnalysisContext context)
     {
-        _ = context.MustNotBeNull(message: Analyzer_Resources.InitializeContextRequired);
+        _ = context.MustNotBeNull(message: InitializeContextRequired);
 
         context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
         context.EnableConcurrentExecution();

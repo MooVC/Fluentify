@@ -6,8 +6,8 @@ using Fluentify.Syntax;
 using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using static Fluentify.Semantics.INamedTypeSymbolExtensions_Resources;
 
-/// <summary>Provides extensions relating to <see cref="INamedTypeSymbol"/>.</summary>
 internal static partial class INamedTypeSymbolExtensions
 {
     /// <summary>Determines whether or not the <paramref name="symbol"/> provided is supported by Valuify.</summary>
@@ -16,8 +16,8 @@ internal static partial class INamedTypeSymbolExtensions
     /// <returns>True if the type is annotated and partial, otherwise False.</returns>
     public static bool IsPartial(this INamedTypeSymbol symbol, Stack<Nesting> nesting)
     {
-        _ = symbol.MustNotBeNull(message: INamedTypeSymbolExtensions_IsPartial_Resources.IsPartialSymbolRequired);
-        _ = nesting.MustNotBeNull(message: INamedTypeSymbolExtensions_IsPartial_Resources.IsPartialNestingRequired);
+        _ = symbol.MustNotBeNull(message: IsPartialSymbolRequired);
+        _ = nesting.MustNotBeNull(message: IsPartialNestingRequired);
 
         INamedTypeSymbol? current = symbol;
         bool isPartial = true;

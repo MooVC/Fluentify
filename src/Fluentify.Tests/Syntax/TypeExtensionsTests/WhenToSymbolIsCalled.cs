@@ -1,5 +1,7 @@
 namespace Fluentify.Syntax.TypeExtensionsTests;
 
+using static Fluentify.Syntax.TypeExtensions_Resources;
+
 public sealed class WhenToSymbolIsCalled
 {
     [Test]
@@ -11,6 +13,6 @@ public sealed class WhenToSymbolIsCalled
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("type");
-        exception.Message.ShouldStartWith(TypeExtensions_ToSymbol_Resources.ToSymbolTypeRequired);
+        exception.Message.ShouldStartWith(ToSymbolTypeRequired);
     }
 }

@@ -3,11 +3,9 @@ namespace Fluentify.Semantics;
 using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
 
+using static Fluentify.Semantics.IPropertySymbolExtensions_Resources;
 using static Fluentify.SkipAutoInitializationAttributeGenerator;
 
-/// <summary>
-/// Provides extensions relating to <see cref="IPropertySymbol"/>.
-/// </summary>
 internal static partial class IPropertySymbolExtensions
 {
     /// <summary>
@@ -17,7 +15,7 @@ internal static partial class IPropertySymbolExtensions
     /// <returns>True if the SkipAutoInitialization attribute is present on the <paramref name="property"/>, otherwise False.</returns>
     public static bool HasSkipAutoInitialization(this IPropertySymbol property)
     {
-        _ = property.MustNotBeNull(message: IPropertySymbolExtensions_HasSkipAutoInitialization_Resources.HasSkipAutoInitializationPropertyRequired);
+        _ = property.MustNotBeNull(message: HasSkipAutoInitializationPropertyRequired);
 
         if (property.HasAttribute(Name))
         {

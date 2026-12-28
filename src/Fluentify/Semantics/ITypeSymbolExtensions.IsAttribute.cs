@@ -2,10 +2,8 @@
 
 using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
+using static Fluentify.Semantics.ITypeSymbolExtensions_Resources;
 
-/// <summary>
-/// Provides extensions relating to <see cref="ITypeSymbol"/>.
-/// </summary>
 internal static partial class ITypeSymbolExtensions
 {
     /// <summary>
@@ -16,8 +14,8 @@ internal static partial class ITypeSymbolExtensions
     /// <returns>True if the <paramref name="symbol"/> is the expected attribute, otherwise False.</returns>
     public static bool IsAttribute(this ITypeSymbol symbol, string name)
     {
-        _ = symbol.MustNotBeNull(message: ITypeSymbolExtensions_IsAttribute_Resources.IsAttributeSymbolRequired);
-        _ = name.MustNotBeNullOrWhiteSpace(message: ITypeSymbolExtensions_IsAttribute_Resources.IsAttributeNameRequired);
+        _ = symbol.MustNotBeNull(message: IsAttributeSymbolRequired);
+        _ = name.MustNotBeNullOrWhiteSpace(message: IsAttributeNameRequired);
 
         string fullyQualifiedName = $"Fluentify.{name}Attribute";
         string globalQualifiedName = $"global::{fullyQualifiedName}";

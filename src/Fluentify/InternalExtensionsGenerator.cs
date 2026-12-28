@@ -7,6 +7,7 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Text;
 using MooVC.Syntax;
 using MooVC.Syntax.CSharp;
+using static Fluentify.InternalExtensionsGenerator_Resources;
 
 /// <summary>
 /// Generates an extension method that checks if the supplied value is <see langword="null" />, thereby enabling support for all versions from .NET Standard 2.0 and above.
@@ -23,14 +24,14 @@ public sealed class InternalExtensionsGenerator
     /// <inheritdoc/>
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
-        _ = context.MustNotBeDefault(message: InternalExtensionsGenerator_Resources.InitializeContextRequired);
+        _ = context.MustNotBeDefault(message: InitializeContextRequired);
 
         context.RegisterPostInitializationOutput(Generate);
     }
 
     private static string CreateSource()
     {
-        string message = SymbolDisplay.FormatLiteral(InternalExtensionsGenerator_Resources.ThrowIfNullArgumentRequired, quote: true);
+        string message = SymbolDisplay.FormatLiteral(ThrowIfNullArgumentRequired, quote: true);
         string nullCheck = $$"""
             if (subject == null)
             {

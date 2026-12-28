@@ -4,10 +4,8 @@ using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
 
 using static Fluentify.HideAttributeGenerator;
+using static Fluentify.Semantics.ISymbolExtensions_Resources;
 
-/// <summary>
-/// Provides extensions relating to <see cref="ISymbol"/>.
-/// </summary>
 internal static partial class ISymbolExtensions
 {
     /// <summary>
@@ -17,7 +15,7 @@ internal static partial class ISymbolExtensions
     /// <returns>True if the Hide attribute is present on the <paramref name="symbol"/>, otherwise False.</returns>
     public static bool HasHide(this ISymbol symbol)
     {
-        _ = symbol.MustNotBeNull(message: ISymbolExtensions_HasHide_Resources.HasHideSymbolRequired);
+        _ = symbol.MustNotBeNull(message: HasHideSymbolRequired);
 
         return symbol.HasAttribute(Name);
     }

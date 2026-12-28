@@ -4,11 +4,9 @@ using Fluentify.Model;
 using Light.GuardClauses;
 using MooVC.Syntax;
 using MooVC.Syntax.CSharp;
+using static Fluentify.Syntax.SubjectExtensions_Resources;
 using Property = Fluentify.Model.Property;
 
-/// <summary>
-/// Provides extensions relating to <see cref="Subject"/>.
-/// </summary>
 internal static partial class SubjectExtensions
 {
     /// <summary>
@@ -20,11 +18,11 @@ internal static partial class SubjectExtensions
     /// </returns>
     public static Snippet GetWithExtensions(this Subject subject)
     {
-        _ = subject.MustNotBeNull(message: SubjectExtensions_GetWithExtensions_Resources.GetWithExtensionsSubjectRequired);
+        _ = subject.MustNotBeNull(message: GetWithExtensionsSubjectRequired);
 
-        Symbol type = subject.Type.ToSymbol(subject.SupportsNullableReferenceTypes);
+        var type = subject.Type.ToSymbol(subject.SupportsNullableReferenceTypes);
         Symbol function = (Name: "Func", Qualifier: "System");
-        var properties = subject.Properties
+        (Property Property, string Name)[] properties = subject.Properties
             .OrderBy(property => property.Name)
             .Select(property => (Property: property, Name: ToParameterName(property.Name)))
             .ToArray();
@@ -32,7 +30,7 @@ internal static partial class SubjectExtensions
         Parameter receiver = Parameter.Undefined.Named("Subject")
             .OfType(type)
             .WithModifier(Parameter.Modes.This);
-        var parameters = properties.Select(property => Parameter.Undefined.Named(property.Name)
+        IEnumerable<Parameter> parameters = properties.Select(property => Parameter.Undefined.Named(property.Name)
             .OfType(function.WithArguments(property.Property.Kind.Type.ToSymbol(subject.SupportsNullableReferenceTypes)))
             .DefaultedTo("default"));
 
@@ -56,7 +54,7 @@ internal static partial class SubjectExtensions
             .Where(check => !string.IsNullOrEmpty(check));
         IEnumerable<string> initializers = properties.Select(property => $"{property.Property.Name} = {property.Name}Value,");
 
-        Snippet guard = Snippet.From(Configuration.Options, PropertyExtensions.GetParameterNullCheck("subject", "subject"));
+        var guard = Snippet.From(Configuration.Options, PropertyExtensions.GetParameterNullCheck("subject", "subject"));
         Snippet result = Snippet.From(Configuration.Options, initializers.ToArray())
             .Block(Configuration.Options, $"return new {type.ToSnippet(Configuration.Options)}")
             .Append(';');

@@ -4,9 +4,6 @@ using Fluentify.Model;
 
 using static Fluentify.Syntax.PropertyExtensions_Resources;
 
-/// <summary>
-/// Provides extensions relating to <see cref="Property"/>.
-/// </summary>
 internal static partial class PropertyExtensions
 {
     private static string? GetDelegateAndValuesExtensionMethodBody(this Property property, Type type)

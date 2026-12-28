@@ -5,6 +5,7 @@ using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
 using MooVC.Syntax;
 using MooVC.Syntax.CSharp;
+using static Fluentify.Syntax.PropertyExtensions_Resources;
 using Property = Fluentify.Model.Property;
 using Type = Fluentify.Model.Type;
 
@@ -22,15 +23,15 @@ internal static partial class PropertyExtensions
     /// <returns>The extension source, or an empty snippet when no overloads were generated.</returns>
     public static Snippet GetExtensions(this Property property, Subject subject, Func<Property, string?> scalar)
     {
-        _ = property.MustNotBeNull(message: PropertyExtensions_GetExtensions_Resources.GetExtensionsPropertyRequired);
-        _ = subject.MustNotBeNull(message: PropertyExtensions_GetExtensions_Resources.GetExtensionsSubjectRequired);
-        _ = scalar.MustNotBeNull(message: PropertyExtensions_GetExtensions_Resources.GetExtensionsScalarRequired);
+        _ = property.MustNotBeNull(message: GetExtensionsPropertyRequired);
+        _ = subject.MustNotBeNull(message: GetExtensionsSubjectRequired);
+        _ = scalar.MustNotBeNull(message: GetExtensionsScalarRequired);
 
         bool supportsNullableReferenceTypes = subject.SupportsNullableReferenceTypes;
         Kind kind = property.Kind;
         Type type = kind.Pattern == Pattern.Scalar ? kind.Type : kind.Member;
-        Symbol value = kind.Type.ToSymbol(supportsNullableReferenceTypes);
-        Symbol member = type.ToSymbol(supportsNullableReferenceTypes);
+        var value = kind.Type.ToSymbol(supportsNullableReferenceTypes);
+        var member = type.ToSymbol(supportsNullableReferenceTypes);
         Symbol function = (Name: "Func", Qualifier: "System");
         function = function.WithArguments(member, member);
 

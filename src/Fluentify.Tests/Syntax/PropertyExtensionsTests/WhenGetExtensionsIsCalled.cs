@@ -2,6 +2,7 @@
 
 using Fluentify.Model;
 using Microsoft.CodeAnalysis;
+using static Fluentify.Syntax.PropertyExtensions_Resources;
 
 public sealed partial class WhenGetExtensionsIsCalled
 {
@@ -14,7 +15,7 @@ public sealed partial class WhenGetExtensionsIsCalled
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("property");
-        exception.Message.ShouldStartWith(PropertyExtensions_GetExtensions_Resources.GetExtensionsPropertyRequired);
+        exception.Message.ShouldStartWith(GetExtensionsPropertyRequired);
     }
 
     [Test]
@@ -26,7 +27,7 @@ public sealed partial class WhenGetExtensionsIsCalled
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("subject");
-        exception.Message.ShouldStartWith(PropertyExtensions_GetExtensions_Resources.GetExtensionsSubjectRequired);
+        exception.Message.ShouldStartWith(GetExtensionsSubjectRequired);
     }
 
     [Test]
@@ -38,7 +39,7 @@ public sealed partial class WhenGetExtensionsIsCalled
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("scalar");
-        exception.Message.ShouldStartWith(PropertyExtensions_GetExtensions_Resources.GetExtensionsScalarRequired);
+        exception.Message.ShouldStartWith(GetExtensionsScalarRequired);
     }
 
     [Test]

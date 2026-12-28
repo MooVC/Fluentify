@@ -6,6 +6,7 @@ using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Emit;
+using static Fluentify.Syntax.AttributeDataExtensions_Resources;
 
 public sealed class WhenTryGetMemberIsCalled
 {
@@ -36,7 +37,7 @@ public sealed class WhenTryGetMemberIsCalled
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("attribute");
-        exception.Message.ShouldStartWith(AttributeDataExtensions_TryGetMember_Resources.TryGetMemberAttributeRequired);
+        exception.Message.ShouldStartWith(TryGetMemberAttributeRequired);
     }
 
     [Test]

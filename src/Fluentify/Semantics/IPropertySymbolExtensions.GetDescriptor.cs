@@ -5,6 +5,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using static Fluentify.DescriptorAttributeGenerator;
+using static Fluentify.Semantics.IPropertySymbolExtensions_Resources;
 
 /// <summary>
 /// Provides extensions relating to <see cref="IPropertySymbol"/>.
@@ -20,7 +21,7 @@ internal static partial class IPropertySymbolExtensions
     /// </returns>
     public static string? GetDescriptor(this IPropertySymbol property)
     {
-        _ = property.MustNotBeNull(message: IPropertySymbolExtensions_GetDescriptor_Resources.GetDescriptorPropertyRequired);
+        _ = property.MustNotBeNull(message: GetDescriptorPropertyRequired);
 
         AttributeData? attribute = property.GetAttribute(Name)
             ?? property.GetAttributeFromParameter();

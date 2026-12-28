@@ -1,5 +1,7 @@
 namespace Fluentify.ClassAnalyzerTests;
 
+using static Fluentify.Analyzer_Resources;
+
 public sealed class WhenInitializeIsCalled
 {
     [Test]
@@ -11,6 +13,6 @@ public sealed class WhenInitializeIsCalled
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("context");
-        exception.Message.ShouldStartWith(Analyzer_Resources.InitializeContextRequired);
+        exception.Message.ShouldStartWith(InitializeContextRequired);
     }
 }

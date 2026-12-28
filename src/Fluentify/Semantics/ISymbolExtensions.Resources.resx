@@ -10,4 +10,19 @@
   <data name="GetAttributeSymbolRequired" xml:space="preserve">
     <value>A symbol is required.</value>
   </data>
+  <data name="GetDefaultDescriptorSymbolRequired" xml:space="preserve">
+    <value>A symbol is required.</value>
+  </data>
+  <data name="HasAttributeNameRequired" xml:space="preserve">
+    <value>An attribute name is required.</value>
+  </data>
+  <data name="HasAttributeSymbolRequired" xml:space="preserve">
+    <value>A symbol is required.</value>
+  </data>
+  <data name="HasHideSymbolRequired" xml:space="preserve">
+    <value>A symbol is required.</value>
+  </data>
+  <data name="HasIgnoreSymbolRequired" xml:space="preserve">
+    <value>A symbol is required.</value>
+  </data>
 </root>

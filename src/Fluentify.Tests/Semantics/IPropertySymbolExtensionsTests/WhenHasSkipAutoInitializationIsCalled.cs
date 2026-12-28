@@ -2,6 +2,7 @@ namespace Fluentify.Semantics.IPropertySymbolExtensionsTests;
 
 using System.Collections.Immutable;
 using Microsoft.CodeAnalysis;
+using static Fluentify.Semantics.IPropertySymbolExtensions_Resources;
 using static Fluentify.SkipAutoInitializationAttributeGenerator;
 
 public sealed class WhenHasSkipAutoInitializationIsCalled
@@ -15,7 +16,7 @@ public sealed class WhenHasSkipAutoInitializationIsCalled
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("property");
-        exception.Message.ShouldStartWith(IPropertySymbolExtensions_HasSkipAutoInitialization_Resources.HasSkipAutoInitializationPropertyRequired);
+        exception.Message.ShouldStartWith(HasSkipAutoInitializationPropertyRequired);
     }
 
     [Test]

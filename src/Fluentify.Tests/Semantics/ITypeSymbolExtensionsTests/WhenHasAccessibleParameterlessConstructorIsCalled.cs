@@ -2,6 +2,7 @@
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using static Fluentify.Semantics.ITypeSymbolExtensions_Resources;
 
 public sealed class WhenHasAccessibleParameterlessConstructorIsCalled
 {
@@ -98,7 +99,7 @@ public sealed class WhenHasAccessibleParameterlessConstructorIsCalled
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("type");
-        exception.Message.ShouldStartWith(ITypeSymbolExtensions_HasAccessibleParameterlessConstructor_Resources.HasAccessibleParameterlessConstructorTypeRequired);
+        exception.Message.ShouldStartWith(HasAccessibleParameterlessConstructorTypeRequired);
     }
 
     [Test]
@@ -110,7 +111,7 @@ public sealed class WhenHasAccessibleParameterlessConstructorIsCalled
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("compilation");
-        exception.Message.ShouldStartWith(ITypeSymbolExtensions_HasAccessibleParameterlessConstructor_Resources.HasAccessibleParameterlessConstructorCompilationRequired);
+        exception.Message.ShouldStartWith(HasAccessibleParameterlessConstructorCompilationRequired);
     }
 
     [Test]
@@ -122,7 +123,7 @@ public sealed class WhenHasAccessibleParameterlessConstructorIsCalled
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("type");
-        exception.Message.ShouldStartWith(ITypeSymbolExtensions_HasAccessibleParameterlessConstructor_Resources.HasAccessibleParameterlessConstructorTypeRequired);
+        exception.Message.ShouldStartWith(HasAccessibleParameterlessConstructorTypeRequired);
     }
 
     [Test]
@@ -134,7 +135,7 @@ public sealed class WhenHasAccessibleParameterlessConstructorIsCalled
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("compilation");
-        exception.Message.ShouldStartWith(ITypeSymbolExtensions_HasAccessibleParameterlessConstructor_Resources.HasAccessibleParameterlessConstructorCompilationRequired);
+        exception.Message.ShouldStartWith(HasAccessibleParameterlessConstructorCompilationRequired);
     }
 
     [Test]

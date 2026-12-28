@@ -152,7 +152,7 @@ public sealed record Actor(int Birthday, string FirstName, string Surname);
 public sealed record Movie(Actor[] Actors, Genre Genre, DateOnly ReleasedOn, string Title);
 ```
 
-Marking the `record` type as `partial` will generate a default constructor, allowing for the `record` to be instantiated without first initializing the properties.
+Marking the `record` type as `partial` lets Fluentify generate a parameterless constructor. It passes each optional positional parameter its declared default and uses `default(T)` for each required parameter. For example, `new Settings()` preserves `RetryCount = 3` on `partial record Settings(int RetryCount = 3)`.
 
 ```csharp
 [Fluentify]
@@ -188,7 +188,7 @@ A `class` type is supported as long as the type has an accessible default constr
 
 ## Immutability
 
-The generated extension methods preserve immutability, providing a new instance with the specified value applied to the associated property.
+Generated extension methods return a new instance with the requested changes. Records use a `with` expression. For classes, Fluentify calls the parameterless constructor and uses an object initializer to assign writable properties. Getter-only properties keep the values assigned during construction, so an identifier initialized with `Guid.NewGuid()` changes on each update.
 
 ```csharp
 var original = new Actor { Birthday = 1942 };
@@ -305,7 +305,7 @@ public sealed class Movie
 
 ## Collection Parameterization 
 
-Values can be appended to a list as long as the property type is `T[]`, `IEnumerable<T>`, `IReadOnlyCollection<T>`, `IReadOnlyList<T>`. Property types that derive from `ICollection<T>` and adhere to the `new()` constraint are also supported. Unlike with scalar properties, the generated extension method accepts a `params T[]`, allowing for one or more values to be specified in a single invocation.
+Generated collection methods accept `params T[]`. Arrays, lists and sequence interfaces such as `IEnumerable<T>`, `IReadOnlyCollection<T>` and `IReadOnlyList<T>` preserve order and duplicates. Appending `[2, 2]` to `[1, 1]` produces `[1, 1, 2, 2]`. Sets keep their uniqueness rules. Concrete `ICollection<T>` implementations with an accessible parameterless constructor use their own `Add` method.
 
 ```csharp
 var original = new Movie { Actors = [picard] };

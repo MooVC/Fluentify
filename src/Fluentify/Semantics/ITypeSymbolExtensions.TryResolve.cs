@@ -6,10 +6,8 @@ using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
+using static Fluentify.Semantics.ITypeSymbolExtensions_Resources;
 
-/// <summary>
-/// Provides extensions relating to <see cref="ITypeSymbol"/>.
-/// </summary>
 internal static partial class ITypeSymbolExtensions
 {
     private const int ExpectedParametersForFactoryMethod = 0;
@@ -58,7 +56,7 @@ internal static partial class ITypeSymbolExtensions
     /// </remarks>
     public static bool TryResolve(this ITypeSymbol? source, ITypeSymbol? type, ref string member, out string initialization)
     {
-        _ = member.MustNotBeNull(message: ITypeSymbolExtensions_TryResolve_Resources.TryResolveMemberRequired);
+        _ = member.MustNotBeNull(message: TryResolveMemberRequired);
 
         initialization = string.Empty;
 

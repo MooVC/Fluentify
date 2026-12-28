@@ -3,10 +3,8 @@
 using System.Collections.Immutable;
 using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
+using static Fluentify.Semantics.IPropertySymbolExtensions_Resources;
 
-/// <summary>
-/// Provides extensions relating to <see cref="IPropertySymbol"/>.
-/// </summary>
 internal static partial class IPropertySymbolExtensions
 {
     /// <summary>
@@ -16,7 +14,7 @@ internal static partial class IPropertySymbolExtensions
     /// <returns>True if the property is deemed mutable, otherwise False.</returns>
     public static bool IsMutable(this IPropertySymbol property)
     {
-        _ = property.MustNotBeNull(message: IPropertySymbolExtensions_IsMutable_Resources.IsMutablePropertyRequired);
+        _ = property.MustNotBeNull(message: IsMutablePropertyRequired);
 
         static bool IsAccessible(Accessibility accessibility)
         {

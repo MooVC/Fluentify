@@ -4,6 +4,7 @@ using System.Collections.Immutable;
 using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using static Fluentify.Semantics.ITypeSymbolExtensions_Resources;
 
 public sealed class WhenTryResolveIsCalled
 {
@@ -35,7 +36,7 @@ public sealed class WhenTryResolveIsCalled
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("member");
-        exception.Message.ShouldStartWith(ITypeSymbolExtensions_TryResolve_Resources.TryResolveMemberRequired);
+        exception.Message.ShouldStartWith(TryResolveMemberRequired);
     }
 
     [Test]
@@ -50,7 +51,7 @@ public sealed class WhenTryResolveIsCalled
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("member");
-        exception.Message.ShouldStartWith(ITypeSymbolExtensions_TryResolve_Resources.TryResolveMemberRequired);
+        exception.Message.ShouldStartWith(TryResolveMemberRequired);
     }
 
     [Test]

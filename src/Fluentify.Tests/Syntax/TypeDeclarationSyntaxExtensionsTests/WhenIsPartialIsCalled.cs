@@ -2,6 +2,7 @@
 
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using static Fluentify.Syntax.TypeDeclarationSyntaxExtensions_Resources;
 
 public sealed class WhenIsPartialIsCalled
 {
@@ -14,7 +15,7 @@ public sealed class WhenIsPartialIsCalled
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("syntax");
-        exception.Message.ShouldStartWith(TypeDeclarationSyntaxExtensions_IsPartial_Resources.IsPartialSyntaxRequired);
+        exception.Message.ShouldStartWith(IsPartialSyntaxRequired);
     }
 
     [Test]

@@ -4,10 +4,8 @@ using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using static Fluentify.Semantics.ITypeSymbolExtensions_Resources;
 
-/// <summary>
-/// Provides extensions relating to <see cref="ITypeSymbol"/>.
-/// </summary>
 internal static partial class ITypeSymbolExtensions
 {
     /// <summary>
@@ -19,8 +17,8 @@ internal static partial class ITypeSymbolExtensions
     /// <returns>True if the <paramref name="type"/> adheres to the new() constraint, otherwise False.</returns>
     public static bool IsBuildable(this ITypeSymbol type, Compilation compilation, CancellationToken cancellationToken)
     {
-        _ = type.MustNotBeNull(message: ITypeSymbolExtensions_IsBuildable_Resources.IsBuildableTypeRequired);
-        _ = compilation.MustNotBeNull(message: ITypeSymbolExtensions_IsBuildable_Resources.IsBuildableCompilationRequired);
+        _ = type.MustNotBeNull(message: IsBuildableTypeRequired);
+        _ = compilation.MustNotBeNull(message: IsBuildableCompilationRequired);
 
         if (type is ITypeParameterSymbol generic)
         {

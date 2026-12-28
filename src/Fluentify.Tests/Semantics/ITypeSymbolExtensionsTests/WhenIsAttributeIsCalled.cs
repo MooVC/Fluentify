@@ -1,6 +1,7 @@
 ﻿namespace Fluentify.Semantics.ITypeSymbolExtensionsTests;
 
 using Microsoft.CodeAnalysis;
+using static Fluentify.Semantics.ITypeSymbolExtensions_Resources;
 
 public sealed class WhenIsAttributeIsCalled
 {
@@ -13,7 +14,7 @@ public sealed class WhenIsAttributeIsCalled
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("symbol");
-        exception.Message.ShouldStartWith(ITypeSymbolExtensions_IsAttribute_Resources.IsAttributeSymbolRequired);
+        exception.Message.ShouldStartWith(IsAttributeSymbolRequired);
     }
 
     [Test]
@@ -25,7 +26,7 @@ public sealed class WhenIsAttributeIsCalled
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("name");
-        exception.Message.ShouldStartWith(ITypeSymbolExtensions_IsAttribute_Resources.IsAttributeNameRequired);
+        exception.Message.ShouldStartWith(IsAttributeNameRequired);
     }
 
     [Test]
@@ -39,7 +40,7 @@ public sealed class WhenIsAttributeIsCalled
         // Assert
         ArgumentException exception = act.ShouldThrow<ArgumentException>();
         exception.ParamName.ShouldBe("name");
-        exception.Message.ShouldStartWith(ITypeSymbolExtensions_IsAttribute_Resources.IsAttributeNameRequired);
+        exception.Message.ShouldStartWith(IsAttributeNameRequired);
     }
 
     [Test]

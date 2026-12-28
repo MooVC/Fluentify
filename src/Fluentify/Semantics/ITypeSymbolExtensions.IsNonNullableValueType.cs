@@ -2,10 +2,8 @@ namespace Fluentify.Semantics;
 
 using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
+using static Fluentify.Semantics.ITypeSymbolExtensions_Resources;
 
-/// <summary>
-/// Provides extensions relating to <see cref="ITypeSymbol"/>.
-/// </summary>
 internal static partial class ITypeSymbolExtensions
 {
     /// <summary>
@@ -17,7 +15,7 @@ internal static partial class ITypeSymbolExtensions
     /// </returns>
     public static bool IsNonNullableValueType(this ITypeSymbol type)
     {
-        _ = type.MustNotBeNull(message: ITypeSymbolExtensions_IsNonNullableValueType_Resources.IsNonNullableValueTypeTypeRequired);
+        _ = type.MustNotBeNull(message: IsNonNullableValueTypeTypeRequired);
 
         if (type.IsValueType())
         {

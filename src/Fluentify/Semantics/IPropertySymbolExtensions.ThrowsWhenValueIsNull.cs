@@ -4,10 +4,8 @@ using System;
 using System.Linq;
 using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
+using static Fluentify.Semantics.IPropertySymbolExtensions_Resources;
 
-/// <summary>
-/// Provides extensions relating to <see cref="IPropertySymbol"/>.
-/// </summary>
 internal static partial class IPropertySymbolExtensions
 {
     private const string AllowNullAttribute = "AllowNull";
@@ -24,7 +22,7 @@ internal static partial class IPropertySymbolExtensions
     /// </returns>
     public static bool ThrowsWhenValueIsNull(this IPropertySymbol property)
     {
-        _ = property.MustNotBeNull(message: IPropertySymbolExtensions_ThrowsWhenValueIsNull_Resources.ThrowsWhenValueIsNullPropertyRequired);
+        _ = property.MustNotBeNull(message: ThrowsWhenValueIsNullPropertyRequired);
 
         bool isNullable = property.Type.IsNullable();
 

@@ -1,6 +1,7 @@
 namespace Fluentify.SourceTests;
 
 using MooVC.Syntax;
+using static Fluentify.Source_Resources;
 
 public sealed class WhenSourceIsConstructed
 {
@@ -13,7 +14,7 @@ public sealed class WhenSourceIsConstructed
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("content");
-        exception.Message.ShouldStartWith(Source_Resources.SourceContentRequired);
+        exception.Message.ShouldStartWith(SourceContentRequired);
     }
 
     [Test]
@@ -25,7 +26,7 @@ public sealed class WhenSourceIsConstructed
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("hint");
-        exception.Message.ShouldStartWith(Source_Resources.SourceHintRequired);
+        exception.Message.ShouldStartWith(SourceHintRequired);
     }
 
     [Test]
@@ -39,6 +40,6 @@ public sealed class WhenSourceIsConstructed
         // Assert
         ArgumentException exception = act.ShouldThrow<ArgumentException>();
         exception.ParamName.ShouldBe("hint");
-        exception.Message.ShouldStartWith(Source_Resources.SourceHintRequired);
+        exception.Message.ShouldStartWith(SourceHintRequired);
     }
 }

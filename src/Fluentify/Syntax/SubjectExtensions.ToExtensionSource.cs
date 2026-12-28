@@ -5,18 +5,19 @@ using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
 using MooVC.Syntax;
 using MooVC.Syntax.CSharp;
+using static Fluentify.Syntax.SubjectExtensions_Resources;
 using Accessibility = Microsoft.CodeAnalysis.Accessibility;
 
 internal static partial class SubjectExtensions
 {
     public static Snippet ToExtensionSource(this Subject subject, params Method[] methods)
     {
-        _ = subject.MustNotBeNull(message: SubjectExtensions_ToExtensionSource_Resources.ToExtensionSourceSubjectRequired);
-        _ = methods.MustNotBeNull(message: SubjectExtensions_ToExtensionSource_Resources.ToExtensionSourceMethodsRequired);
+        _ = subject.MustNotBeNull(message: ToExtensionSourceSubjectRequired);
+        _ = methods.MustNotBeNull(message: ToExtensionSourceMethodsRequired);
 
         Scopes scope = subject.Accessibility < Accessibility.Public ? Scopes.Internal : Scopes.Public;
 
-        Snippet source = Class.Undefined.Named(subject.GetExtensionClassName())
+        var source = Class.Undefined.Named(subject.GetExtensionClassName())
             .WithScope(scope)
             .IsPartial(true)
             .IsStatic(true)

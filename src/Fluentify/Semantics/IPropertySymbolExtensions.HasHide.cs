@@ -4,10 +4,8 @@ using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
 
 using static Fluentify.HideAttributeGenerator;
+using static Fluentify.Semantics.IPropertySymbolExtensions_Resources;
 
-/// <summary>
-/// Provides extensions relating to <see cref="IPropertySymbol"/>.
-/// </summary>
 internal static partial class IPropertySymbolExtensions
 {
     /// <summary>
@@ -17,7 +15,7 @@ internal static partial class IPropertySymbolExtensions
     /// <returns>True if the Hide attribute is present on the <paramref name="property"/>, otherwise False.</returns>
     public static bool HasHide(this IPropertySymbol property)
     {
-        _ = property.MustNotBeNull(message: IPropertySymbolExtensions_HasHide_Resources.HasHidePropertyRequired);
+        _ = property.MustNotBeNull(message: HasHidePropertyRequired);
 
         return property.HasAttribute(Name);
     }

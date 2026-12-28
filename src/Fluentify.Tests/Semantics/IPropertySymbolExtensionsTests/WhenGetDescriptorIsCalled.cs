@@ -2,6 +2,7 @@
 
 using Fluentify.Semantics;
 using Microsoft.CodeAnalysis;
+using static Fluentify.Semantics.IPropertySymbolExtensions_Resources;
 
 public sealed class WhenGetDescriptorIsCalled
 {
@@ -60,7 +61,7 @@ public sealed class WhenGetDescriptorIsCalled
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("property");
-        exception.Message.ShouldStartWith(IPropertySymbolExtensions_GetDescriptor_Resources.GetDescriptorPropertyRequired);
+        exception.Message.ShouldStartWith(GetDescriptorPropertyRequired);
     }
 
     [Test]

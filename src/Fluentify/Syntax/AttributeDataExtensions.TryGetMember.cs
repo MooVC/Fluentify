@@ -4,6 +4,7 @@ using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using static Fluentify.Syntax.AttributeDataExtensions_Resources;
 
 /// <summary>
 /// Provides extensions relating to <see cref="AttributeData"/>.
@@ -24,7 +25,7 @@ internal static partial class AttributeDataExtensions
     /// </remarks>
     public static bool TryGetMember(this AttributeData attribute, out string member)
     {
-        _ = attribute.MustNotBeNull(message: AttributeDataExtensions_TryGetMember_Resources.TryGetMemberAttributeRequired);
+        _ = attribute.MustNotBeNull(message: TryGetMemberAttributeRequired);
 
         member = string.Empty;
 

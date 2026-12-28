@@ -1,5 +1,7 @@
 namespace Fluentify.Syntax.SubjectExtensionsTests;
 
+using static Fluentify.Syntax.SubjectExtensions_Resources;
+
 public sealed class WhenToExtensionSourceIsCalled
 {
     [Test]
@@ -11,7 +13,7 @@ public sealed class WhenToExtensionSourceIsCalled
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("subject");
-        exception.Message.ShouldStartWith(SubjectExtensions_ToExtensionSource_Resources.ToExtensionSourceSubjectRequired);
+        exception.Message.ShouldStartWith(ToExtensionSourceSubjectRequired);
     }
 
     [Test]
@@ -23,6 +25,6 @@ public sealed class WhenToExtensionSourceIsCalled
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("methods");
-        exception.Message.ShouldStartWith(SubjectExtensions_ToExtensionSource_Resources.ToExtensionSourceMethodsRequired);
+        exception.Message.ShouldStartWith(ToExtensionSourceMethodsRequired);
     }
 }

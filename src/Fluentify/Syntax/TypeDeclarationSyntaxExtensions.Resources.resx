@@ -4,7 +4,10 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
-  <data name="HasIgnorePropertyRequired" xml:space="preserve">
-    <value>A property symbol is required.</value>
+  <data name="IsPartialSyntaxRequired" xml:space="preserve">
+    <value>A type declaration is required.</value>
+  </data>
+  <data name="ToSubjectCompilationRequired" xml:space="preserve">
+    <value>A compilation is required.</value>
   </data>
 </root>

@@ -5,6 +5,7 @@ using System.Text.RegularExpressions;
 using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Text;
+using static Fluentify.DescriptorAttributeGenerator_Resources;
 
 /// <summary>
 /// Generates the Descriptor attribute, used to denote the preferred name for the extension methods associated with
@@ -37,7 +38,7 @@ public sealed class DescriptorAttributeGenerator
     /// <inheritdoc/>
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
-        _ = context.MustNotBeDefault(message: DescriptorAttributeGenerator_Resources.InitializeContextRequired);
+        _ = context.MustNotBeDefault(message: InitializeContextRequired);
 
         context.RegisterPostInitializationOutput(Generate);
     }

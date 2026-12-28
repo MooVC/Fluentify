@@ -1,5 +1,7 @@
 namespace Fluentify.Syntax.PropertyExtensionsTests.InitializationTests;
 
+using static Fluentify.Syntax.PropertyExtensions_Resources;
+
 public sealed class WhenCreateIsCalled
 {
     [Test]
@@ -11,7 +13,7 @@ public sealed class WhenCreateIsCalled
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("kind");
-        exception.Message.ShouldStartWith(PropertyExtensions_GetEnumerableExtensionMethodBody_Resources.CreateKindRequired);
+        exception.Message.ShouldStartWith(CreateKindRequired);
     }
 
     [Test]
@@ -23,6 +25,6 @@ public sealed class WhenCreateIsCalled
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("propertyName");
-        exception.Message.ShouldStartWith(PropertyExtensions_GetEnumerableExtensionMethodBody_Resources.CreatePropertyNameRequired);
+        exception.Message.ShouldStartWith(CreatePropertyNameRequired);
     }
 }

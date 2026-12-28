@@ -3,6 +3,7 @@ namespace Fluentify.Syntax.SyntaxNodeExtensionsTests;
 using Light.GuardClauses.Exceptions;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using static Fluentify.Syntax.SyntaxNodeExtensions_Resources;
 
 public sealed class WhenGetParentIsCalled
 {
@@ -15,7 +16,7 @@ public sealed class WhenGetParentIsCalled
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("syntax");
-        exception.Message.ShouldStartWith(SyntaxNodeExtensions_GetParent_Resources.GetParentSyntaxRequired);
+        exception.Message.ShouldStartWith(GetParentSyntaxRequired);
     }
 
     [Test]
@@ -27,7 +28,7 @@ public sealed class WhenGetParentIsCalled
         // Assert
         ArgumentDefaultException exception = act.ShouldThrow<ArgumentDefaultException>();
         exception.ParamName.ShouldBe("context");
-        exception.Message.ShouldStartWith(SyntaxNodeExtensions_GetParent_Resources.GetParentContextRequired);
+        exception.Message.ShouldStartWith(GetParentContextRequired);
     }
 
     [Test]
@@ -39,7 +40,7 @@ public sealed class WhenGetParentIsCalled
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("syntax");
-        exception.Message.ShouldStartWith(SyntaxNodeExtensions_GetParent_Resources.GetParentSyntaxRequired);
+        exception.Message.ShouldStartWith(GetParentSyntaxRequired);
     }
 
     [Test]
@@ -51,6 +52,6 @@ public sealed class WhenGetParentIsCalled
         // Assert
         ArgumentDefaultException exception = act.ShouldThrow<ArgumentDefaultException>();
         exception.ParamName.ShouldBe("context");
-        exception.Message.ShouldStartWith(SyntaxNodeExtensions_GetParent_Resources.GetParentContextRequired);
+        exception.Message.ShouldStartWith(GetParentContextRequired);
     }
 }

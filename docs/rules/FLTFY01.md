@@ -25,11 +25,11 @@
 
 ## Cause
 
-A `class` annotated with the `Fluentify` attribute does not have a `public` or `internal` parameterless constructor** (implicit or explicit).
+A `class` annotated with the `Fluentify` attribute does not have a `public` or `internal` parameterless constructor (implicit or explicit).
 
 ## Rule Description
 
-A violation of this rule occurs when a `class` defines one or more constructors, none of which is parameterless, with a `public` or `internal` scope. When applied to a `class`, `Fluentify` will utilize the default constructor to project state to a new instance of the type, preserving immutability of the original instance.
+Fluentify requires an accessible parameterless constructor to generate class extensions. Each update calls this constructor and uses an object initializer to assign the writable properties of the new instance.
 
 For example:
 

@@ -1,5 +1,7 @@
 namespace Fluentify.Syntax.PropertyExtensionsTests.InitializationTests;
 
+using static Fluentify.Syntax.PropertyExtensions_Resources;
+
 public sealed class WhenGetInitializationIsCalled
 {
     [Test]
@@ -11,6 +13,6 @@ public sealed class WhenGetInitializationIsCalled
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("type");
-        exception.Message.ShouldStartWith(PropertyExtensions_GetEnumerableExtensionMethodBody_Resources.GetInitializationTypeRequired);
+        exception.Message.ShouldStartWith(GetInitializationTypeRequired);
     }
 }

@@ -25,27 +25,36 @@ internal static partial class SubjectExtensions
     /// </returns>
     public static Snippet GetConstructor(this Subject subject)
     {
-        _ = subject.MustNotBeNull(message: SubjectExtensions_GetConstructor_Resources.GetConstructorSubjectRequired);
+        _ = subject.MustNotBeNull(message: GetConstructorSubjectRequired);
 
         Declaration declaration = Declaration.Unspecified.Named(subject.Name)
             .WithArguments(subject.Generics.Select(generic => Generic.Undefined.Named(generic.Name)).ToArray());
-        Snippet[] initializers = subject.Properties
-            .Select(property => property.Kind.Type.ToSymbol(subject.SupportsNullableReferenceTypes))
-            .Select(type => Snippet.From(Configuration.Options, $"default({type.ToSnippet(Configuration.Options)})"))
-            .ToArray();
+        IEnumerable<string> arguments = subject.ConstructorArguments.Count > 0
+            ? subject.ConstructorArguments
+            : subject.Properties
+                .Select(property => property.Kind.Type.ToSymbol(subject.SupportsNullableReferenceTypes))
+                .Select(type => $"default({type.ToSnippet(Configuration.Options)})");
+        Snippet[] initializers = arguments.Select(argument => Snippet.From(Configuration.Options, argument)).ToArray();
 
-        // An empty argument snippet keeps the initializer when the record has no properties.
         Constructor constructor = Constructor.Undefined.WithArguments(initializers.Length == 0 ? [Snippet.Empty] : initializers);
         Record record = Record.Undefined.Named(declaration)
             .WithExtensibility(Modifiers.Implicit)
             .WithScope(Scopes.Unspecified)
             .WithConstructors(constructor);
+
         Attribute attribute = (Symbol)(Name: "SetsRequiredMembersAttribute", Qualifier: "System.Diagnostics.CodeAnalysis");
 
-        // MooVC 10.1.0 emits base for constructor delegation. A positional record delegates to this.
-        Snippet original = constructor.ToSnippet(Configuration.Options, record);
-        string delegated = original.ToString().Replace(": base(", ": this(");
-        Snippet decorated = Snippet.From(
+        var original = constructor.ToSnippet(Configuration.Options, record);
+        const string BaseInitializer = ": base(";
+        string delegated = original.ToString();
+        int offset = delegated.IndexOf(BaseInitializer, StringComparison.Ordinal);
+
+        if (offset >= 0)
+        {
+            delegated = delegated.Remove(offset, BaseInitializer.Length).Insert(offset, ": this(");
+        }
+
+        var decorated = Snippet.From(
             Configuration.Options,
             string.Format(ConstructorDirectives, attribute.ToSnippet(Configuration.Options), delegated));
         original = original.Shift(Configuration.Options);
@@ -87,7 +96,7 @@ internal static partial class SubjectExtensions
             "readonly partial struct" => NestInStruct(Struct.Kinds.ReadOnly),
             "readonly ref partial struct" => NestInStruct(Struct.Kinds.ReadOnly + Struct.Kinds.Ref),
             "ref partial struct" => NestInStruct(Struct.Kinds.Ref),
-            _ => throw new InvalidOperationException(string.Format(SubjectExtensions_GetConstructor_Resources.ConstructorNestingUnsupported, parent.Declaration)),
+            _ => throw new InvalidOperationException(string.Format(ConstructorNestingUnsupported, parent.Declaration)),
         };
 
         Struct NestInStruct(Struct.Kinds kind)

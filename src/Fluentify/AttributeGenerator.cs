@@ -7,6 +7,7 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Text;
 using MooVC.Syntax;
 using MooVC.Syntax.CSharp;
+using static Fluentify.AttributeGenerator_Resources;
 using Attribute = System.Attribute;
 
 /// <summary>
@@ -32,14 +33,14 @@ public abstract class AttributeGenerator
     /// <inheritdoc/>
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
-        _ = context.MustNotBeDefault(message: AttributeGenerator_Resources.InitializeContextRequired);
+        _ = context.MustNotBeDefault(message: InitializeContextRequired);
 
         context.RegisterPostInitializationOutput(Generate);
     }
 
     internal static string CreateStringAttributeSource(string name, string property, string parameter, params AttributeTargets[] targets)
     {
-        string message = SymbolDisplay.FormatLiteral(AttributeGenerator_Resources.ConstructorArgumentRequired, quote: true);
+        string message = SymbolDisplay.FormatLiteral(ConstructorArgumentRequired, quote: true);
         Class declaration = CreateDeclaration(name, targets)
             .WithConstructors(constructor => constructor.WithBody($"{property} = string.Empty;"))
             .WithConstructors(constructor => constructor

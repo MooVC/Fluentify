@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
+using static Fluentify.Semantics.PropertyNameEqualityComparer_Resources;
 
 internal sealed class PropertyNameEqualityComparer
     : IEqualityComparer<IPropertySymbol>
@@ -43,7 +44,7 @@ internal sealed class PropertyNameEqualityComparer
     /// <returns>A 32-bit signed integer hash code for the specified property symbol.</returns>
     public int GetHashCode(IPropertySymbol property)
     {
-        _ = property.MustNotBeNull(message: PropertyNameEqualityComparer_Resources.GetHashCodePropertyRequired);
+        _ = property.MustNotBeNull(message: GetHashCodePropertyRequired);
 
         return StringComparer.Ordinal.GetHashCode(property.Name);
     }

@@ -3,11 +3,9 @@ namespace Fluentify.Semantics;
 using Fluentify.Model;
 using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
+using static Fluentify.Semantics.IPropertySymbolExtensions_Resources;
 using static Fluentify.SkipAutoInitializationAttributeGenerator;
 
-/// <summary>
-/// Provides extensions relating to <see cref="IPropertySymbol"/>.
-/// </summary>
 internal static partial class IPropertySymbolExtensions
 {
     private const string Collection = "global::System.Collections.Generic.ICollection<T>";
@@ -62,8 +60,8 @@ internal static partial class IPropertySymbolExtensions
     /// <returns>The <see cref="Kind"/> that encapsulates the information relating to the data type of the <paramref name="property"/>.</returns>
     public static Kind GetKind(this IPropertySymbol property, Compilation compilation, CancellationToken cancellationToken)
     {
-        _ = property.MustNotBeNull(message: IPropertySymbolExtensions_GetKind_Resources.GetKindPropertyRequired);
-        _ = compilation.MustNotBeNull(message: IPropertySymbolExtensions_GetKind_Resources.GetKindCompilationRequired);
+        _ = property.MustNotBeNull(message: GetKindPropertyRequired);
+        _ = compilation.MustNotBeNull(message: GetKindCompilationRequired);
 
         bool hasSkipAutoInitialization = property.HasSkipAutoInitialization();
         bool hasInitialization = property.TryGetInitialization(out string initialization);

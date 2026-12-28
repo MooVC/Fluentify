@@ -1,5 +1,7 @@
 namespace Fluentify.Visitors.GenerateConstructorWhenSubjectVisitedTests;
 
+using static Fluentify.Visitors.GenerateConstructorWhenSubjectVisited_Resources;
+
 public sealed class WhenObserveIsCalled
 {
     [Test]
@@ -11,6 +13,6 @@ public sealed class WhenObserveIsCalled
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("instance");
-        exception.Message.ShouldStartWith(GenerateConstructorWhenSubjectVisited_Resources.ObserveInstanceRequired);
+        exception.Message.ShouldStartWith(ObserveInstanceRequired);
     }
 }

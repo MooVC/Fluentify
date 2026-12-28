@@ -5,6 +5,7 @@ using Fluentify.Syntax;
 using Light.GuardClauses;
 using MooVC.Syntax;
 using MooVC.Syntax.CSharp;
+using static Fluentify.Visitors.GenerateExtensionsWhenPropertyVisited_Resources;
 using Property = Fluentify.Model.Property;
 using PropertyNode = Fluentify.Model.Subject.Graph.Properties.Property;
 
@@ -12,7 +13,7 @@ internal sealed class GenerateExtensionsWhenPropertyVisited : ISubjectVisitor<Pr
 {
     public IEnumerable<Source> Observe(PropertyNode instance)
     {
-        _ = instance.MustNotBeNull(message: GenerateExtensionsWhenPropertyVisited_Resources.ObserveInstanceRequired);
+        _ = instance.MustNotBeNull(message: ObserveInstanceRequired);
 
         return Generate(instance);
     }
@@ -50,7 +51,7 @@ internal sealed class GenerateExtensionsWhenPropertyVisited : ISubjectVisitor<Pr
             .OrderBy(member => member.Name)
             .Select(member => member == property ? $"{member.Name} = value," : $"{member.Name} = subject.{member.Name},")
             .ToArray();
-        Symbol type = subject.Type.ToSymbol(subject.SupportsNullableReferenceTypes);
+        var type = subject.Type.ToSymbol(subject.SupportsNullableReferenceTypes);
 
         return Snippet.From(Configuration.Options, initializers)
             .Block(Configuration.Options, $"return new {type.ToSnippet(Configuration.Options)}")

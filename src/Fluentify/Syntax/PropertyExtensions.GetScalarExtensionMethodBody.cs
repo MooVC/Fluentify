@@ -2,9 +2,6 @@
 
 using Fluentify.Model;
 
-/// <summary>
-/// Provides extensions relating to <see cref="Property"/>.
-/// </summary>
 internal static partial class PropertyExtensions
 {
     private static string? GetScalarExtensionMethodBody(this Property property, Func<Property, string?> scalar)

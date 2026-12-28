@@ -1,5 +1,7 @@
 namespace Fluentify.Semantics.ITypeSymbolExtensionsTests;
 
+using static Fluentify.Semantics.ITypeSymbolExtensions_Resources;
+
 public sealed class WhenIsNonNullableValueTypeIsCalled
 {
     [Test]
@@ -11,6 +13,6 @@ public sealed class WhenIsNonNullableValueTypeIsCalled
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("type");
-        exception.Message.ShouldStartWith(ITypeSymbolExtensions_IsNonNullableValueType_Resources.IsNonNullableValueTypeTypeRequired);
+        exception.Message.ShouldStartWith(IsNonNullableValueTypeTypeRequired);
     }
 }

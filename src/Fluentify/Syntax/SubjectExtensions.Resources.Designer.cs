@@ -75,5 +75,77 @@ namespace Fluentify.Syntax {
                 return ResourceManager.GetString("ConstructorDirectives", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Cannot generate a constructor inside the declaration &apos;{0}&apos;..
+        /// </summary>
+        internal static string ConstructorNestingUnsupported {
+            get {
+                return ResourceManager.GetString("ConstructorNestingUnsupported", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to A subject is required..
+        /// </summary>
+        internal static string GetConstructorSubjectRequired {
+            get {
+                return ResourceManager.GetString("GetConstructorSubjectRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to A subject is required..
+        /// </summary>
+        internal static string GetExtensionClassNameSubjectRequired {
+            get {
+                return ResourceManager.GetString("GetExtensionClassNameSubjectRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to An extension method name is required..
+        /// </summary>
+        internal static string GetExtensionDeclarationNameRequired {
+            get {
+                return ResourceManager.GetString("GetExtensionDeclarationNameRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to A subject is required..
+        /// </summary>
+        internal static string GetExtensionDeclarationSubjectRequired {
+            get {
+                return ResourceManager.GetString("GetExtensionDeclarationSubjectRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to A subject is required..
+        /// </summary>
+        internal static string GetWithExtensionsSubjectRequired {
+            get {
+                return ResourceManager.GetString("GetWithExtensionsSubjectRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to An array of extension methods is required..
+        /// </summary>
+        internal static string ToExtensionSourceMethodsRequired {
+            get {
+                return ResourceManager.GetString("ToExtensionSourceMethodsRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to A subject is required..
+        /// </summary>
+        internal static string ToExtensionSourceSubjectRequired {
+            get {
+                return ResourceManager.GetString("ToExtensionSourceSubjectRequired", resourceCulture);
+            }
+        }
     }
 }

@@ -3,6 +3,7 @@
 using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
+using static Fluentify.Syntax.SyntaxNodeExtensions_Resources;
 
 /// <summary>
 /// Provides extensions relating to <see cref="SyntaxNode"/>.
@@ -41,8 +42,8 @@ internal static partial class SyntaxNodeExtensions
     public static ISymbol? GetParent<TParent>(this SyntaxNode syntax, SyntaxNodeAnalysisContext context, out TParent? parent)
         where TParent : SyntaxNode
     {
-        _ = syntax.MustNotBeNull(message: SyntaxNodeExtensions_GetParent_Resources.GetParentSyntaxRequired);
-        _ = context.MustNotBeDefault(message: SyntaxNodeExtensions_GetParent_Resources.GetParentContextRequired);
+        _ = syntax.MustNotBeNull(message: GetParentSyntaxRequired);
+        _ = context.MustNotBeDefault(message: GetParentContextRequired);
 
         parent = syntax
             .Ancestors()

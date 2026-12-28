@@ -108,6 +108,24 @@ namespace Fluentify.Syntax {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to A property kind is required..
+        /// </summary>
+        internal static string CreateKindRequired {
+            get {
+                return ResourceManager.GetString("CreateKindRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to A property name is required..
+        /// </summary>
+        internal static string CreatePropertyNameRequired {
+            get {
+                return ResourceManager.GetString("CreatePropertyNameRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to {0}
         ///
         ///instance = builder(instance);
@@ -157,7 +175,7 @@ namespace Fluentify.Syntax {
         ///
         ///if (subject.{2} != null)
         ///{{
-        ///    value = global::System.Linq.Enumerable.{3}(global::System.Linq.Enumerable.Union(subject.{2}, values));
+        ///    value = global::System.Linq.Enumerable.{3}(global::System.Linq.Enumerable.Concat(subject.{2}, values));
         ///}}.
         /// </summary>
         internal static string EnumerableInitializationBody {
@@ -179,6 +197,42 @@ namespace Fluentify.Syntax {
             }
         }
         
+        /// <summary>
+        ///   Looks up a localized string similar to A property is required..
+        /// </summary>
+        internal static string GetExtensionsPropertyRequired {
+            get {
+                return ResourceManager.GetString("GetExtensionsPropertyRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to A function to generate the scalar assignment is required..
+        /// </summary>
+        internal static string GetExtensionsScalarRequired {
+            get {
+                return ResourceManager.GetString("GetExtensionsScalarRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to A subject is required..
+        /// </summary>
+        internal static string GetExtensionsSubjectRequired {
+            get {
+                return ResourceManager.GetString("GetExtensionsSubjectRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to A type name is required..
+        /// </summary>
+        internal static string GetInitializationTypeRequired {
+            get {
+                return ResourceManager.GetString("GetInitializationTypeRequired", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to {0} value = {1}.CreateRange(values);
         ///
@@ -214,6 +268,15 @@ namespace Fluentify.Syntax {
             }
         }
         
+        /// <summary>
+        ///   Looks up a localized string similar to The builder requires an existing instance because this property cannot be initialized automatically..
+        /// </summary>
+        internal static string ScalarDelegateInstanceRequired {
+            get {
+                return ResourceManager.GetString("ScalarDelegateInstanceRequired", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to {0}
         ///

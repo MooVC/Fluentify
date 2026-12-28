@@ -22,6 +22,11 @@
     </PackageReference>
   </ItemGroup>
   <ItemGroup>
+    <Compile Update="Semantics\INamedTypeSymbolExtensions.Resources.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>INamedTypeSymbolExtensions.Resources.resx</DependentUpon>
+    </Compile>
     <Compile Update="Syntax\PropertyExtensions.Resources.Designer.cs">
       <DependentUpon>PropertyExtensions.Resources.resx</DependentUpon>
       <DesignTime>True</DesignTime>
@@ -84,6 +89,10 @@
     </Compile>
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Update="Semantics\INamedTypeSymbolExtensions.Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>INamedTypeSymbolExtensions.Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
     <EmbeddedResource Update="Syntax\PropertyExtensions.Resources.resx">
       <LastGenOutput>PropertyExtensions.Resources.Designer.cs</LastGenOutput>
       <Generator>ResXFileCodeGenerator</Generator>

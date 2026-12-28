@@ -1,5 +1,7 @@
 namespace Fluentify.Syntax.StringExtensionsTests;
 
+using static Fluentify.Syntax.StringExtensions_Resources;
+
 public sealed class WhenToTypeSymbolIsCalled
 {
     [Test]
@@ -11,6 +13,6 @@ public sealed class WhenToTypeSymbolIsCalled
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("spelling");
-        exception.Message.ShouldStartWith(StringExtensions_ToTypeSymbol_Resources.ToTypeSymbolSpellingRequired);
+        exception.Message.ShouldStartWith(ToTypeSymbolSpellingRequired);
     }
 }

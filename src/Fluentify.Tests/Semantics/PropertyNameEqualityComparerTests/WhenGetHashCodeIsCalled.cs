@@ -1,5 +1,7 @@
 namespace Fluentify.Semantics.PropertyNameEqualityComparerTests;
 
+using static Fluentify.Semantics.PropertyNameEqualityComparer_Resources;
+
 public sealed class WhenGetHashCodeIsCalled
 {
     [Test]
@@ -11,6 +13,6 @@ public sealed class WhenGetHashCodeIsCalled
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("property");
-        exception.Message.ShouldStartWith(PropertyNameEqualityComparer_Resources.GetHashCodePropertyRequired);
+        exception.Message.ShouldStartWith(GetHashCodePropertyRequired);
     }
 }

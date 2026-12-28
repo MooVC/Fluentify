@@ -5,6 +5,7 @@ using Fluentify.Semantics;
 using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using static Fluentify.Syntax.TypeDeclarationSyntaxExtensions_Resources;
 
 /// <summary>
 /// Provides extensions relating to <see cref="TypeDeclarationSyntax"/>.
@@ -26,7 +27,7 @@ internal static partial class TypeDeclarationSyntaxExtensions
     /// </returns>
     public static Subject? ToSubject(this TypeDeclarationSyntax? syntax, Compilation compilation, bool supportsNullableReferenceTypes, CancellationToken cancellationToken)
     {
-        _ = compilation.MustNotBeNull(message: TypeDeclarationSyntaxExtensions_ToSubject_Resources.ToSubjectCompilationRequired);
+        _ = compilation.MustNotBeNull(message: ToSubjectCompilationRequired);
 
         if (syntax is null)
         {
@@ -65,6 +66,9 @@ internal static partial class TypeDeclarationSyntaxExtensions
         return new Subject
         {
             Accessibility = type.DeclaredAccessibility,
+            ConstructorArguments = type.IsRecord && isPartial && !hasDefaultConstructor
+                ? GetConstructorArguments(type, supportsNullableReferenceTypes)
+                : [],
             Generics = generics,
             IsPartial = isPartial,
             IsRecord = type.IsRecord,

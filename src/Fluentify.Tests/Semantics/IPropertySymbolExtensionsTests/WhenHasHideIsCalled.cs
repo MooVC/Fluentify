@@ -2,6 +2,7 @@
 
 using Microsoft.CodeAnalysis;
 using static Fluentify.HideAttributeGenerator;
+using static Fluentify.Semantics.IPropertySymbolExtensions_Resources;
 
 public sealed class WhenHasHideIsCalled
 {
@@ -14,7 +15,7 @@ public sealed class WhenHasHideIsCalled
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("property");
-        exception.Message.ShouldStartWith(IPropertySymbolExtensions_HasHide_Resources.HasHidePropertyRequired);
+        exception.Message.ShouldStartWith(HasHidePropertyRequired);
     }
 
     [Test]

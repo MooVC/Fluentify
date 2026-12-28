@@ -1,6 +1,7 @@
 namespace Fluentify.FluentifyAttributeGeneratorTests;
 
 using Light.GuardClauses.Exceptions;
+using static Fluentify.AttributeGenerator_Resources;
 
 public sealed class WhenInitializeIsCalled
 {
@@ -13,6 +14,6 @@ public sealed class WhenInitializeIsCalled
         // Assert
         ArgumentDefaultException exception = act.ShouldThrow<ArgumentDefaultException>();
         exception.ParamName.ShouldBe("context");
-        exception.Message.ShouldStartWith(AttributeGenerator_Resources.InitializeContextRequired);
+        exception.Message.ShouldStartWith(InitializeContextRequired);
     }
 }

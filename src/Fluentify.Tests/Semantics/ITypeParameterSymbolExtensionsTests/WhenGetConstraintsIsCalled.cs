@@ -3,6 +3,7 @@
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using Microsoft.CodeAnalysis;
+using static Fluentify.Semantics.ITypeParameterSymbolExtensions_Resources;
 
 public sealed class WhenGetConstraintsIsCalled
 {
@@ -15,7 +16,7 @@ public sealed class WhenGetConstraintsIsCalled
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("parameter");
-        exception.Message.ShouldStartWith(ITypeParameterSymbolExtensions_GetConstraints_Resources.GetConstraintsParameterRequired);
+        exception.Message.ShouldStartWith(GetConstraintsParameterRequired);
     }
 
     [Test]

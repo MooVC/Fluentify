@@ -1,6 +1,7 @@
 namespace Fluentify.InternalExtensionsGeneratorTests;
 
 using Light.GuardClauses.Exceptions;
+using static Fluentify.InternalExtensionsGenerator_Resources;
 
 public sealed class WhenInitializeIsCalled
 {
@@ -13,6 +14,6 @@ public sealed class WhenInitializeIsCalled
         // Assert
         ArgumentDefaultException exception = act.ShouldThrow<ArgumentDefaultException>();
         exception.ParamName.ShouldBe("context");
-        exception.Message.ShouldStartWith(InternalExtensionsGenerator_Resources.InitializeContextRequired);
+        exception.Message.ShouldStartWith(InitializeContextRequired);
     }
 }

@@ -1,5 +1,7 @@
 namespace Fluentify.Semantics.ITypeSymbolExtensionsTests;
 
+using static Fluentify.Semantics.ITypeSymbolExtensions_Resources;
+
 public sealed class WhenIsValueTypeIsCalled
 {
     [Test]
@@ -11,6 +13,6 @@ public sealed class WhenIsValueTypeIsCalled
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
         exception.ParamName.ShouldBe("type");
-        exception.Message.ShouldStartWith(ITypeSymbolExtensions_IsValueType_Resources.IsValueTypeTypeRequired);
+        exception.Message.ShouldStartWith(IsValueTypeTypeRequired);
     }
 }

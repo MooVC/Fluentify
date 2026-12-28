@@ -3,10 +3,8 @@
 using Fluentify.Model;
 using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
+using static Fluentify.Semantics.INamedTypeSymbolExtensions_Resources;
 
-/// <summary>
-/// Provides extensions relating to <see cref="INamedTypeSymbol"/>.
-/// </summary>
 internal static partial class INamedTypeSymbolExtensions
 {
     /// <summary>
@@ -16,7 +14,7 @@ internal static partial class INamedTypeSymbolExtensions
     /// <returns>The collection of <see cref="Generic"/> for each type parameter identified for <paramref name="symbol"/>.</returns>
     public static IReadOnlyList<Generic> GetGenerics(this INamedTypeSymbol symbol)
     {
-        _ = symbol.MustNotBeNull(message: INamedTypeSymbolExtensions_GetGenerics_Resources.GetGenericsSymbolRequired);
+        _ = symbol.MustNotBeNull(message: GetGenericsSymbolRequired);
 
         return symbol
             .TypeParameters

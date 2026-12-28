@@ -152,6 +152,12 @@ foreach (var element in values)
 
 {4}</value>
   </data>
+  <data name="CreateKindRequired" xml:space="preserve">
+    <value>A property kind is required.</value>
+  </data>
+  <data name="CreatePropertyNameRequired" xml:space="preserve">
+    <value>A property name is required.</value>
+  </data>
   <data name="DelegateAndInstanceMethodBody" xml:space="preserve">
     <value>{0}
 
@@ -184,7 +190,7 @@ return subject.{2}(instance);</value>
 
 if (subject.{2} != null)
 {{
-    value = global::System.Linq.Enumerable.{3}(global::System.Linq.Enumerable.Union(subject.{2}, values));
+    value = global::System.Linq.Enumerable.{3}(global::System.Linq.Enumerable.Concat(subject.{2}, values));
 }}</value>
   </data>
   <data name="EnumerableMethodBody" xml:space="preserve">
@@ -193,6 +199,18 @@ if (subject.{2} != null)
 {1}
 
 {2}</value>
+  </data>
+  <data name="GetExtensionsPropertyRequired" xml:space="preserve">
+    <value>A property is required.</value>
+  </data>
+  <data name="GetExtensionsScalarRequired" xml:space="preserve">
+    <value>A function to generate the scalar assignment is required.</value>
+  </data>
+  <data name="GetExtensionsSubjectRequired" xml:space="preserve">
+    <value>A subject is required.</value>
+  </data>
+  <data name="GetInitializationTypeRequired" xml:space="preserve">
+    <value>A type name is required.</value>
   </data>
   <data name="ImmutableEnumerableInitializationBody" xml:space="preserve">
     <value>{0} value = {1}.CreateRange(values);
@@ -210,6 +228,9 @@ if ({2})
 {{
     instance = {0};
 }}</value>
+  </data>
+  <data name="ScalarDelegateInstanceRequired" xml:space="preserve">
+    <value>The builder requires an existing instance because this property cannot be initialized automatically.</value>
   </data>
   <data name="ScalarDelegateMethodBody" xml:space="preserve">
     <value>{0}

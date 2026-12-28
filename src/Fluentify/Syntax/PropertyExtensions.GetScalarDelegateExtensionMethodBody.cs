@@ -5,9 +5,6 @@ using Microsoft.CodeAnalysis.CSharp;
 
 using static Fluentify.Syntax.PropertyExtensions_Resources;
 
-/// <summary>
-/// Provides extensions relating to <see cref="Property"/>.
-/// </summary>
 internal static partial class PropertyExtensions
 {
     private static string GetScalarDelegateExtensionMethodBody(this Property property, Type type)
@@ -19,7 +16,7 @@ internal static partial class PropertyExtensions
             initializer = type.IsBuildable
                 ? string.Format(ScalarDelegateInitializationBody, type.Initialization)
                 : string.Format(ScalarDelegateUnbuildableBody, SymbolDisplay.FormatLiteral(
-                    PropertyExtensions_GetScalarDelegateExtensionMethodBody_Resources.ScalarDelegateInstanceRequired,
+                    ScalarDelegateInstanceRequired,
                     quote: true));
             initializer = string.Concat(initializer, "\n\n");
         }

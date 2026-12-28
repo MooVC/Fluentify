@@ -9,6 +9,7 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 using MooVC.Syntax;
+using static Fluentify.FluentifyGenerator_Resources;
 
 /// <summary>
 /// Generates extension methods that engineers to rapidly develop rich, expressive, and maintainable Fluent APIs with ease.
@@ -21,7 +22,7 @@ public abstract class FluentifyGenerator<T>
     /// <inheritdoc/>
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
-        _ = context.MustNotBeDefault(message: FluentifyGenerator_Resources.InitializeContextRequired);
+        _ = context.MustNotBeDefault(message: InitializeContextRequired);
 
         IncrementalValuesProvider<T?> records = context
             .SyntaxProvider
@@ -86,8 +87,8 @@ public abstract class FluentifyGenerator<T>
 
     private static Snippet Wrap(Snippet content)
     {
-        Snippet start = Snippet.From(Configuration.Options, "#nullable enable", "#pragma warning disable CS8625");
-        Snippet end = Snippet.From(Configuration.Options, "#pragma warning restore CS8625", "#nullable restore");
+        var start = Snippet.From(Configuration.Options, "#nullable enable", "#pragma warning disable CS8625");
+        var end = Snippet.From(Configuration.Options, "#pragma warning restore CS8625", "#nullable restore");
 
         return Snippet.Blank.Combine(Configuration.Options, start, content, end);
     }
