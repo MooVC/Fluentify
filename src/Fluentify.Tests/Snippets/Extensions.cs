@@ -12,7 +12,7 @@ public static class Extensions
                     {
                         if (subject == null)
                         {
-                            throw new global::System.ArgumentNullException(paramName);
+                            throw new global::System.ArgumentNullException(paramName, "A non-null argument is required.");
                         }
                     }
                 }

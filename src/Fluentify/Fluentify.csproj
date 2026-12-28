@@ -13,6 +13,7 @@
   <ItemGroup>
     <PackageDownload Include="Graphify" Version="[$(GraphifyBootstrapVersion)]" />
     <Analyzer Include="$(NuGetPackageRoot)/graphify/$(GraphifyBootstrapVersion)/analyzers/dotnet/cs/Graphify.dll" />
+    <PackageReference Include="Light.GuardClauses" PrivateAssets="all" />
     <PackageReference Include="MooVC.Syntax.CSharp" PrivateAssets="all" />
     <PackageReference Include="System.Collections.Immutable" PrivateAssets="all" />
     <PackageReference Include="Valuify">
@@ -137,6 +138,14 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
     </PackageReference>
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Generate accessors during the build for resources without a checked-in designer. -->
+    <EmbeddedResource Update="**/*.Resources.resx">
+      <StronglyTypedLanguage Condition="'%(Generator)' == ''">C#</StronglyTypedLanguage>
+      <StronglyTypedClassName Condition="'%(Generator)' == ''">%(Filename)</StronglyTypedClassName>
+      <StronglyTypedNamespace Condition="'%(Generator)' == ''">$([System.String]::Copy('$(RootNamespace).%(RelativeDir)').Replace('\','.').Replace('/','.').TrimEnd('.'))</StronglyTypedNamespace>
+    </EmbeddedResource>
   </ItemGroup>
   <Target Name="ResolveAnalyzerDependencies" DependsOnTargets="ResolveReferences">
     <ItemGroup>

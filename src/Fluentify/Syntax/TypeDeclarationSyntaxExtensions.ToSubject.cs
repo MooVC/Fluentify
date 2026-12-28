@@ -2,6 +2,7 @@
 
 using Fluentify.Model;
 using Fluentify.Semantics;
+using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -25,6 +26,8 @@ internal static partial class TypeDeclarationSyntaxExtensions
     /// </returns>
     public static Subject? ToSubject(this TypeDeclarationSyntax? syntax, Compilation compilation, bool supportsNullableReferenceTypes, CancellationToken cancellationToken)
     {
+        _ = compilation.MustNotBeNull(message: TypeDeclarationSyntaxExtensions_ToSubject_Resources.ToSubjectCompilationRequired);
+
         if (syntax is null)
         {
             return default;

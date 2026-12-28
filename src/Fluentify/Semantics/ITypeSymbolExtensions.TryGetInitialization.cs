@@ -1,6 +1,7 @@
 namespace Fluentify.Semantics;
 
 using Fluentify.Syntax;
+using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
 
 /// <summary>
@@ -16,6 +17,8 @@ internal static partial class ITypeSymbolExtensions
     /// <returns>True if initialization expressions can be resolved, otherwise False.</returns>
     public static bool TryGetInitialization(this ITypeSymbol type, out string initialization)
     {
+        _ = type.MustNotBeNull(message: ITypeSymbolExtensions_TryGetInitialization_Resources.TryGetInitializationTypeRequired);
+
         initialization = string.Empty;
 
         if (type.HasAttribute(SkipAutoInitializationAttributeGenerator.Name))

@@ -120,6 +120,9 @@
   <data name="Description" xml:space="preserve">
     <value>The value provided for the Descriptor must adhere to the standard C# .NET method naming conventions.</value>
   </data>
+  <data name="InitializeContextRequired" xml:space="preserve">
+    <value>An analysis context is required.</value>
+  </data>
   <data name="MessageFormat" xml:space="preserve">
     <value>The value '{0}' is not suitable for use as a method name.</value>
   </data>

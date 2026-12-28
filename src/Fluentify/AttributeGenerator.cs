@@ -1,7 +1,9 @@
 ﻿namespace Fluentify;
 
 using System.Text;
+using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Text;
 using MooVC.Syntax;
 using MooVC.Syntax.CSharp;
@@ -30,16 +32,19 @@ public abstract class AttributeGenerator
     /// <inheritdoc/>
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
+        _ = context.MustNotBeDefault(message: AttributeGenerator_Resources.InitializeContextRequired);
+
         context.RegisterPostInitializationOutput(Generate);
     }
 
     internal static string CreateStringAttributeSource(string name, string property, string parameter, params AttributeTargets[] targets)
     {
+        string message = SymbolDisplay.FormatLiteral(AttributeGenerator_Resources.ConstructorArgumentRequired, quote: true);
         Class declaration = CreateDeclaration(name, targets)
             .WithConstructors(constructor => constructor.WithBody($"{property} = string.Empty;"))
             .WithConstructors(constructor => constructor
                 .WithParameters(argument => argument.Named(parameter).OfType(typeof(string)))
-                .WithBody($"{property} = {parameter};"))
+                .WithBody($"{property} = {parameter} ?? throw new global::System.ArgumentNullException(nameof({parameter}), {message});"))
             .WithProperties(member => member
                 .Named(property)
                 .OfType(typeof(string))

@@ -125,7 +125,7 @@ public static partial class Classes
 
                     if (global::System.Object.ReferenceEquals(instance, null))
                     {
-                        throw new global::System.NotSupportedException();
+                        throw new global::System.NotSupportedException("The builder requires an existing instance because this property cannot be initialized automatically.");
                     }
 
                     instance = builder(instance);

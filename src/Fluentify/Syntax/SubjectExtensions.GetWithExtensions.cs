@@ -1,6 +1,7 @@
 namespace Fluentify.Syntax;
 
 using Fluentify.Model;
+using Light.GuardClauses;
 using MooVC.Syntax;
 using MooVC.Syntax.CSharp;
 using Property = Fluentify.Model.Property;
@@ -19,6 +20,8 @@ internal static partial class SubjectExtensions
     /// </returns>
     public static Snippet GetWithExtensions(this Subject subject)
     {
+        _ = subject.MustNotBeNull(message: SubjectExtensions_GetWithExtensions_Resources.GetWithExtensionsSubjectRequired);
+
         Symbol type = subject.Type.ToSymbol(subject.SupportsNullableReferenceTypes);
         Symbol function = (Name: "Func", Qualifier: "System");
         var properties = subject.Properties

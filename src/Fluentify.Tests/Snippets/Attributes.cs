@@ -20,7 +20,7 @@ public static class Attributes
 
                     public AutoInitializeWithAttribute(string factory)
                     {
-                        Factory = factory;
+                        Factory = factory ?? throw new global::System.ArgumentNullException(nameof(factory), "The attribute argument must not be null.");
                     }
 
                     public string Factory { get; }
@@ -48,7 +48,7 @@ public static class Attributes
 
                     public DescriptorAttribute(string value)
                     {
-                        Value = value;
+                        Value = value ?? throw new global::System.ArgumentNullException(nameof(value), "The attribute argument must not be null.");
                     }
 
                     public string Value { get; }

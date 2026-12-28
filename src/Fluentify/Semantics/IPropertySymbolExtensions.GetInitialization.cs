@@ -1,6 +1,7 @@
 namespace Fluentify.Semantics;
 
 using Fluentify.Syntax;
+using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
 using static Fluentify.AutoInitializeWithAttributeGenerator;
 
@@ -20,6 +21,8 @@ internal static partial class IPropertySymbolExtensions
     /// <returns><see langword="true" /> if an initialization value was successfully resolved; otherwise, <see langword="false" />.</returns>
     public static bool TryGetInitialization(this IPropertySymbol property, out string initialization)
     {
+        _ = property.MustNotBeNull(message: IPropertySymbolExtensions_GetInitialization_Resources.TryGetInitializationPropertyRequired);
+
         initialization = string.Empty;
 
         if (property.HasSkipAutoInitialization())

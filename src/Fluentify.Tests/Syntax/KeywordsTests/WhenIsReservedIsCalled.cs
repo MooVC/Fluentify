@@ -119,7 +119,7 @@ public sealed class WhenIsReservedIsCalled
     public void GivenNullEmptyOrWhitespaceWhenStringThenReturnsFalse(string? value)
     {
         // Arrange & Act
-        bool result = value!.IsReserved();
+        bool result = value.IsReserved();
 
         // Assert
         result.ShouldBeFalse();
@@ -132,7 +132,7 @@ public sealed class WhenIsReservedIsCalled
         StringBuilder? builder = default;
 
         // Act
-        bool result = builder!.IsReserved();
+        bool result = builder.IsReserved();
 
         // Assert
         result.ShouldBeFalse();

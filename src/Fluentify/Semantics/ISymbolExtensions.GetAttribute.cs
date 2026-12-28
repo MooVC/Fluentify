@@ -1,5 +1,6 @@
 ﻿namespace Fluentify.Semantics;
 
+using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
 
 /// <summary>
@@ -17,6 +18,9 @@ internal static partial class ISymbolExtensions
     /// </returns>
     public static AttributeData? GetAttribute(this ISymbol symbol, string name)
     {
+        _ = symbol.MustNotBeNull(message: ISymbolExtensions_GetAttribute_Resources.GetAttributeSymbolRequired);
+        _ = name.MustNotBeNullOrWhiteSpace(message: ISymbolExtensions_GetAttribute_Resources.GetAttributeNameRequired);
+
         return symbol
             .GetAttributes()
             .Select(attribute => new

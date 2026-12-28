@@ -7,6 +7,18 @@ using static Fluentify.SkipAutoInitializationAttributeGenerator;
 public sealed class WhenHasSkipAutoInitializationIsCalled
 {
     [Test]
+    public void GivenNullPropertyThenArgumentNullExceptionIsThrown()
+    {
+        // Arrange & Act
+        Action act = () => IPropertySymbolExtensions.HasSkipAutoInitialization(null!);
+
+        // Assert
+        ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
+        exception.ParamName.ShouldBe("property");
+        exception.Message.ShouldStartWith(IPropertySymbolExtensions_HasSkipAutoInitialization_Resources.HasSkipAutoInitializationPropertyRequired);
+    }
+
+    [Test]
     public void GivenArrayElementWithSkipAutoInitializationAttributeThenReturnsTrue()
     {
         // Arrange

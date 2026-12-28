@@ -5,6 +5,37 @@ using Fluentify.Model;
 public sealed class WhenGetConstructorIsCalled
 {
     [Test]
+    public void GivenNullSubjectThenArgumentNullExceptionIsThrown()
+    {
+        // Arrange & Act
+        Action act = () => SubjectExtensions.GetConstructor(null!);
+
+        // Assert
+        ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
+        exception.ParamName.ShouldBe("subject");
+        exception.Message.ShouldStartWith(SubjectExtensions_GetConstructor_Resources.GetConstructorSubjectRequired);
+    }
+
+    [Test]
+    public void GivenUnsupportedParentDeclarationThenInvalidOperationExceptionIsThrown()
+    {
+        // Arrange
+        const string Declaration = "partial enum";
+        var subject = new Subject
+        {
+            Name = "Example",
+            Nesting = [new Nesting { Declaration = Declaration, Qualification = "Parent" }],
+        };
+
+        // Act
+        Action act = () => subject.GetConstructor();
+
+        // Assert
+        InvalidOperationException exception = act.ShouldThrow<InvalidOperationException>();
+        exception.Message.ShouldBe(string.Format(SubjectExtensions_GetConstructor_Resources.ConstructorNestingUnsupported, Declaration));
+    }
+
+    [Test]
     public void GivenSubjectWithNoPropertiesThenReturnsDefaultConstructor()
     {
         // Arrange

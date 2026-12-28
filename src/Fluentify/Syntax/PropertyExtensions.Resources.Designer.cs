@@ -231,9 +231,9 @@ namespace Fluentify.Syntax {
         
         /// <summary>
         ///   Looks up a localized string similar to if (global::System.Object.ReferenceEquals(instance, null))
-        ///{
-        ///    throw new global::System.NotSupportedException();
-        ///}.
+        ///{{
+        ///    throw new global::System.NotSupportedException({0});
+        ///}}.
         /// </summary>
         internal static string ScalarDelegateUnbuildableBody {
             get {

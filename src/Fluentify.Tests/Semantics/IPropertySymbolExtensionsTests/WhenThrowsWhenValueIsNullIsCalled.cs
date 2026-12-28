@@ -13,6 +13,18 @@ public sealed class WhenThrowsWhenValueIsNullIsCalled
     private static readonly Compilation _compilation = CreateCompilation();
 
     [Test]
+    public void GivenNullPropertyThenArgumentNullExceptionIsThrown()
+    {
+        // Arrange & Act
+        Action act = () => IPropertySymbolExtensions.ThrowsWhenValueIsNull(null!);
+
+        // Assert
+        ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
+        exception.ParamName.ShouldBe("property");
+        exception.Message.ShouldStartWith(IPropertySymbolExtensions_ThrowsWhenValueIsNull_Resources.ThrowsWhenValueIsNullPropertyRequired);
+    }
+
+    [Test]
     public void GivenNullablePropertyThenReturnsFalse()
     {
         // Arrange

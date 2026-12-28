@@ -5,6 +5,18 @@ using Microsoft.CodeAnalysis;
 public sealed class WhenGetParameterIsCalled
 {
     [Test]
+    public void GivenNullPropertyThenArgumentNullExceptionIsThrown()
+    {
+        // Arrange & Act
+        Action act = () => IPropertySymbolExtensions.GetParameter(null!);
+
+        // Assert
+        ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
+        exception.ParamName.ShouldBe("property");
+        exception.Message.ShouldStartWith(IPropertySymbolExtensions_GetParameter_Resources.GetParameterPropertyRequired);
+    }
+
+    [Test]
     public void GivenPropertyInRecordWithMatchingParameterThenReturnsParameter()
     {
         // Arrange

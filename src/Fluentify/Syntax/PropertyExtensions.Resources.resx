@@ -222,9 +222,9 @@ return subject.{3}(instance);</value>
   </data>
   <data name="ScalarDelegateUnbuildableBody" xml:space="preserve">
     <value>if (global::System.Object.ReferenceEquals(instance, null))
-{
-    throw new global::System.NotSupportedException();
-}</value>
+{{
+    throw new global::System.NotSupportedException({0});
+}}</value>
   </data>
   <data name="ThrowIfNullCall" xml:space="preserve">
     <value>global::Fluentify.Internal.Extensions.ThrowIfNull({0}, &quot;{1}&quot;);</value>

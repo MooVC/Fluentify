@@ -6,6 +6,18 @@ using Microsoft.CodeAnalysis;
 public sealed class WhenGetWithExtensionsIsCalled
 {
     [Test]
+    public void GivenNullSubjectThenArgumentNullExceptionIsThrown()
+    {
+        // Arrange & Act
+        Action act = () => SubjectExtensions.GetWithExtensions(null!);
+
+        // Assert
+        ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
+        exception.ParamName.ShouldBe("subject");
+        exception.Message.ShouldStartWith(SubjectExtensions_GetWithExtensions_Resources.GetWithExtensionsSubjectRequired);
+    }
+
+    [Test]
     public void GivenInternalSubjectWithReservedAndSubjectPropertiesThenEscapedParametersAreGenerated()
     {
         // Arrange

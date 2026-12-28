@@ -2,6 +2,7 @@ namespace Fluentify.Syntax;
 
 using System;
 using Fluentify.Model;
+using Light.GuardClauses;
 
 using static Fluentify.Syntax.PropertyExtensions_Resources;
 
@@ -30,7 +31,7 @@ internal static partial class PropertyExtensions
         return string.Format(EnumerableMethodBody, GetParameterNullCheck("values", "values"), initialization.Create(kind, property.Name), body);
     }
 
-    private sealed class Initialization
+    internal sealed class Initialization
     {
         private const string CollectionInterface = "global::System.Collections.Generic.ICollection<";
         private const string ImmutableArray = "global::System.Collections.Immutable.ImmutableArray";
@@ -80,6 +81,8 @@ internal static partial class PropertyExtensions
 
         public static Initialization GetInitialization(string type)
         {
+            _ = type.MustNotBeNull(message: PropertyExtensions_GetEnumerableExtensionMethodBody_Resources.GetInitializationTypeRequired);
+
             Initialization? initialization = _candidates.FirstOrDefault(candidate => type.StartsWith(candidate.MatchPrefix, StringComparison.Ordinal));
 
             if (initialization is not null)
@@ -92,6 +95,9 @@ internal static partial class PropertyExtensions
 
         public string Create(Kind kind, string propertyName)
         {
+            _ = kind.MustNotBeNull(message: PropertyExtensions_GetEnumerableExtensionMethodBody_Resources.CreateKindRequired);
+            _ = propertyName.MustNotBeNull(message: PropertyExtensions_GetEnumerableExtensionMethodBody_Resources.CreatePropertyNameRequired);
+
             if (!string.IsNullOrWhiteSpace(Method))
             {
                 return string.Format(ImmutableEnumerableInitializationBody, kind, ImmutableTypeName, GetSubjectCheck(propertyName), propertyName, Method);

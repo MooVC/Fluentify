@@ -3,6 +3,18 @@
 public sealed class WhenWithNameIsCalled
 {
     [Test]
+    public void GivenNullValueThenArgumentNullExceptionIsThrown()
+    {
+        // Arrange & Act
+        Action act = () => new Simple().WithName(null!);
+
+        // Assert
+        ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
+        exception.ParamName.ShouldBe("value");
+        exception.Message.ShouldStartWith("A non-null argument is required.");
+    }
+
+    [Test]
     [Arguments("Avery Brooks")]
     [Arguments("")]
     [Arguments(" ")]
@@ -36,7 +48,8 @@ public sealed class WhenWithNameIsCalled
         Func<Simple> act = () => subject!.WithName("Avery Brooks");
 
         // Assert
-        act.ShouldThrow<ArgumentNullException>()
-            .ParamName.ShouldBe(nameof(subject));
+        ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
+        exception.ParamName.ShouldBe(nameof(subject));
+        exception.Message.ShouldStartWith("A non-null argument is required.");
     }
 }

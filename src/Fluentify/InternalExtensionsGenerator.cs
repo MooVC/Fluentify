@@ -1,7 +1,9 @@
 ﻿namespace Fluentify;
 
 using System.Text;
+using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Text;
 using MooVC.Syntax;
 using MooVC.Syntax.CSharp;
@@ -21,15 +23,18 @@ public sealed class InternalExtensionsGenerator
     /// <inheritdoc/>
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
+        _ = context.MustNotBeDefault(message: InternalExtensionsGenerator_Resources.InitializeContextRequired);
+
         context.RegisterPostInitializationOutput(Generate);
     }
 
     private static string CreateSource()
     {
-        const string NullCheck = """
+        string message = SymbolDisplay.FormatLiteral(InternalExtensionsGenerator_Resources.ThrowIfNullArgumentRequired, quote: true);
+        string nullCheck = $$"""
             if (subject == null)
             {
-                throw new global::System.ArgumentNullException(paramName);
+                throw new global::System.ArgumentNullException(paramName, {{message}});
             }
             """;
 
@@ -41,7 +46,7 @@ public sealed class InternalExtensionsGenerator
             .Accepts(parameter => parameter.Named("Subject").OfType(subject).WithModifier(Parameter.Modes.This))
             .Accepts(parameter => parameter.Named("ParamName").OfType(typeof(string)))
             .Returns(Result.Void)
-            .WithBody(Snippet.From(Configuration.Options, NullCheck));
+            .WithBody(Snippet.From(Configuration.Options, nullCheck));
 
         return Definition.Undefined
             .From("Fluentify.Internal")

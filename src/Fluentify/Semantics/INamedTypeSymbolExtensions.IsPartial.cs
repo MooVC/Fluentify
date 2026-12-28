@@ -3,6 +3,7 @@
 using System.Collections.Generic;
 using Fluentify.Model;
 using Fluentify.Syntax;
+using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -15,6 +16,9 @@ internal static partial class INamedTypeSymbolExtensions
     /// <returns>True if the type is annotated and partial, otherwise False.</returns>
     public static bool IsPartial(this INamedTypeSymbol symbol, Stack<Nesting> nesting)
     {
+        _ = symbol.MustNotBeNull(message: INamedTypeSymbolExtensions_IsPartial_Resources.IsPartialSymbolRequired);
+        _ = nesting.MustNotBeNull(message: INamedTypeSymbolExtensions_IsPartial_Resources.IsPartialNestingRequired);
+
         INamedTypeSymbol? current = symbol;
         bool isPartial = true;
 

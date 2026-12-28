@@ -3,6 +3,7 @@
 using System.Text;
 using Fluentify.Model;
 using Fluentify.Syntax;
+using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -20,6 +21,8 @@ public abstract class FluentifyGenerator<T>
     /// <inheritdoc/>
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
+        _ = context.MustNotBeDefault(message: FluentifyGenerator_Resources.InitializeContextRequired);
+
         IncrementalValuesProvider<T?> records = context
             .SyntaxProvider
             .CreateSyntaxProvider(predicate: IsMatch, transform: Transform)

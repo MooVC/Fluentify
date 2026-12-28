@@ -1,5 +1,6 @@
 ﻿namespace Fluentify.Semantics;
 
+using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -19,6 +20,8 @@ internal static partial class IPropertySymbolExtensions
     /// </returns>
     public static string? GetDescriptor(this IPropertySymbol property)
     {
+        _ = property.MustNotBeNull(message: IPropertySymbolExtensions_GetDescriptor_Resources.GetDescriptorPropertyRequired);
+
         AttributeData? attribute = property.GetAttribute(Name)
             ?? property.GetAttributeFromParameter();
 

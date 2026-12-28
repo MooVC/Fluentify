@@ -1,5 +1,6 @@
 ﻿namespace Fluentify.Syntax;
 
+using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -16,6 +17,8 @@ internal static partial class TypeDeclarationSyntaxExtensions
     /// <returns>True if the partial keyword is present on the <paramref name="syntax"/>, otherwise False.</returns>
     public static bool IsPartial(this TypeDeclarationSyntax syntax)
     {
+        _ = syntax.MustNotBeNull(message: TypeDeclarationSyntaxExtensions_IsPartial_Resources.IsPartialSyntaxRequired);
+
         return syntax.Modifiers.Any(modifier => modifier.IsKind(SyntaxKind.PartialKeyword));
     }
 }

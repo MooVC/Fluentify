@@ -1,5 +1,6 @@
 ﻿namespace Fluentify.Semantics;
 
+using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
 
 /// <summary>
@@ -15,6 +16,9 @@ internal static partial class ISymbolExtensions
     /// <returns>True if the attribute is present on the <paramref name="symbol"/>, otherwise False.</returns>
     public static bool HasAttribute(this ISymbol symbol, string name)
     {
+        _ = symbol.MustNotBeNull(message: ISymbolExtensions_HasAttribute_Resources.HasAttributeSymbolRequired);
+        _ = name.MustNotBeNullOrWhiteSpace(message: ISymbolExtensions_HasAttribute_Resources.HasAttributeNameRequired);
+
         return symbol.GetAttribute(name) is not null;
     }
 }

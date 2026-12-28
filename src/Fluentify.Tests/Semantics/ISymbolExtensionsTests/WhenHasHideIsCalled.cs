@@ -6,6 +6,18 @@ using static Fluentify.HideAttributeGenerator;
 public sealed class WhenHasHideIsCalled
 {
     [Test]
+    public void GivenNullSymbolThenArgumentNullExceptionIsThrown()
+    {
+        // Arrange & Act
+        Action act = () => ((ISymbol)null!).HasHide();
+
+        // Assert
+        ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
+        exception.ParamName.ShouldBe("symbol");
+        exception.Message.ShouldStartWith(ISymbolExtensions_HasHide_Resources.HasHideSymbolRequired);
+    }
+
+    [Test]
     public void GivenSymbolWithAttributeMissingClassThenReturnsFalse()
     {
         // Arrange

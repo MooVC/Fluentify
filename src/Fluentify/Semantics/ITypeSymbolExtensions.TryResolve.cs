@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
+using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
 
 /// <summary>
@@ -57,6 +58,8 @@ internal static partial class ITypeSymbolExtensions
     /// </remarks>
     public static bool TryResolve(this ITypeSymbol? source, ITypeSymbol? type, ref string member, out string initialization)
     {
+        _ = member.MustNotBeNull(message: ITypeSymbolExtensions_TryResolve_Resources.TryResolveMemberRequired);
+
         initialization = string.Empty;
 
         if (source is null || type is null || string.IsNullOrWhiteSpace(member))

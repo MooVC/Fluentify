@@ -5,6 +5,44 @@ using Microsoft.CodeAnalysis;
 public sealed class WhenHasAttributeIsCalled
 {
     [Test]
+    public void GivenNullSymbolThenArgumentNullExceptionIsThrown()
+    {
+        // Arrange & Act
+        Action act = () => ((ISymbol)null!).HasAttribute("Example");
+
+        // Assert
+        ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
+        exception.ParamName.ShouldBe("symbol");
+        exception.Message.ShouldStartWith(ISymbolExtensions_HasAttribute_Resources.HasAttributeSymbolRequired);
+    }
+
+    [Test]
+    public void GivenNullNameThenArgumentNullExceptionIsThrown()
+    {
+        // Arrange & Act
+        Action act = () => Substitute.For<ISymbol>().HasAttribute(null!);
+
+        // Assert
+        ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
+        exception.ParamName.ShouldBe("name");
+        exception.Message.ShouldStartWith(ISymbolExtensions_HasAttribute_Resources.HasAttributeNameRequired);
+    }
+
+    [Test]
+    [Arguments("")]
+    [Arguments("  ")]
+    public void GivenBlankNameThenArgumentExceptionIsThrown(string name)
+    {
+        // Arrange & Act
+        Action act = () => Substitute.For<ISymbol>().HasAttribute(name);
+
+        // Assert
+        ArgumentException exception = act.ShouldThrow<ArgumentException>();
+        exception.ParamName.ShouldBe("name");
+        exception.Message.ShouldStartWith(ISymbolExtensions_HasAttribute_Resources.HasAttributeNameRequired);
+    }
+
+    [Test]
     public void GivenSymbolWithMatchingAttributeThenReturnsTrue()
     {
         // Arrange

@@ -16,6 +16,18 @@ public sealed class WhenTryGetInitializationIsCalled
     private static readonly Compilation _compilation = CreateCompilation();
 
     [Test]
+    public void GivenNullPropertyThenArgumentNullExceptionIsThrown()
+    {
+        // Arrange & Act
+        Action act = () => IPropertySymbolExtensions.TryGetInitialization(null!, out _);
+
+        // Assert
+        ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
+        exception.ParamName.ShouldBe("property");
+        exception.Message.ShouldStartWith(IPropertySymbolExtensions_GetInitialization_Resources.TryGetInitializationPropertyRequired);
+    }
+
+    [Test]
     public void GivenPropertyWithAutoInitializeWithAttributeThenInitializationIsReturned()
     {
         // Arrange

@@ -5,6 +5,44 @@ using Microsoft.CodeAnalysis;
 public sealed class WhenHasAttributeIsCalled
 {
     [Test]
+    public void GivenNullPropertyThenArgumentNullExceptionIsThrown()
+    {
+        // Arrange & Act
+        Action act = () => IPropertySymbolExtensions.HasAttribute(null!, "Example");
+
+        // Assert
+        ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
+        exception.ParamName.ShouldBe("property");
+        exception.Message.ShouldStartWith(IPropertySymbolExtensions_HasAttribute_Resources.HasAttributePropertyRequired);
+    }
+
+    [Test]
+    public void GivenNullNameThenArgumentNullExceptionIsThrown()
+    {
+        // Arrange & Act
+        Action act = () => IPropertySymbolExtensions.HasAttribute(Substitute.For<IPropertySymbol>(), null!);
+
+        // Assert
+        ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
+        exception.ParamName.ShouldBe("name");
+        exception.Message.ShouldStartWith(IPropertySymbolExtensions_HasAttribute_Resources.HasAttributeNameRequired);
+    }
+
+    [Test]
+    [Arguments("")]
+    [Arguments("  ")]
+    public void GivenBlankNameThenArgumentExceptionIsThrown(string name)
+    {
+        // Arrange & Act
+        Action act = () => IPropertySymbolExtensions.HasAttribute(Substitute.For<IPropertySymbol>(), name);
+
+        // Assert
+        ArgumentException exception = act.ShouldThrow<ArgumentException>();
+        exception.ParamName.ShouldBe("name");
+        exception.Message.ShouldStartWith(IPropertySymbolExtensions_HasAttribute_Resources.HasAttributeNameRequired);
+    }
+
+    [Test]
     public void GivenPropertyParameterWithMatchingAttributeThenReturnsTrue()
     {
         // Arrange

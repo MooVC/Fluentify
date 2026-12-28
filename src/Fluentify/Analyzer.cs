@@ -1,5 +1,6 @@
 ﻿namespace Fluentify;
 
+using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
@@ -27,6 +28,8 @@ public abstract class Analyzer<TSyntax>
     /// <inheritdoc/>
     public sealed override void Initialize(AnalysisContext context)
     {
+        _ = context.MustNotBeNull(message: Analyzer_Resources.InitializeContextRequired);
+
         context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
         context.EnableConcurrentExecution();
         context.RegisterSyntaxNodeAction(AnalyzeNode, _kind);

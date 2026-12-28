@@ -1,6 +1,7 @@
 namespace Fluentify.Syntax;
 
 using Fluentify.Model;
+using Light.GuardClauses;
 using MooVC.Syntax;
 using MooVC.Syntax.CSharp;
 
@@ -24,6 +25,8 @@ internal static partial class SubjectExtensions
     /// </returns>
     public static Snippet GetConstructor(this Subject subject)
     {
+        _ = subject.MustNotBeNull(message: SubjectExtensions_GetConstructor_Resources.GetConstructorSubjectRequired);
+
         Declaration declaration = Declaration.Unspecified.Named(subject.Name)
             .WithArguments(subject.Generics.Select(generic => Generic.Undefined.Named(generic.Name)).ToArray());
         Snippet[] initializers = subject.Properties
@@ -84,7 +87,7 @@ internal static partial class SubjectExtensions
             "readonly partial struct" => NestInStruct(Struct.Kinds.ReadOnly),
             "readonly ref partial struct" => NestInStruct(Struct.Kinds.ReadOnly + Struct.Kinds.Ref),
             "ref partial struct" => NestInStruct(Struct.Kinds.Ref),
-            _ => throw new InvalidOperationException(parent.Declaration),
+            _ => throw new InvalidOperationException(string.Format(SubjectExtensions_GetConstructor_Resources.ConstructorNestingUnsupported, parent.Declaration)),
         };
 
         Struct NestInStruct(Struct.Kinds kind)

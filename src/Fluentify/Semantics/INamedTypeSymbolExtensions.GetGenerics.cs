@@ -1,6 +1,7 @@
 ﻿namespace Fluentify.Semantics;
 
 using Fluentify.Model;
+using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
 
 /// <summary>
@@ -15,6 +16,8 @@ internal static partial class INamedTypeSymbolExtensions
     /// <returns>The collection of <see cref="Generic"/> for each type parameter identified for <paramref name="symbol"/>.</returns>
     public static IReadOnlyList<Generic> GetGenerics(this INamedTypeSymbol symbol)
     {
+        _ = symbol.MustNotBeNull(message: INamedTypeSymbolExtensions_GetGenerics_Resources.GetGenericsSymbolRequired);
+
         return symbol
             .TypeParameters
             .Select(parameter => new Generic

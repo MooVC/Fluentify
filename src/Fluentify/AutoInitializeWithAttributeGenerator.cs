@@ -1,6 +1,7 @@
 namespace Fluentify;
 
 using System.Text;
+using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Text;
 
@@ -30,6 +31,8 @@ public sealed class AutoInitializeWithAttributeGenerator
     /// <inheritdoc/>
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
+        _ = context.MustNotBeDefault(message: AutoInitializeWithAttributeGenerator_Resources.InitializeContextRequired);
+
         context.RegisterPostInitializationOutput(Generate);
     }
 

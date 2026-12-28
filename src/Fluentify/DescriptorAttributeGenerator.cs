@@ -2,6 +2,7 @@
 
 using System.Text;
 using System.Text.RegularExpressions;
+using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Text;
 
@@ -36,6 +37,8 @@ public sealed class DescriptorAttributeGenerator
     /// <inheritdoc/>
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
+        _ = context.MustNotBeDefault(message: DescriptorAttributeGenerator_Resources.InitializeContextRequired);
+
         context.RegisterPostInitializationOutput(Generate);
     }
 

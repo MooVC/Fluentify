@@ -1,6 +1,7 @@
 namespace Fluentify.Semantics;
 
 using System;
+using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
 
 /// <summary>
@@ -17,6 +18,8 @@ internal static partial class ITypeSymbolExtensions
     /// <returns>True if the <paramref name="type"/> is a value type, otherwise False.</returns>
     public static bool IsValueType(this ITypeSymbol type)
     {
+        _ = type.MustNotBeNull(message: ITypeSymbolExtensions_IsValueType_Resources.IsValueTypeTypeRequired);
+
         if (type is INamedTypeSymbol symbol
             && (symbol.SpecialType == SpecialType.System_Nullable_T || type.NullableAnnotation == NullableAnnotation.Annotated))
         {

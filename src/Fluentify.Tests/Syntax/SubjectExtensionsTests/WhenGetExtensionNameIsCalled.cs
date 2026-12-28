@@ -5,6 +5,18 @@ using Fluentify.Model;
 public sealed class WhenGetExtensionNameIsCalled
 {
     [Test]
+    public void GivenNullSubjectThenArgumentNullExceptionIsThrown()
+    {
+        // Arrange & Act
+        Action act = () => SubjectExtensions.GetExtensionClassName(null!);
+
+        // Assert
+        ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
+        exception.ParamName.ShouldBe("subject");
+        exception.Message.ShouldStartWith(SubjectExtensions_GetExtensionName_Resources.GetExtensionClassNameSubjectRequired);
+    }
+
+    [Test]
     public void GivenNestedSubjectThenCompositeNameIsReturned()
     {
         // Arrange

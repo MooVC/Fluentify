@@ -7,6 +7,44 @@ using Generic = Fluentify.Model.Generic;
 public sealed class WhenGetExtensionDeclarationIsCalled
 {
     [Test]
+    public void GivenNullSubjectThenArgumentNullExceptionIsThrown()
+    {
+        // Arrange & Act
+        Action act = () => SubjectExtensions.GetExtensionDeclaration(null!, "Example");
+
+        // Assert
+        ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
+        exception.ParamName.ShouldBe("subject");
+        exception.Message.ShouldStartWith(SubjectExtensions_GetExtensionDeclaration_Resources.GetExtensionDeclarationSubjectRequired);
+    }
+
+    [Test]
+    public void GivenNullNameThenArgumentNullExceptionIsThrown()
+    {
+        // Arrange & Act
+        Action act = () => SubjectExtensions.GetExtensionDeclaration(new(), null!);
+
+        // Assert
+        ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
+        exception.ParamName.ShouldBe("name");
+        exception.Message.ShouldStartWith(SubjectExtensions_GetExtensionDeclaration_Resources.GetExtensionDeclarationNameRequired);
+    }
+
+    [Test]
+    [Arguments("")]
+    [Arguments("  ")]
+    public void GivenBlankNameThenArgumentExceptionIsThrown(string name)
+    {
+        // Arrange & Act
+        Action act = () => SubjectExtensions.GetExtensionDeclaration(new(), name);
+
+        // Assert
+        ArgumentException exception = act.ShouldThrow<ArgumentException>();
+        exception.ParamName.ShouldBe("name");
+        exception.Message.ShouldStartWith(SubjectExtensions_GetExtensionDeclaration_Resources.GetExtensionDeclarationNameRequired);
+    }
+
+    [Test]
     public void GivenContainingAndSubjectTypeParametersThenPreservesConstraintOrder()
     {
         var subject = new Subject

@@ -87,9 +87,9 @@ internal static class Keywords
     /// </summary>
     /// <param name="value">The value.</param>
     /// <returns>The bool.</returns>
-    public static bool IsReserved(this string value)
+    public static bool IsReserved(this string? value)
     {
-        return !string.IsNullOrWhiteSpace(value) && Reserved.Contains(value);
+        return value is not null && Reserved.Contains(value);
     }
 
     /// <summary>
@@ -97,7 +97,7 @@ internal static class Keywords
     /// </summary>
     /// <param name="value">The value.</param>
     /// <returns>The bool.</returns>
-    public static bool IsReserved(this StringBuilder value)
+    public static bool IsReserved(this StringBuilder? value)
     {
         if (value is null)
         {

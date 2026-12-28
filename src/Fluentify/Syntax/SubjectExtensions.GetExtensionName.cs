@@ -3,6 +3,7 @@ namespace Fluentify.Syntax;
 using System.Collections.Generic;
 using System.Linq;
 using Fluentify.Model;
+using Light.GuardClauses;
 
 /// <summary>
 /// Provides extensions relating to <see cref="Subject"/>.
@@ -16,6 +17,8 @@ internal static partial class SubjectExtensions
     /// <returns>The generated extension class name for <paramref name="subject"/>.</returns>
     public static string GetExtensionClassName(this Subject subject)
     {
+        _ = subject.MustNotBeNull(message: SubjectExtensions_GetExtensionName_Resources.GetExtensionClassNameSubjectRequired);
+
         IEnumerable<string> names = subject.Nesting
             .Select(nesting => nesting.Name)
             .Append(subject.Name)

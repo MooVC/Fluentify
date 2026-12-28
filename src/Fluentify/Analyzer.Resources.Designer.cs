@@ -70,6 +70,15 @@ namespace Fluentify {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to An analysis context is required..
+        /// </summary>
+        internal static string InitializeContextRequired {
+            get {
+                return ResourceManager.GetString("InitializeContextRequired", _resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to The value &apos;{0}&apos; is not suitable for use as a method name..
         /// </summary>
         internal static string MessageFormat {

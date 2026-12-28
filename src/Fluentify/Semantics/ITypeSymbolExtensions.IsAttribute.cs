@@ -1,5 +1,6 @@
 ﻿namespace Fluentify.Semantics;
 
+using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
 
 /// <summary>
@@ -15,6 +16,9 @@ internal static partial class ITypeSymbolExtensions
     /// <returns>True if the <paramref name="symbol"/> is the expected attribute, otherwise False.</returns>
     public static bool IsAttribute(this ITypeSymbol symbol, string name)
     {
+        _ = symbol.MustNotBeNull(message: ITypeSymbolExtensions_IsAttribute_Resources.IsAttributeSymbolRequired);
+        _ = name.MustNotBeNullOrWhiteSpace(message: ITypeSymbolExtensions_IsAttribute_Resources.IsAttributeNameRequired);
+
         string fullyQualifiedName = $"Fluentify.{name}Attribute";
         string globalQualifiedName = $"global::{fullyQualifiedName}";
 

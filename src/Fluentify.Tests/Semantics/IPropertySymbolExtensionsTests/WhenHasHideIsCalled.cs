@@ -6,6 +6,18 @@ using static Fluentify.HideAttributeGenerator;
 public sealed class WhenHasHideIsCalled
 {
     [Test]
+    public void GivenNullPropertyThenArgumentNullExceptionIsThrown()
+    {
+        // Arrange & Act
+        Action act = () => IPropertySymbolExtensions.HasHide(null!);
+
+        // Assert
+        ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
+        exception.ParamName.ShouldBe("property");
+        exception.Message.ShouldStartWith(IPropertySymbolExtensions_HasHide_Resources.HasHidePropertyRequired);
+    }
+
+    [Test]
     public void GivenPropertyWithHideAttributeThenReturnsTrue()
     {
         // Arrange

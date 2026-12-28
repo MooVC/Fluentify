@@ -1,5 +1,6 @@
 ﻿namespace Fluentify.Semantics;
 
+using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
 
 /// <summary>
@@ -27,6 +28,9 @@ internal static partial class ITypeSymbolExtensions
     /// <returns>True if the <paramref name="type"/> adheres to the new() constraint, otherwise False.</returns>
     public static bool HasAccessibleParameterlessConstructor(this ITypeSymbol type, Compilation compilation, out bool isInternal)
     {
+        _ = type.MustNotBeNull(message: ITypeSymbolExtensions_HasAccessibleParameterlessConstructor_Resources.HasAccessibleParameterlessConstructorTypeRequired);
+        _ = compilation.MustNotBeNull(message: ITypeSymbolExtensions_HasAccessibleParameterlessConstructor_Resources.HasAccessibleParameterlessConstructorCompilationRequired);
+
         isInternal = SymbolEqualityComparer.Default.Equals(compilation.Assembly, type.ContainingAssembly);
 
         return type.HasAccessibleParameterlessConstructor(isInternal);

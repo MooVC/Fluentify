@@ -3,6 +3,18 @@
 public sealed class WhenWithAttributesIsCalled
 {
     [Test]
+    public void GivenNullValuesThenArgumentNullExceptionIsThrown()
+    {
+        // Arrange & Act
+        Action act = () => new SimpleWithArray().WithAttributes((object[])null!);
+
+        // Assert
+        ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
+        exception.ParamName.ShouldBe("values");
+        exception.Message.ShouldStartWith("A non-null argument is required.");
+    }
+
+    [Test]
     public void GivenAttributesThenTheValueIsApplied()
     {
         // Arrange

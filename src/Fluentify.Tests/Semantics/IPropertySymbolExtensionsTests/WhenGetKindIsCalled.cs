@@ -14,6 +14,30 @@ public sealed class WhenGetKindIsCalled
     private static readonly Compilation _compilation = CreateCompilation();
 
     [Test]
+    public void GivenNullPropertyThenArgumentNullExceptionIsThrown()
+    {
+        // Arrange & Act
+        Action act = () => IPropertySymbolExtensions.GetKind(null!, CSharpCompilation.Create("Example"), CancellationToken.None);
+
+        // Assert
+        ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
+        exception.ParamName.ShouldBe("property");
+        exception.Message.ShouldStartWith(IPropertySymbolExtensions_GetKind_Resources.GetKindPropertyRequired);
+    }
+
+    [Test]
+    public void GivenNullCompilationThenArgumentNullExceptionIsThrown()
+    {
+        // Arrange & Act
+        Action act = () => IPropertySymbolExtensions.GetKind(Substitute.For<IPropertySymbol>(), null!, CancellationToken.None);
+
+        // Assert
+        ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
+        exception.ParamName.ShouldBe("compilation");
+        exception.Message.ShouldStartWith(IPropertySymbolExtensions_GetKind_Resources.GetKindCompilationRequired);
+    }
+
+    [Test]
     public void GivenArrayPropertyThenKindIsArray()
     {
         // Arrange

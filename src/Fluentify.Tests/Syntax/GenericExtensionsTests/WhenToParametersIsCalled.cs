@@ -6,6 +6,18 @@ using Fluentify.Model;
 public sealed class WhenToParametersIsCalled
 {
     [Test]
+    public void GivenNullGenericsThenArgumentNullExceptionIsThrown()
+    {
+        // Arrange & Act
+        Action act = () => GenericExtensions.ToParameters(null!);
+
+        // Assert
+        ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
+        exception.ParamName.ShouldBe("generics");
+        exception.Message.ShouldStartWith(GenericExtensions_ToParameters_Resources.ToParametersGenericsRequired);
+    }
+
+    [Test]
     public void GivenEmptyListWhenCalledThenReturnsEmptyString()
     {
         // Arrange

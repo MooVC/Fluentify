@@ -82,6 +82,18 @@ public sealed class WhenToSubjectIsCalled
     }
 
     [Test]
+    public void GivenNullCompilationThenArgumentNullExceptionIsThrown()
+    {
+        // Arrange & Act
+        Action act = () => TypeDeclarationSyntaxExtensions.ToSubject(default, null!, false, CancellationToken.None);
+
+        // Assert
+        ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
+        exception.ParamName.ShouldBe("compilation");
+        exception.Message.ShouldStartWith(TypeDeclarationSyntaxExtensions_ToSubject_Resources.ToSubjectCompilationRequired);
+    }
+
+    [Test]
     [MethodDataSource(nameof(GivenABooleanTypeThenTheExpectedSubjectIsReturnedData))]
     public void GivenABooleanTypeThenTheExpectedSubjectIsReturned(Compilation compilation, Definition definition, bool isPartial, string type)
     {

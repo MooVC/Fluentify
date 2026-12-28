@@ -3,6 +3,7 @@
 using Fluentify.Model;
 using Fluentify.Semantics;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 
 public sealed class WhenGetPropertiesIsCalled
 {
@@ -142,6 +143,30 @@ public sealed class WhenGetPropertiesIsCalled
             (Classes.Instance.Compilation, Classes.Instance.TwoOfThreeIgnored, false),
             (Records.Instance.Compilation, Records.Instance.TwoOfThreeIgnored, true),
         ];
+    }
+
+    [Test]
+    public void GivenNullSymbolThenArgumentNullExceptionIsThrown()
+    {
+        // Arrange & Act
+        Action act = () => INamedTypeSymbolExtensions.GetProperties(null!, CSharpCompilation.Create("Example"), CancellationToken.None);
+
+        // Assert
+        ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
+        exception.ParamName.ShouldBe("symbol");
+        exception.Message.ShouldStartWith(INamedTypeSymbolExtensions_GetProperties_Resources.GetPropertiesSymbolRequired);
+    }
+
+    [Test]
+    public void GivenNullCompilationThenArgumentNullExceptionIsThrown()
+    {
+        // Arrange & Act
+        Action act = () => INamedTypeSymbolExtensions.GetProperties(Substitute.For<INamedTypeSymbol>(), null!, CancellationToken.None);
+
+        // Assert
+        ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
+        exception.ParamName.ShouldBe("compilation");
+        exception.Message.ShouldStartWith(INamedTypeSymbolExtensions_GetProperties_Resources.GetPropertiesCompilationRequired);
     }
 
     [Test]

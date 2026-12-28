@@ -52,6 +52,18 @@ public sealed class WhenGetDescriptorIsCalled
     }
 
     [Test]
+    public void GivenNullPropertyThenArgumentNullExceptionIsThrown()
+    {
+        // Arrange & Act
+        Action act = () => IPropertySymbolExtensions.GetDescriptor(null!);
+
+        // Assert
+        ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
+        exception.ParamName.ShouldBe("property");
+        exception.Message.ShouldStartWith(IPropertySymbolExtensions_GetDescriptor_Resources.GetDescriptorPropertyRequired);
+    }
+
+    [Test]
     [MethodDataSource(nameof(GivenPropertiesWithoutDescriptorsThenNoDescriptorsAreReturnedData))]
     public void GivenPropertiesWithoutDescriptorsThenNoDescriptorsAreReturned(Definition definition)
     {

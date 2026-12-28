@@ -28,6 +28,18 @@ public sealed class WhenTryGetMemberIsCalled
         """;
 
     [Test]
+    public void GivenNullAttributeThenArgumentNullExceptionIsThrown()
+    {
+        // Arrange & Act
+        Action act = () => AttributeDataExtensions.TryGetMember(null!, out _);
+
+        // Assert
+        ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
+        exception.ParamName.ShouldBe("attribute");
+        exception.Message.ShouldStartWith(AttributeDataExtensions_TryGetMember_Resources.TryGetMemberAttributeRequired);
+    }
+
+    [Test]
     public void GivenAttributeWithoutArgumentsThenFalseIsReturned()
     {
         // Arrange

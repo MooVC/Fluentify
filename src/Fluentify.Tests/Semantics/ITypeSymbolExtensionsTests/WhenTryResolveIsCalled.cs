@@ -24,6 +24,36 @@ public sealed class WhenTryResolveIsCalled
     private static readonly INamedTypeSymbol _factoryType = _compilation.GetTypeByMetadataName("Demo.Factory")!;
 
     [Test]
+    public void GivenNullMemberWhenUsingShortOverloadThenArgumentNullExceptionIsThrown()
+    {
+        // Arrange
+        string member = null!;
+
+        // Act
+        Action act = () => ITypeSymbolExtensions.TryResolve(_factoryType, ref member, out _);
+
+        // Assert
+        ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
+        exception.ParamName.ShouldBe("member");
+        exception.Message.ShouldStartWith(ITypeSymbolExtensions_TryResolve_Resources.TryResolveMemberRequired);
+    }
+
+    [Test]
+    public void GivenNullMemberThenArgumentNullExceptionIsThrown()
+    {
+        // Arrange
+        string member = null!;
+
+        // Act
+        Action act = () => ITypeSymbolExtensions.TryResolve(_factoryType, _factoryType, ref member, out _);
+
+        // Assert
+        ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
+        exception.ParamName.ShouldBe("member");
+        exception.Message.ShouldStartWith(ITypeSymbolExtensions_TryResolve_Resources.TryResolveMemberRequired);
+    }
+
+    [Test]
     public void GivenMethodWithParametersThenFalseIsReturned()
     {
         // Arrange

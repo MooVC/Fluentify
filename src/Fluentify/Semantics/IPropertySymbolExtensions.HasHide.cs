@@ -1,5 +1,6 @@
 ﻿namespace Fluentify.Semantics;
 
+using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
 
 using static Fluentify.HideAttributeGenerator;
@@ -16,6 +17,8 @@ internal static partial class IPropertySymbolExtensions
     /// <returns>True if the Hide attribute is present on the <paramref name="property"/>, otherwise False.</returns>
     public static bool HasHide(this IPropertySymbol property)
     {
+        _ = property.MustNotBeNull(message: IPropertySymbolExtensions_HasHide_Resources.HasHidePropertyRequired);
+
         return property.HasAttribute(Name);
     }
 }

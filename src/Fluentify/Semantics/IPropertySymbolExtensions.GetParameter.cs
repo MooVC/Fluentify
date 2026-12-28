@@ -1,5 +1,6 @@
 ﻿namespace Fluentify.Semantics;
 
+using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
 
 /// <summary>
@@ -16,6 +17,8 @@ internal static partial class IPropertySymbolExtensions
     /// </returns>
     public static IParameterSymbol? GetParameter(this IPropertySymbol property)
     {
+        _ = property.MustNotBeNull(message: IPropertySymbolExtensions_GetParameter_Resources.GetParameterPropertyRequired);
+
         INamedTypeSymbol containingType = property.ContainingType;
 
         if (!containingType.IsRecord)

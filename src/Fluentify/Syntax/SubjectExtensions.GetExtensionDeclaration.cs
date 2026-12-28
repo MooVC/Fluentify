@@ -1,6 +1,7 @@
 namespace Fluentify.Syntax;
 
 using Fluentify.Model;
+using Light.GuardClauses;
 using MooVC.Syntax.CSharp;
 using Generic = MooVC.Syntax.CSharp.Generic;
 using TypeParameter = Fluentify.Model.Generic;
@@ -9,6 +10,9 @@ internal static partial class SubjectExtensions
 {
     public static Declaration GetExtensionDeclaration(this Subject subject, string name)
     {
+        _ = subject.MustNotBeNull(message: SubjectExtensions_GetExtensionDeclaration_Resources.GetExtensionDeclarationSubjectRequired);
+        _ = name.MustNotBeNullOrWhiteSpace(message: SubjectExtensions_GetExtensionDeclaration_Resources.GetExtensionDeclarationNameRequired);
+
         Generic[] arguments = subject.Nesting
             .SelectMany(parent => parent.Generics)
             .Concat(subject.Generics)

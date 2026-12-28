@@ -5,6 +5,18 @@ using Microsoft.CodeAnalysis;
 public sealed class WhenIsMutableIsCalled
 {
     [Test]
+    public void GivenNullPropertyThenArgumentNullExceptionIsThrown()
+    {
+        // Arrange & Act
+        Action act = () => IPropertySymbolExtensions.IsMutable(null!);
+
+        // Assert
+        ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
+        exception.ParamName.ShouldBe("property");
+        exception.Message.ShouldStartWith(IPropertySymbolExtensions_IsMutable_Resources.IsMutablePropertyRequired);
+    }
+
+    [Test]
     public void GivenIndexerPropertyThenReturnsFalse()
     {
         // Arrange

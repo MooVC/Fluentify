@@ -1,6 +1,7 @@
 namespace Fluentify.Syntax;
 
 using Fluentify.Model;
+using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
 using MooVC.Syntax;
 using MooVC.Syntax.CSharp;
@@ -21,6 +22,10 @@ internal static partial class PropertyExtensions
     /// <returns>The extension source, or an empty snippet when no overloads were generated.</returns>
     public static Snippet GetExtensions(this Property property, Subject subject, Func<Property, string?> scalar)
     {
+        _ = property.MustNotBeNull(message: PropertyExtensions_GetExtensions_Resources.GetExtensionsPropertyRequired);
+        _ = subject.MustNotBeNull(message: PropertyExtensions_GetExtensions_Resources.GetExtensionsSubjectRequired);
+        _ = scalar.MustNotBeNull(message: PropertyExtensions_GetExtensions_Resources.GetExtensionsScalarRequired);
+
         bool supportsNullableReferenceTypes = subject.SupportsNullableReferenceTypes;
         Kind kind = property.Kind;
         Type type = kind.Pattern == Pattern.Scalar ? kind.Type : kind.Member;

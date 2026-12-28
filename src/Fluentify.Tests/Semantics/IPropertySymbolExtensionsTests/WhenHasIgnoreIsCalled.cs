@@ -6,6 +6,18 @@ using static Fluentify.IgnoreAttributeGenerator;
 public sealed class WhenHasIgnoreIsCalled
 {
     [Test]
+    public void GivenNullPropertyThenArgumentNullExceptionIsThrown()
+    {
+        // Arrange & Act
+        Action act = () => IPropertySymbolExtensions.HasIgnore(null!);
+
+        // Assert
+        ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
+        exception.ParamName.ShouldBe("property");
+        exception.Message.ShouldStartWith(IPropertySymbolExtensions_HasIgnore_Resources.HasIgnorePropertyRequired);
+    }
+
+    [Test]
     public void GivenPropertyWithIgnoreAttributeThenReturnsTrue()
     {
         // Arrange

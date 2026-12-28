@@ -1,6 +1,7 @@
 namespace Fluentify.Semantics;
 
 using System;
+using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
 
 /// <summary>
@@ -34,6 +35,8 @@ internal static partial class ITypeSymbolExtensions
     /// <returns>True if the <paramref name="type"/> is defined within the base class library, otherwise False.</returns>
     public static bool IsFrameworkType(this ITypeSymbol type)
     {
+        _ = type.MustNotBeNull(message: ITypeSymbolExtensions_IsFrameworkType_Resources.IsFrameworkTypeTypeRequired);
+
         if (type is INamedTypeSymbol named
             && named.ConstructedFrom.SpecialType == SpecialType.System_Nullable_T
             && named.TypeArguments.Length == 1)

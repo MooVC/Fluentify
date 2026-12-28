@@ -1,6 +1,7 @@
 namespace Fluentify.Syntax;
 
 using Fluentify.Model;
+using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
 using MooVC.Syntax;
 using MooVC.Syntax.CSharp;
@@ -10,6 +11,9 @@ internal static partial class SubjectExtensions
 {
     public static Snippet ToExtensionSource(this Subject subject, params Method[] methods)
     {
+        _ = subject.MustNotBeNull(message: SubjectExtensions_ToExtensionSource_Resources.ToExtensionSourceSubjectRequired);
+        _ = methods.MustNotBeNull(message: SubjectExtensions_ToExtensionSource_Resources.ToExtensionSourceMethodsRequired);
+
         Scopes scope = subject.Accessibility < Accessibility.Public ? Scopes.Internal : Scopes.Public;
 
         Snippet source = Class.Undefined.Named(subject.GetExtensionClassName())

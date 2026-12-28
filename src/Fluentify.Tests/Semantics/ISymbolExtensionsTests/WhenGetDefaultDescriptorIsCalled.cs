@@ -47,6 +47,18 @@ public sealed class WhenGetDefaultDescriptorIsCalled
     }
 
     [Test]
+    public void GivenNullSymbolThenArgumentNullExceptionIsThrown()
+    {
+        // Arrange & Act
+        Action act = () => ((ISymbol)null!).GetDefaultDescriptor();
+
+        // Assert
+        ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
+        exception.ParamName.ShouldBe("symbol");
+        exception.Message.ShouldStartWith(ISymbolExtensions_GetDefaultDescriptor_Resources.GetDefaultDescriptorSymbolRequired);
+    }
+
+    [Test]
     public void GivenAnUnrecognizedSymbolThenTheDefaultDescriptorIsReturned()
     {
         // Arrange

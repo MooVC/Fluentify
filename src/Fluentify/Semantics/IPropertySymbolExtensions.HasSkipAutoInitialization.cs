@@ -1,5 +1,6 @@
 namespace Fluentify.Semantics;
 
+using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
 
 using static Fluentify.SkipAutoInitializationAttributeGenerator;
@@ -16,6 +17,8 @@ internal static partial class IPropertySymbolExtensions
     /// <returns>True if the SkipAutoInitialization attribute is present on the <paramref name="property"/>, otherwise False.</returns>
     public static bool HasSkipAutoInitialization(this IPropertySymbol property)
     {
+        _ = property.MustNotBeNull(message: IPropertySymbolExtensions_HasSkipAutoInitialization_Resources.HasSkipAutoInitializationPropertyRequired);
+
         if (property.HasAttribute(Name))
         {
             return true;

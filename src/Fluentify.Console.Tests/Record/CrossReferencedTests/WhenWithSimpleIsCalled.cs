@@ -3,6 +3,18 @@
 public sealed class WhenWithSimpleIsCalled
 {
     [Test]
+    public void GivenNullBuilderThenArgumentNullExceptionIsThrown()
+    {
+        // Arrange & Act
+        Action act = () => new CrossReferenced().WithSimple((Func<Simple, Simple>)null!);
+
+        // Assert
+        ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
+        exception.ParamName.ShouldBe("builder");
+        exception.Message.ShouldStartWith("A non-null argument is required.");
+    }
+
+    [Test]
     public void GivenABuilderThenTheValueIsApplied()
     {
         // Arrange

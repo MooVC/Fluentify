@@ -7,6 +7,18 @@ using Microsoft.CodeAnalysis;
 public sealed class WhenHasFluentifyIsCalled
 {
     [Test]
+    public void GivenNullSymbolThenArgumentNullExceptionIsThrown()
+    {
+        // Arrange & Act
+        Action act = () => INamedTypeSymbolExtensions.HasFluentify(null!);
+
+        // Assert
+        ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
+        exception.ParamName.ShouldBe("symbol");
+        exception.Message.ShouldStartWith(INamedTypeSymbolExtensions_HasFluentify_Resources.HasFluentifySymbolRequired);
+    }
+
+    [Test]
     public void GivenFluentifyAttributeThenReturnsTrue()
     {
         // Arrange

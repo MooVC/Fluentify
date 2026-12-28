@@ -7,6 +7,18 @@ using Microsoft.CodeAnalysis;
 public sealed class WhenGetConstraintsIsCalled
 {
     [Test]
+    public void GivenNullParameterThenArgumentNullExceptionIsThrown()
+    {
+        // Arrange & Act
+        Action act = () => ITypeParameterSymbolExtensions.GetConstraints(null!);
+
+        // Assert
+        ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
+        exception.ParamName.ShouldBe("parameter");
+        exception.Message.ShouldStartWith(ITypeParameterSymbolExtensions_GetConstraints_Resources.GetConstraintsParameterRequired);
+    }
+
+    [Test]
     public void GivenConstraintTypesThenReturnsFullyQualifiedTypeNames()
     {
         // Arrange

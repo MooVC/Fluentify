@@ -90,6 +90,54 @@ public sealed class WhenHasAccessibleParameterlessConstructorIsCalled
         """;
 
     [Test]
+    public void GivenNullTypeWhenUsingShortOverloadThenArgumentNullExceptionIsThrown()
+    {
+        // Arrange & Act
+        Action act = () => ITypeSymbolExtensions.HasAccessibleParameterlessConstructor(null!, CSharpCompilation.Create("Example"));
+
+        // Assert
+        ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
+        exception.ParamName.ShouldBe("type");
+        exception.Message.ShouldStartWith(ITypeSymbolExtensions_HasAccessibleParameterlessConstructor_Resources.HasAccessibleParameterlessConstructorTypeRequired);
+    }
+
+    [Test]
+    public void GivenNullCompilationWhenUsingShortOverloadThenArgumentNullExceptionIsThrown()
+    {
+        // Arrange & Act
+        Action act = () => ITypeSymbolExtensions.HasAccessibleParameterlessConstructor(Substitute.For<ITypeSymbol>(), null!);
+
+        // Assert
+        ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
+        exception.ParamName.ShouldBe("compilation");
+        exception.Message.ShouldStartWith(ITypeSymbolExtensions_HasAccessibleParameterlessConstructor_Resources.HasAccessibleParameterlessConstructorCompilationRequired);
+    }
+
+    [Test]
+    public void GivenNullTypeThenArgumentNullExceptionIsThrown()
+    {
+        // Arrange & Act
+        Action act = () => ITypeSymbolExtensions.HasAccessibleParameterlessConstructor(null!, CSharpCompilation.Create("Example"), out _);
+
+        // Assert
+        ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
+        exception.ParamName.ShouldBe("type");
+        exception.Message.ShouldStartWith(ITypeSymbolExtensions_HasAccessibleParameterlessConstructor_Resources.HasAccessibleParameterlessConstructorTypeRequired);
+    }
+
+    [Test]
+    public void GivenNullCompilationThenArgumentNullExceptionIsThrown()
+    {
+        // Arrange & Act
+        Action act = () => ITypeSymbolExtensions.HasAccessibleParameterlessConstructor(Substitute.For<ITypeSymbol>(), null!, out _);
+
+        // Assert
+        ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
+        exception.ParamName.ShouldBe("compilation");
+        exception.Message.ShouldStartWith(ITypeSymbolExtensions_HasAccessibleParameterlessConstructor_Resources.HasAccessibleParameterlessConstructorCompilationRequired);
+    }
+
+    [Test]
     [Arguments(PublicClassWithNoConstructor, nameof(PublicClassWithNoConstructor), true)]
     [Arguments(PublicClassWithPublicConstructor, nameof(PublicClassWithPublicConstructor), true)]
     [Arguments(PublicClassWithInternalConstructor, nameof(PublicClassWithInternalConstructor), true)]

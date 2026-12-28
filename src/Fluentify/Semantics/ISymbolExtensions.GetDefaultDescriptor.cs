@@ -1,5 +1,6 @@
 ﻿namespace Fluentify.Semantics;
 
+using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
 
 /// <summary>
@@ -16,6 +17,8 @@ internal static partial class ISymbolExtensions
     /// </returns>
     public static string GetDefaultDescriptor(this ISymbol symbol)
     {
+        _ = symbol.MustNotBeNull(message: ISymbolExtensions_GetDefaultDescriptor_Resources.GetDefaultDescriptorSymbolRequired);
+
         return IsBoolean(symbol)
             ? symbol.Name
             : $"With{symbol.Name}";

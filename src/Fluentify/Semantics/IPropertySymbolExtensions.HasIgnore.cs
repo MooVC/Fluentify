@@ -1,5 +1,6 @@
 ﻿namespace Fluentify.Semantics;
 
+using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
 
 using static Fluentify.IgnoreAttributeGenerator;
@@ -16,6 +17,8 @@ internal static partial class IPropertySymbolExtensions
     /// <returns>True if the Ignore attribute is present on the <paramref name="property"/>, otherwise False.</returns>
     public static bool HasIgnore(this IPropertySymbol property)
     {
+        _ = property.MustNotBeNull(message: IPropertySymbolExtensions_HasIgnore_Resources.HasIgnorePropertyRequired);
+
         return property.HasAttribute(Name);
     }
 }

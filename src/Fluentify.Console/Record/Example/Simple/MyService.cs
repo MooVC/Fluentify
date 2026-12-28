@@ -1,5 +1,7 @@
 ﻿namespace Fluentify.Console.Record.Example.Simple;
 
+using Light.GuardClauses;
+
 /// <summary>
 /// A recreation of the example provided in the README.md.
 /// </summary>
@@ -12,11 +14,8 @@ public class MyService
     /// <param name="timeout">A timeout associated with the connection.</param>
     public MyService(string connectionString, TimeSpan timeout)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
-        ArgumentOutOfRangeException.ThrowIfLessThan(timeout.TotalSeconds, 1);
-
-        ConnectionString = connectionString;
-        Timeout = timeout;
+        ConnectionString = connectionString.MustNotBeNullOrWhiteSpace(message: MyService_Resources.ServiceConnectionStringRequired);
+        Timeout = timeout.MustBeGreaterThanOrEqualTo(TimeSpan.FromSeconds(1), message: MyService_Resources.ServiceTimeoutTooShort);
     }
 
     /// <summary>

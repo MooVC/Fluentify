@@ -6,6 +6,42 @@ using Microsoft.CodeAnalysis;
 public sealed partial class WhenGetExtensionsIsCalled
 {
     [Test]
+    public void GivenNullPropertyThenArgumentNullExceptionIsThrown()
+    {
+        // Arrange & Act
+        Action act = () => PropertyExtensions.GetExtensions(null!, new(), _ => default);
+
+        // Assert
+        ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
+        exception.ParamName.ShouldBe("property");
+        exception.Message.ShouldStartWith(PropertyExtensions_GetExtensions_Resources.GetExtensionsPropertyRequired);
+    }
+
+    [Test]
+    public void GivenNullSubjectThenArgumentNullExceptionIsThrown()
+    {
+        // Arrange & Act
+        Action act = () => PropertyExtensions.GetExtensions(new(), null!, _ => default);
+
+        // Assert
+        ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
+        exception.ParamName.ShouldBe("subject");
+        exception.Message.ShouldStartWith(PropertyExtensions_GetExtensions_Resources.GetExtensionsSubjectRequired);
+    }
+
+    [Test]
+    public void GivenNullScalarThenArgumentNullExceptionIsThrown()
+    {
+        // Arrange & Act
+        Action act = () => PropertyExtensions.GetExtensions(new(), new(), null!);
+
+        // Assert
+        ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
+        exception.ParamName.ShouldBe("scalar");
+        exception.Message.ShouldStartWith(PropertyExtensions_GetExtensions_Resources.GetExtensionsScalarRequired);
+    }
+
+    [Test]
     public void GivenAScalarThenYieldsNullThenNoExtensionIsGenerated()
     {
         // Arrange
@@ -254,7 +290,7 @@ public sealed partial class WhenGetExtensionsIsCalled
 
                     if (global::System.Object.ReferenceEquals(instance, null))
                     {
-                        throw new global::System.NotSupportedException();
+                        throw new global::System.NotSupportedException("The builder requires an existing instance because this property cannot be initialized automatically.");
                     }
 
                     instance = builder(instance);

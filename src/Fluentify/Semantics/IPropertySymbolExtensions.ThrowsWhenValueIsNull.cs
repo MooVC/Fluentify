@@ -2,6 +2,7 @@ namespace Fluentify.Semantics;
 
 using System;
 using System.Linq;
+using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
 
 /// <summary>
@@ -23,6 +24,8 @@ internal static partial class IPropertySymbolExtensions
     /// </returns>
     public static bool ThrowsWhenValueIsNull(this IPropertySymbol property)
     {
+        _ = property.MustNotBeNull(message: IPropertySymbolExtensions_ThrowsWhenValueIsNull_Resources.ThrowsWhenValueIsNullPropertyRequired);
+
         bool isNullable = property.Type.IsNullable();
 
         if (isNullable)

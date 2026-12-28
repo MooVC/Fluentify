@@ -10,6 +10,18 @@ public sealed class WhenIsFrameworkTypeIsCalled
     private static readonly Compilation _compilation = CreateCompilation();
 
     [Test]
+    public void GivenNullTypeThenArgumentNullExceptionIsThrown()
+    {
+        // Arrange & Act
+        Action act = () => ITypeSymbolExtensions.IsFrameworkType(null!);
+
+        // Assert
+        ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
+        exception.ParamName.ShouldBe("type");
+        exception.Message.ShouldStartWith(ITypeSymbolExtensions_IsFrameworkType_Resources.IsFrameworkTypeTypeRequired);
+    }
+
+    [Test]
     public void GivenAnnotatedNullableCustomTypeThenReturnsFalse()
     {
         // Arrange

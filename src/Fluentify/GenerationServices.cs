@@ -2,6 +2,7 @@ namespace Fluentify;
 
 using Fluentify.Model;
 using Fluentify.Visitors;
+using Light.GuardClauses;
 using PropertyNode = Fluentify.Model.Subject.Graph.Properties.Property;
 using Type = System.Type;
 
@@ -24,6 +25,8 @@ internal sealed class GenerationServices : IServiceProvider
 
     public object? GetService(Type serviceType)
     {
+        _ = serviceType.MustNotBeNull(message: GenerationServices_Resources.GetServiceServiceTypeRequired);
+
         _ = _visitors.TryGetValue(serviceType, out object? visitors);
         return visitors;
     }

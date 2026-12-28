@@ -7,6 +7,18 @@ using Microsoft.CodeAnalysis;
 public sealed class WhenGetGenericsIsCalled
 {
     [Test]
+    public void GivenNullSymbolThenArgumentNullExceptionIsThrown()
+    {
+        // Arrange & Act
+        Action act = () => INamedTypeSymbolExtensions.GetGenerics(null!);
+
+        // Assert
+        ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
+        exception.ParamName.ShouldBe("symbol");
+        exception.Message.ShouldStartWith(INamedTypeSymbolExtensions_GetGenerics_Resources.GetGenericsSymbolRequired);
+    }
+
+    [Test]
     public void GivenMultipleTypeParametersThenReturnsGenericsForAll()
     {
         // Arrange

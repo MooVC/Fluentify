@@ -1,5 +1,6 @@
 ﻿namespace Fluentify.Semantics;
 
+using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
 
 /// <summary>
@@ -14,6 +15,8 @@ internal static partial class ITypeParameterSymbolExtensions
     /// <returns>A collection of constraints that directly relate to <paramref name="parameter"/>.</returns>
     public static IReadOnlyList<string> GetConstraints(this ITypeParameterSymbol parameter)
     {
+        _ = parameter.MustNotBeNull(message: ITypeParameterSymbolExtensions_GetConstraints_Resources.GetConstraintsParameterRequired);
+
         var constraints = new List<string>();
 
         if (parameter.HasReferenceTypeConstraint)

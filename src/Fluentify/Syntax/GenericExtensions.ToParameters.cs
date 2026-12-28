@@ -2,6 +2,7 @@
 
 using System.Collections.Generic;
 using Fluentify.Model;
+using Light.GuardClauses;
 
 /// <summary>
 /// Provides extensions relating to <see cref="Generic"/>.
@@ -15,6 +16,8 @@ internal static partial class GenericExtensions
     /// <returns>The generic parameters, expressed as a string with comma separators and encased with &lt; and &gt;.</returns>
     public static string ToParameters(this IReadOnlyList<Generic> generics)
     {
+        _ = generics.MustNotBeNull(message: GenericExtensions_ToParameters_Resources.ToParametersGenericsRequired);
+
         if (generics.Count == 0)
         {
             return string.Empty;

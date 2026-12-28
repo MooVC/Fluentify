@@ -48,6 +48,7 @@ public sealed class WhenWithDependencyIsCalled
         });
 
         // Assert
-        act.ShouldThrow<NotSupportedException>();
+        act.ShouldThrow<NotSupportedException>()
+            .Message.ShouldBe("The builder requires an existing instance because this property cannot be initialized automatically.");
     }
 }

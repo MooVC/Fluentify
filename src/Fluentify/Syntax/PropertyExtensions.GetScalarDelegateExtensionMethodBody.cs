@@ -1,6 +1,7 @@
 ﻿namespace Fluentify.Syntax;
 
 using Fluentify.Model;
+using Microsoft.CodeAnalysis.CSharp;
 
 using static Fluentify.Syntax.PropertyExtensions_Resources;
 
@@ -17,7 +18,9 @@ internal static partial class PropertyExtensions
         {
             initializer = type.IsBuildable
                 ? string.Format(ScalarDelegateInitializationBody, type.Initialization)
-                : ScalarDelegateUnbuildableBody;
+                : string.Format(ScalarDelegateUnbuildableBody, SymbolDisplay.FormatLiteral(
+                    PropertyExtensions_GetScalarDelegateExtensionMethodBody_Resources.ScalarDelegateInstanceRequired,
+                    quote: true));
             initializer = string.Concat(initializer, "\n\n");
         }
 

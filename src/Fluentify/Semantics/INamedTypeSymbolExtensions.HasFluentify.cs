@@ -1,5 +1,6 @@
 ﻿namespace Fluentify.Semantics;
 
+using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
 
 using static Fluentify.FluentifyAttributeGenerator;
@@ -16,6 +17,8 @@ internal static partial class INamedTypeSymbolExtensions
     /// <returns>True if the Fluentify attribute is present on the <paramref name="symbol"/>, otherwise False.</returns>
     public static bool HasFluentify(this INamedTypeSymbol symbol)
     {
+        _ = symbol.MustNotBeNull(message: INamedTypeSymbolExtensions_HasFluentify_Resources.HasFluentifySymbolRequired);
+
         return symbol.HasAttribute(Name);
     }
 }

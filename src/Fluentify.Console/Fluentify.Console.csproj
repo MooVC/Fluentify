@@ -7,10 +7,18 @@
     <ProjectReference Include="..\Fluentify\Fluentify.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="Light.GuardClauses" />
     <PackageReference Update="SonarAnalyzer.CSharp">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
     </PackageReference>
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Update="Record\Example\Simple\MyService.Resources.resx">
+      <StronglyTypedLanguage>C#</StronglyTypedLanguage>
+      <StronglyTypedClassName>%(Filename)</StronglyTypedClassName>
+      <StronglyTypedNamespace>$(RootNamespace).Record.Example.Simple</StronglyTypedNamespace>
+    </EmbeddedResource>
   </ItemGroup>
   <Target Name="ResolveAnalyzerProjectDependencies" AfterTargets="ResolveProjectReferences">
     <ItemGroup>

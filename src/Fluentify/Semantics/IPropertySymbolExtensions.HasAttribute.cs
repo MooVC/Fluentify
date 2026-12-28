@@ -1,5 +1,6 @@
 ﻿namespace Fluentify.Semantics;
 
+using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
 
 /// <summary>
@@ -15,6 +16,9 @@ internal static partial class IPropertySymbolExtensions
     /// <returns>True if the attribute is present on the <paramref name="property"/>, otherwise False.</returns>
     public static bool HasAttribute(this IPropertySymbol property, string name)
     {
+        _ = property.MustNotBeNull(message: IPropertySymbolExtensions_HasAttribute_Resources.HasAttributePropertyRequired);
+        _ = name.MustNotBeNullOrWhiteSpace(message: IPropertySymbolExtensions_HasAttribute_Resources.HasAttributeNameRequired);
+
         if (ISymbolExtensions.HasAttribute(property, name))
         {
             return true;

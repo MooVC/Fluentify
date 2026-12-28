@@ -2,6 +2,7 @@ namespace Fluentify.Visitors;
 
 using Fluentify.Model;
 using Fluentify.Syntax;
+using Light.GuardClauses;
 using MooVC.Syntax;
 using MooVC.Syntax.CSharp;
 using Property = Fluentify.Model.Property;
@@ -10,6 +11,13 @@ using PropertyNode = Fluentify.Model.Subject.Graph.Properties.Property;
 internal sealed class GenerateExtensionsWhenPropertyVisited : ISubjectVisitor<PropertyNode, Source>
 {
     public IEnumerable<Source> Observe(PropertyNode instance)
+    {
+        _ = instance.MustNotBeNull(message: GenerateExtensionsWhenPropertyVisited_Resources.ObserveInstanceRequired);
+
+        return Generate(instance);
+    }
+
+    private static IEnumerable<Source> Generate(PropertyNode instance)
     {
         Subject subject = instance._Root;
         Property property = instance._Value;

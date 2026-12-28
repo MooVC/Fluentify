@@ -1,5 +1,6 @@
 namespace Fluentify.Syntax;
 
+using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -23,6 +24,8 @@ internal static partial class AttributeDataExtensions
     /// </remarks>
     public static bool TryGetMember(this AttributeData attribute, out string member)
     {
+        _ = attribute.MustNotBeNull(message: AttributeDataExtensions_TryGetMember_Resources.TryGetMemberAttributeRequired);
+
         member = string.Empty;
 
         if (attribute.ApplicationSyntaxReference is not null
