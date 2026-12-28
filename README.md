@@ -54,13 +54,17 @@ var customer = CustomerFixture.Default
 
 Add another property and its fluent method is generated on the next build. There is no corresponding method to write or keep in sync. You still own the fixture defaults, custom behaviour and any mapping to your application types.
 
+## Requirements
+
+Fluentify requires Roslyn 5.6 or later. Use Visual Studio 2026 version 18.6 or later, or build from the command line with .NET SDK 10.0.300 or later.
+
+These requirements apply to the build tools. The generated code can target earlier frameworks and uses the language version selected by your project. Individual examples use collection expressions, which require C# 12.
+
 ## Install
 
 ```shell
 dotnet add package Fluentify
 ```
-
-Fluentify runs in the .NET 10 SDK or later. The generated code can target earlier frameworks and uses the language version selected by your project. Individual examples use collection expressions, which require C# 12.
 
 ## Where Fluentify fits
 

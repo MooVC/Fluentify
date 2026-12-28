@@ -36,6 +36,7 @@ jobs:
     - name: Use .NET SDKs
       uses: actions/setup-dotnet@v6
       with:
+        global-json-file: tests/Compatibility/global.json
         dotnet-version: | 
           10.0.x
           11.0.x
@@ -49,10 +50,17 @@ jobs:
           ${{ runner.os }}-nuget-
     
     - name: Restore Nuget Packages for Solution
-      run: dotnet restore ${{ env.solution }}
+      run: dotnet restore ${{ env.solution }} --locked-mode
 
     - name: Build Solution
       run: dotnet build ${{ env.solution }} --configuration ${{ env.configuration }} -p:DefineConstants=CI --no-restore
+
+    - name: Pack Fluentify for the compatibility test
+      run: dotnet pack src/Fluentify/Fluentify.csproj --configuration ${{ env.configuration }} --no-build --output ./artifacts -p:PackageVersion=0.0.0-compatibility
+
+    - name: Test the package with the minimum supported SDK
+      shell: pwsh
+      run: ./scripts/Test-Compatibility.ps1
 
     - name: Test Solution
       run: dotnet test --solution ${{ env.solution }} --configuration ${{ env.configuration }} --no-build

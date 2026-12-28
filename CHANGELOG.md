@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 # [Unreleased]
 
+# [4.0.0] - 2026-12-28
+
 ## Added
 
 - `FLTFY17` warns when a statement ignores the instance returned by a generated fluent update. An explicit discard is allowed.
@@ -13,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Changed
 
+- **Breaking change** The minimum compiler is now Roslyn 5.6 (Visual Studio 2026 version 18.6 or .NET SDK 10.0.300). Generated code can still target earlier frameworks.
+- Lock build dependencies and test the packed generator with the minimum supported .NET SDK.
 - Update `MooVC.Syntax.CSharp` to `11.0.3` and use its support for generic `where` clauses, type names ending in `Attribute`, constructor delegation, conditional attributes and scoped warning suppression.
 
 ## Fixed
