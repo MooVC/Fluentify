@@ -37,6 +37,7 @@ public static partial class Records
         {
             public static partial class SimpleWithoutPartialExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Records.Testing.SimpleWithoutPartial WithAge(this global::Fluentify.Records.Testing.SimpleWithoutPartial subject, int value)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -61,6 +62,7 @@ public static partial class Records
         {
             public static partial class SimpleWithoutPartialExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Records.Testing.SimpleWithoutPartial WithAttributes(this global::Fluentify.Records.Testing.SimpleWithoutPartial subject, global::System.Func<object, object> builder, params object[] values)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -75,6 +77,7 @@ public static partial class Records
                     return subject;
                 }
 
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Records.Testing.SimpleWithoutPartial WithAttributes(this global::Fluentify.Records.Testing.SimpleWithoutPartial subject, object instance, global::System.Func<object, object> builder)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -85,6 +88,7 @@ public static partial class Records
                     return subject.WithAttributes(instance);
                 }
 
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Records.Testing.SimpleWithoutPartial WithAttributes(this global::Fluentify.Records.Testing.SimpleWithoutPartial subject, global::System.Func<object, object> builder)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -97,6 +101,7 @@ public static partial class Records
                     return subject.WithAttributes(instance);
                 }
 
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Records.Testing.SimpleWithoutPartial WithAttributes(this global::Fluentify.Records.Testing.SimpleWithoutPartial subject, params object[] values)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -129,6 +134,7 @@ public static partial class Records
         {
             public static partial class SimpleWithoutPartialExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Records.Testing.SimpleWithoutPartial WithName(this global::Fluentify.Records.Testing.SimpleWithoutPartial subject, string value)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");

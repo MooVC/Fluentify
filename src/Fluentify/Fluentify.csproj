@@ -22,10 +22,30 @@
     </PackageReference>
   </ItemGroup>
   <ItemGroup>
+    <Compile Update="IgnoredReturnValueAnalyzer.Resources.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>IgnoredReturnValueAnalyzer.Resources.resx</DependentUpon>
+    </Compile>
     <Compile Update="Semantics\INamedTypeSymbolExtensions.Resources.Designer.cs">
       <DesignTime>True</DesignTime>
       <AutoGen>True</AutoGen>
       <DependentUpon>INamedTypeSymbolExtensions.Resources.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Semantics\ITypeParameterSymbolExtensions.Resources.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>ITypeParameterSymbolExtensions.Resources.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Semantics\ITypeSymbolExtensions.Resources.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>ITypeSymbolExtensions.Resources.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Semantics\ShortcutResolver.Resources.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>ShortcutResolver.Resources.resx</DependentUpon>
     </Compile>
     <Compile Update="Syntax\PropertyExtensions.Resources.Designer.cs">
       <DependentUpon>PropertyExtensions.Resources.resx</DependentUpon>
@@ -87,11 +107,28 @@
       <AutoGen>True</AutoGen>
       <DependentUpon>SkipAutoInitializationAttributeAnalyzer.Resources.resx</DependentUpon>
     </Compile>
+    <Compile Update="Syntax\TypeDeclarationSyntaxExtensions.Resources.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>TypeDeclarationSyntaxExtensions.Resources.resx</DependentUpon>
+    </Compile>
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Update="Semantics\INamedTypeSymbolExtensions.Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>INamedTypeSymbolExtensions.Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Semantics\ShortcutResolver.Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>ShortcutResolver.Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="IgnoredReturnValueAnalyzer.Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>IgnoredReturnValueAnalyzer.Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Syntax\TypeDeclarationSyntaxExtensions.Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>TypeDeclarationSyntaxExtensions.Resources.Designer.cs</LastGenOutput>
     </EmbeddedResource>
     <EmbeddedResource Update="Syntax\PropertyExtensions.Resources.resx">
       <LastGenOutput>PropertyExtensions.Resources.Designer.cs</LastGenOutput>
@@ -149,6 +186,16 @@
     </PackageReference>
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Update="Semantics\ITypeParameterSymbolExtensions.Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>ITypeParameterSymbolExtensions.Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Semantics\ITypeSymbolExtensions.Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>ITypeSymbolExtensions.Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+  </ItemGroup>
+  <ItemGroup>
     <!-- Generate accessors during the build for resources without a checked-in designer. -->
     <EmbeddedResource Update="**/*.Resources.resx">
       <StronglyTypedLanguage Condition="'%(Generator)' == ''">C#</StronglyTypedLanguage>
@@ -158,10 +205,7 @@
   </ItemGroup>
   <Target Name="ResolveAnalyzerDependencies" DependsOnTargets="ResolveReferences">
     <ItemGroup>
-      <_AnalyzerDependency Include="@(ReferenceCopyLocalPaths)" Condition="'%(ReferenceCopyLocalPaths.Extension)' == '.dll'
-                                      AND '%(ReferenceCopyLocalPaths.Filename)' != '$(AssemblyName)'
-                                      AND '%(ReferenceCopyLocalPaths.Filename)' != 'Valuify'
-                                      AND !$([System.String]::Copy('%(ReferenceCopyLocalPaths.Filename)').StartsWith('Microsoft.CodeAnalysis'))" />
+      <_AnalyzerDependency Include="@(ReferenceCopyLocalPaths)" Condition="'%(ReferenceCopyLocalPaths.Extension)' == '.dll'&#xD;&#xA;                                      AND '%(ReferenceCopyLocalPaths.Filename)' != '$(AssemblyName)'&#xD;&#xA;                                      AND '%(ReferenceCopyLocalPaths.Filename)' != 'Valuify'&#xD;&#xA;                                      AND !$([System.String]::Copy('%(ReferenceCopyLocalPaths.Filename)').StartsWith('Microsoft.CodeAnalysis'))" />
     </ItemGroup>
   </Target>
   <Target Name="GetAnalyzerDependencyTargetPaths" DependsOnTargets="ResolveAnalyzerDependencies" Returns="@(_AnalyzerDependency)" />

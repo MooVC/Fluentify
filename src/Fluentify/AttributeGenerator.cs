@@ -44,7 +44,9 @@ public abstract class AttributeGenerator
         Class declaration = CreateDeclaration(name, targets)
             .WithConstructors(constructor => constructor.WithBody($"{property} = string.Empty;"))
             .WithConstructors(constructor => constructor
-                .WithParameters(argument => argument.Named(parameter).OfType(typeof(string)))
+                .WithParameters(argument => argument
+                    .Named(parameter)
+                    .OfType(typeof(string)))
                 .WithBody($"{property} = {parameter} ?? throw new global::System.ArgumentNullException(nameof({parameter}), {message});"))
             .WithProperties(member => member
                 .Named(property)
@@ -54,7 +56,7 @@ public abstract class AttributeGenerator
         return CreateSource(declaration);
     }
 
-    private static Class CreateDeclaration(string name, AttributeTargets[] targets)
+    internal static Class CreateDeclaration(string name, params AttributeTargets[] targets)
     {
         Symbol targetType = typeof(AttributeTargets);
         string qualifiedTarget = targetType.ToSnippet(Configuration.Options.Types);

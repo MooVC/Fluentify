@@ -150,7 +150,7 @@ public sealed class WhenGetPropertiesIsCalled
     public void GivenNullSymbolThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => INamedTypeSymbolExtensions.GetProperties(null!, CSharpCompilation.Create("Example"), CancellationToken.None);
+        Action act = () => INamedTypeSymbolExtensions.GetProperties(default!, CSharpCompilation.Create("Example"), CancellationToken.None);
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
@@ -162,7 +162,7 @@ public sealed class WhenGetPropertiesIsCalled
     public void GivenNullCompilationThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => INamedTypeSymbolExtensions.GetProperties(Substitute.For<INamedTypeSymbol>(), null!, CancellationToken.None);
+        Action act = () => INamedTypeSymbolExtensions.GetProperties(Substitute.For<INamedTypeSymbol>(), default!, CancellationToken.None);
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();

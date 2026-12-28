@@ -72,6 +72,7 @@ public static partial class Records
         {
             public static partial class SkipAutoInitializationOnTypeExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Records.Testing.SkipAutoInitializationOnType WithAge(this global::Fluentify.Records.Testing.SkipAutoInitializationOnType subject, int value)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -96,6 +97,7 @@ public static partial class Records
         {
             public static partial class SkipAutoInitializationOnTypeExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Records.Testing.SkipAutoInitializationOnType WithDependency(this global::Fluentify.Records.Testing.SkipAutoInitializationOnType subject, global::Fluentify.Records.Testing.SkipAutoInitializationOnType.Dependent instance, global::System.Func<global::Fluentify.Records.Testing.SkipAutoInitializationOnType.Dependent, global::Fluentify.Records.Testing.SkipAutoInitializationOnType.Dependent> builder)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -106,6 +108,7 @@ public static partial class Records
                     return subject.WithDependency(instance);
                 }
 
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Records.Testing.SkipAutoInitializationOnType WithDependency(this global::Fluentify.Records.Testing.SkipAutoInitializationOnType subject, global::System.Func<global::Fluentify.Records.Testing.SkipAutoInitializationOnType.Dependent, global::Fluentify.Records.Testing.SkipAutoInitializationOnType.Dependent> builder)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -123,6 +126,7 @@ public static partial class Records
                     return subject.WithDependency(instance);
                 }
 
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Records.Testing.SkipAutoInitializationOnType WithDependency(this global::Fluentify.Records.Testing.SkipAutoInitializationOnType subject, global::Fluentify.Records.Testing.SkipAutoInitializationOnType.Dependent value)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");

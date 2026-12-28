@@ -46,6 +46,7 @@ public static partial class Classes
         {
             public static partial class SimpleWithListInterfaceExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Classes.Testing.SimpleWithListInterface WithAge(this global::Fluentify.Classes.Testing.SimpleWithListInterface subject, int value)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -66,6 +67,7 @@ public static partial class Classes
         {
             public static partial class SimpleWithListInterfaceExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Classes.Testing.SimpleWithListInterface WithAttributes(this global::Fluentify.Classes.Testing.SimpleWithListInterface subject, global::System.Func<object, object> builder, params object[] values)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -80,6 +82,7 @@ public static partial class Classes
                     return subject;
                 }
 
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Classes.Testing.SimpleWithListInterface WithAttributes(this global::Fluentify.Classes.Testing.SimpleWithListInterface subject, object instance, global::System.Func<object, object> builder)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -90,6 +93,7 @@ public static partial class Classes
                     return subject.WithAttributes(instance);
                 }
 
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Classes.Testing.SimpleWithListInterface WithAttributes(this global::Fluentify.Classes.Testing.SimpleWithListInterface subject, global::System.Func<object, object> builder)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -102,6 +106,7 @@ public static partial class Classes
                     return subject.WithAttributes(instance);
                 }
 
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Classes.Testing.SimpleWithListInterface WithAttributes(this global::Fluentify.Classes.Testing.SimpleWithListInterface subject, params object[] values)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -132,6 +137,7 @@ public static partial class Classes
         {
             public static partial class SimpleWithListInterfaceExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 internal static global::Fluentify.Classes.Testing.SimpleWithListInterface With(this global::Fluentify.Classes.Testing.SimpleWithListInterface subject, global::System.Func<int> age = default, global::System.Func<global::System.Collections.Generic.IList<object>> attributes = default, global::System.Func<string> name = default)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -159,6 +165,7 @@ public static partial class Classes
         {
             public static partial class SimpleWithListInterfaceExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Classes.Testing.SimpleWithListInterface WithName(this global::Fluentify.Classes.Testing.SimpleWithListInterface subject, string value)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");

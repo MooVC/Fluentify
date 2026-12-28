@@ -71,6 +71,7 @@ public static partial class Records
         {
             public static partial class MultipleGenericsExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Records.Testing.MultipleGenerics<T1, T2, T3> WithAge<T1, T2, T3>(this global::Fluentify.Records.Testing.MultipleGenerics<T1, T2, T3> subject, T1? instance, global::System.Func<T1?, T1?> builder)
                     where T1 : struct
                     where T2 : class, new()
@@ -84,6 +85,7 @@ public static partial class Records
                     return subject.WithAge(instance);
                 }
 
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Records.Testing.MultipleGenerics<T1, T2, T3> WithAge<T1, T2, T3>(this global::Fluentify.Records.Testing.MultipleGenerics<T1, T2, T3> subject, global::System.Func<T1?, T1?> builder)
                     where T1 : struct
                     where T2 : class, new()
@@ -99,6 +101,7 @@ public static partial class Records
                     return subject.WithAge(instance);
                 }
 
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Records.Testing.MultipleGenerics<T1, T2, T3> WithAge<T1, T2, T3>(this global::Fluentify.Records.Testing.MultipleGenerics<T1, T2, T3> subject, T1? value)
                     where T1 : struct
                     where T2 : class, new()
@@ -126,6 +129,7 @@ public static partial class Records
         {
             public static partial class MultipleGenericsExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Records.Testing.MultipleGenerics<T1, T2, T3> WithAttributes<T1, T2, T3>(this global::Fluentify.Records.Testing.MultipleGenerics<T1, T2, T3> subject, T3 instance, global::System.Func<T3, T3> builder)
                     where T1 : struct
                     where T2 : class, new()
@@ -139,6 +143,7 @@ public static partial class Records
                     return subject.WithAttributes(instance);
                 }
 
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Records.Testing.MultipleGenerics<T1, T2, T3> WithAttributes<T1, T2, T3>(this global::Fluentify.Records.Testing.MultipleGenerics<T1, T2, T3> subject, global::System.Func<T3, T3> builder)
                     where T1 : struct
                     where T2 : class, new()
@@ -159,6 +164,7 @@ public static partial class Records
                     return subject.WithAttributes(instance);
                 }
 
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Records.Testing.MultipleGenerics<T1, T2, T3> WithAttributes<T1, T2, T3>(this global::Fluentify.Records.Testing.MultipleGenerics<T1, T2, T3> subject, T3 value)
                     where T1 : struct
                     where T2 : class, new()
@@ -188,6 +194,7 @@ public static partial class Records
         {
             public static partial class MultipleGenericsExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Records.Testing.MultipleGenerics<T1, T2, T3> WithName<T1, T2, T3>(this global::Fluentify.Records.Testing.MultipleGenerics<T1, T2, T3> subject, T2? instance, global::System.Func<T2?, T2?> builder)
                     where T1 : struct
                     where T2 : class, new()
@@ -201,6 +208,7 @@ public static partial class Records
                     return subject.WithName(instance);
                 }
 
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Records.Testing.MultipleGenerics<T1, T2, T3> WithName<T1, T2, T3>(this global::Fluentify.Records.Testing.MultipleGenerics<T1, T2, T3> subject, global::System.Func<T2?, T2?> builder)
                     where T1 : struct
                     where T2 : class, new()
@@ -221,6 +229,7 @@ public static partial class Records
                     return subject.WithName(instance);
                 }
 
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Records.Testing.MultipleGenerics<T1, T2, T3> WithName<T1, T2, T3>(this global::Fluentify.Records.Testing.MultipleGenerics<T1, T2, T3> subject, T2? value)
                     where T1 : struct
                     where T2 : class, new()

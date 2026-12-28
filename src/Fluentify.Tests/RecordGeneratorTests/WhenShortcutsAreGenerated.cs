@@ -1,0 +1,93 @@
+namespace Fluentify.RecordGeneratorTests;
+
+using System.Collections.Immutable;
+using Fluentify.Snippets;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.Emit;
+
+public sealed class WhenShortcutsAreGenerated
+{
+    [Test]
+    public async Task GivenAnInheritedPropertyThenOnlyThePositionalParameterSuppliesItsShortcut()
+    {
+        // Arrange
+        const string Source = """
+            using Fluentify;
+
+            public record Person(string Name);
+
+            [Fluentify]
+            public partial record User([Shortcut("Anon", "anon")] string Name) : Person(Name)
+            {
+                public User([Shortcut("Secondary", "other")] string Name, int suffix)
+                    : this(Name + suffix)
+                {
+                }
+
+                public static User Anonymize(User user) => user.Anon();
+            }
+            """;
+        ImmutableArray<MetadataReference> references = await Records.ReferenceAssemblies.ResolveAsync(LanguageNames.CSharp, CancellationToken.None);
+
+        // Act
+        Compilation library = Generate("RecordShortcuts", Source, references);
+        using var stream = new MemoryStream();
+        EmitResult result = library.Emit(stream);
+        result.Success.ShouldBeTrue(string.Join(Environment.NewLine, result.Diagnostics));
+        const string Consumer = """
+            using Fluentify;
+
+            [Fluentify]
+            public partial record Member(string Name) : User(Name)
+            {
+                public static Member Change(Member member) => member.Anon();
+            }
+            """;
+        Compilation consumer = Generate("Consumer", Consumer, references.Add(MetadataReference.CreateFromImage(stream.ToArray())));
+
+        // Assert
+        AssertShortcuts(library, "UserExtensions");
+        AssertShortcuts(consumer, "MemberExtensions");
+    }
+
+    private static void AssertShortcuts(Compilation compilation, string name)
+    {
+        INamedTypeSymbol extensions = compilation.GlobalNamespace
+            .GetTypeMembers(name)
+            .ShouldHaveSingleItem();
+        extensions
+            .GetMembers("Anon")
+            .ShouldHaveSingleItem();
+        extensions
+            .GetMembers("Secondary")
+            .ShouldBeEmpty();
+    }
+
+    private static Compilation Generate(string name, string source, ImmutableArray<MetadataReference> references)
+    {
+        var options = new CSharpParseOptions(Records.LanguageVersion);
+        var compilation = CSharpCompilation.Create(
+            name,
+            [CSharpSyntaxTree.ParseText(source, options)],
+            references,
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+        GeneratorDriver driver = CSharpGeneratorDriver.Create(
+            [
+                new FluentifyAttributeGenerator().AsSourceGenerator(),
+                new ShortcutAttributeGenerator().AsSourceGenerator(),
+                new InternalExtensionsGenerator().AsSourceGenerator(),
+                new RecordGenerator().AsSourceGenerator(),
+            ],
+            parseOptions: options);
+
+        _ = driver.RunGeneratorsAndUpdateCompilation(compilation, out Compilation generated, out ImmutableArray<Diagnostic> diagnostics);
+        diagnostics.ShouldBeEmpty();
+        generated
+            .GetDiagnostics()
+            .Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)
+            .ShouldBeEmpty();
+
+        return generated;
+    }
+}

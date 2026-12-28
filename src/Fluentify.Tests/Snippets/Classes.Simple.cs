@@ -46,6 +46,7 @@ public static partial class Classes
         {
             public static partial class SimpleExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Classes.Testing.Simple WithAge(this global::Fluentify.Classes.Testing.Simple subject, int value)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -66,6 +67,7 @@ public static partial class Classes
         {
             public static partial class SimpleExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Classes.Testing.Simple WithAttributes(this global::Fluentify.Classes.Testing.Simple subject, global::System.Func<object, object> builder, params object[] values)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -80,6 +82,7 @@ public static partial class Classes
                     return subject;
                 }
 
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Classes.Testing.Simple WithAttributes(this global::Fluentify.Classes.Testing.Simple subject, object instance, global::System.Func<object, object> builder)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -90,6 +93,7 @@ public static partial class Classes
                     return subject.WithAttributes(instance);
                 }
 
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Classes.Testing.Simple WithAttributes(this global::Fluentify.Classes.Testing.Simple subject, global::System.Func<object, object> builder)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -102,6 +106,7 @@ public static partial class Classes
                     return subject.WithAttributes(instance);
                 }
 
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Classes.Testing.Simple WithAttributes(this global::Fluentify.Classes.Testing.Simple subject, params object[] values)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -132,6 +137,7 @@ public static partial class Classes
         {
             public static partial class SimpleExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 internal static global::Fluentify.Classes.Testing.Simple With(this global::Fluentify.Classes.Testing.Simple subject, global::System.Func<int> age = default, global::System.Func<global::System.Collections.Generic.IReadOnlyList<object>> attributes = default, global::System.Func<string> name = default)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -159,6 +165,7 @@ public static partial class Classes
         {
             public static partial class SimpleExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Classes.Testing.Simple WithName(this global::Fluentify.Classes.Testing.Simple subject, string value)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");

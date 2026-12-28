@@ -11,7 +11,7 @@ public sealed class WhenHasSkipAutoInitializationIsCalled
     public void GivenNullPropertyThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => IPropertySymbolExtensions.HasSkipAutoInitialization(null!);
+        Action act = () => IPropertySymbolExtensions.HasSkipAutoInitialization(default!);
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
@@ -24,21 +24,29 @@ public sealed class WhenHasSkipAutoInitializationIsCalled
     {
         // Arrange
         INamedTypeSymbol @class = Substitute.For<INamedTypeSymbol>();
-        _ = @class.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat).Returns($"Fluentify.{Name}Attribute");
+        _ = @class
+            .ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)
+            .Returns($"Fluentify.{Name}Attribute");
 
         AttributeData data = Substitute.For<AttributeData>();
         _ = data.AttributeClass.Returns(@class);
 
         ITypeSymbol elementType = Substitute.For<ITypeSymbol>();
-        _ = elementType.GetAttributes().Returns([data]);
+        _ = elementType
+            .GetAttributes()
+            .Returns([data]);
 
         IArrayTypeSymbol arrayType = Substitute.For<IArrayTypeSymbol>();
-        _ = arrayType.GetAttributes().Returns([]);
+        _ = arrayType
+            .GetAttributes()
+            .Returns([]);
         _ = arrayType.ElementType.Returns(elementType);
 
         IPropertySymbol property = Substitute.For<IPropertySymbol>();
         _ = property.Type.Returns(arrayType);
-        _ = property.GetAttributes().Returns([]);
+        _ = property
+            .GetAttributes()
+            .Returns([]);
 
         // Act
         bool result = property.HasSkipAutoInitialization();
@@ -52,10 +60,14 @@ public sealed class WhenHasSkipAutoInitializationIsCalled
     {
         // Arrange
         IPropertySymbol property = Substitute.For<IPropertySymbol>();
-        _ = property.GetAttributes().Returns([]);
+        _ = property
+            .GetAttributes()
+            .Returns([]);
 
         ITypeSymbol type = Substitute.For<ITypeSymbol>();
-        _ = type.GetAttributes().Returns([]);
+        _ = type
+            .GetAttributes()
+            .Returns([]);
         _ = property.Type.Returns(type);
 
         // Act
@@ -70,16 +82,22 @@ public sealed class WhenHasSkipAutoInitializationIsCalled
     {
         // Arrange
         INamedTypeSymbol @class = Substitute.For<INamedTypeSymbol>();
-        _ = @class.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat).Returns($"Fluentify.{Name}Attribute");
+        _ = @class
+            .ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)
+            .Returns($"Fluentify.{Name}Attribute");
 
         AttributeData data = Substitute.For<AttributeData>();
         _ = data.AttributeClass.Returns(@class);
 
         IPropertySymbol property = Substitute.For<IPropertySymbol>();
-        _ = property.GetAttributes().Returns([data]);
+        _ = property
+            .GetAttributes()
+            .Returns([data]);
 
         ITypeSymbol type = Substitute.For<ITypeSymbol>();
-        _ = type.GetAttributes().Returns([]);
+        _ = type
+            .GetAttributes()
+            .Returns([]);
         _ = property.Type.Returns(type);
 
         // Act
@@ -94,16 +112,22 @@ public sealed class WhenHasSkipAutoInitializationIsCalled
     {
         // Arrange
         INamedTypeSymbol @class = Substitute.For<INamedTypeSymbol>();
-        _ = @class.ToDisplayString().Returns("Fluentify.OtherAttribute");
+        _ = @class
+            .ToDisplayString()
+            .Returns("Fluentify.OtherAttribute");
 
         AttributeData data = Substitute.For<AttributeData>();
         _ = data.AttributeClass.Returns(@class);
 
         IPropertySymbol property = Substitute.For<IPropertySymbol>();
-        _ = property.GetAttributes().Returns([data]);
+        _ = property
+            .GetAttributes()
+            .Returns([data]);
 
         ITypeSymbol type = Substitute.For<ITypeSymbol>();
-        _ = type.GetAttributes().Returns([]);
+        _ = type
+            .GetAttributes()
+            .Returns([]);
         _ = property.Type.Returns(type);
 
         // Act
@@ -118,21 +142,29 @@ public sealed class WhenHasSkipAutoInitializationIsCalled
     {
         // Arrange
         INamedTypeSymbol @class = Substitute.For<INamedTypeSymbol>();
-        _ = @class.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat).Returns($"Fluentify.{Name}Attribute");
+        _ = @class
+            .ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)
+            .Returns($"Fluentify.{Name}Attribute");
 
         AttributeData data = Substitute.For<AttributeData>();
         _ = data.AttributeClass.Returns(@class);
 
         ITypeSymbol elementType = Substitute.For<ITypeSymbol>();
-        _ = elementType.GetAttributes().Returns([data]);
+        _ = elementType
+            .GetAttributes()
+            .Returns([data]);
 
         INamedTypeSymbol collectionType = Substitute.For<INamedTypeSymbol>();
-        _ = collectionType.GetAttributes().Returns([]);
+        _ = collectionType
+            .GetAttributes()
+            .Returns([]);
         _ = collectionType.TypeArguments.Returns([elementType]);
 
         IPropertySymbol property = Substitute.For<IPropertySymbol>();
         _ = property.Type.Returns(collectionType);
-        _ = property.GetAttributes().Returns([]);
+        _ = property
+            .GetAttributes()
+            .Returns([]);
 
         // Act
         bool result = property.HasSkipAutoInitialization();
@@ -146,17 +178,23 @@ public sealed class WhenHasSkipAutoInitializationIsCalled
     {
         // Arrange
         INamedTypeSymbol @class = Substitute.For<INamedTypeSymbol>();
-        _ = @class.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat).Returns($"Fluentify.{Name}Attribute");
+        _ = @class
+            .ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)
+            .Returns($"Fluentify.{Name}Attribute");
 
         AttributeData data = Substitute.For<AttributeData>();
         _ = data.AttributeClass.Returns(@class);
 
         ITypeSymbol type = Substitute.For<ITypeSymbol>();
-        _ = type.GetAttributes().Returns([data]);
+        _ = type
+            .GetAttributes()
+            .Returns([data]);
 
         IPropertySymbol property = Substitute.For<IPropertySymbol>();
         _ = property.Type.Returns(type);
-        _ = property.GetAttributes().Returns([]);
+        _ = property
+            .GetAttributes()
+            .Returns([]);
 
         // Act
         bool result = property.HasSkipAutoInitialization();

@@ -29,7 +29,9 @@ internal static partial class IPropertySymbolExtensions
         }
 
         AttributeData? attribute = property.GetAttribute(Name)
-            ?? property.GetParameter()?.GetAttribute(Name)
+            ?? property
+                .GetParameter()
+                ?.GetAttribute(Name)
             ?? property.Type.GetAttribute(Name);
 
         if (attribute is null || !attribute.TryGetMember(out string member))

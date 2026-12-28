@@ -8,7 +8,7 @@ public sealed class WhenToSymbolIsCalled
     public void GivenNullTypeThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => TypeExtensions.ToSymbol(null!, false);
+        Action act = () => TypeExtensions.ToSymbol(default!, false);
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();

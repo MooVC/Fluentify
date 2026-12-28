@@ -20,11 +20,13 @@ internal static partial class INamedTypeSymbolExtensions
         _ = symbol.MustNotBeNull(message: GetPropertiesSymbolRequired);
         _ = compilation.MustNotBeNull(message: GetPropertiesCompilationRequired);
 
-        return symbol
+        var shortcuts = new ShortcutResolver(symbol, compilation, reportDiagnostic: default, cancellationToken);
+
+        IEnumerable<IPropertySymbol> mutable = symbol
             .GetMembers()
             .OfType<IPropertySymbol>()
-            .Where(property => property.IsMutable())
-            .Select(property => property.Map(compilation, cancellationToken))
-            .ToArray();
+            .Where(property => property.IsMutable());
+
+        return Map(mutable, compilation, shortcuts, cancellationToken);
     }
 }

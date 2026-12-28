@@ -17,7 +17,7 @@ public sealed class WhenThrowsWhenValueIsNullIsCalled
     public void GivenNullPropertyThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => IPropertySymbolExtensions.ThrowsWhenValueIsNull(null!);
+        Action act = () => IPropertySymbolExtensions.ThrowsWhenValueIsNull(default!);
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();

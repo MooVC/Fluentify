@@ -30,6 +30,7 @@ public static partial class Classes
         {
             public static partial class SubjectPropertyExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 internal static global::Fluentify.Classes.Testing.SubjectProperty With(this global::Fluentify.Classes.Testing.SubjectProperty subject, global::System.Func<string> subject1 = default)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -52,6 +53,7 @@ public static partial class Classes
         {
             public static partial class SubjectPropertyExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Classes.Testing.SubjectProperty WithSubject(this global::Fluentify.Classes.Testing.SubjectProperty subject, string value)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");

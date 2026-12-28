@@ -16,6 +16,12 @@ public static class Extensions
                         }
                     }
                 }
+
+                [global::System.AttributeUsageAttribute(global::System.AttributeTargets.Method, Inherited = false, AllowMultiple = false)]
+                internal sealed class FluentUpdateAttribute
+                    : global::System.Attribute
+                {
+                }
             }
             """,
         typeof(InternalExtensionsGenerator),

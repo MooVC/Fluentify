@@ -20,7 +20,7 @@ public sealed class WhenTryGetInitializationIsCalled
     public void GivenNullPropertyThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => IPropertySymbolExtensions.TryGetInitialization(null!, out _);
+        Action act = () => IPropertySymbolExtensions.TryGetInitialization(default!, out _);
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();

@@ -8,7 +8,9 @@ public sealed class WhenCreateIsCalled
     public void GivenNullKindThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => PropertyExtensions.Initialization.GetInitialization("string").Create(null!, "Name");
+        Action act = () => PropertyExtensions.Initialization
+            .GetInitialization("string")
+            .Create(default!, "Name");
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
@@ -20,7 +22,9 @@ public sealed class WhenCreateIsCalled
     public void GivenNullPropertyNameThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => PropertyExtensions.Initialization.GetInitialization("string").Create(new(), null!);
+        Action act = () => PropertyExtensions.Initialization
+            .GetInitialization("string")
+            .Create(new(), default!);
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();

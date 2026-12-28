@@ -8,7 +8,7 @@ public sealed class WhenGetServiceIsCalled
     public void GivenNullServiceTypeThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => GenerationServices.Instance.GetService(null!);
+        Action act = () => GenerationServices.Instance.GetService(default!);
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();

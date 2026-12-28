@@ -9,7 +9,7 @@ public sealed class WhenGetConstructorIsCalled
     public void GivenNullSubjectThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => SubjectExtensions.GetConstructor(null!);
+        Action act = () => SubjectExtensions.GetConstructor(default!);
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
@@ -34,6 +34,56 @@ public sealed class WhenGetConstructorIsCalled
         // Assert
         InvalidOperationException exception = act.ShouldThrow<InvalidOperationException>();
         exception.Message.ShouldBe(string.Format(ConstructorNestingUnsupported, Declaration));
+    }
+
+    [Test]
+    public void GivenANestedGenericRecordThenDelegationPreservesTheInitializerTextInAStringLiteral()
+    {
+        // Arrange
+        const string Expected = """
+            partial class Container<TKey>
+            {
+                partial record Entry<TValue>
+                {
+                    #pragma warning disable CS8604
+
+                    #if NET7_0_OR_GREATER
+                    [global::System.Diagnostics.CodeAnalysis.SetsRequiredMembersAttribute]
+                    #endif
+                    public Entry()
+                        : this(default(TKey), default(TValue), (string)(": base("))
+                    {
+                    }
+
+                    #pragma warning restore CS8604
+                }
+            }
+            """;
+
+        var subject = new Subject
+        {
+            ConstructorArguments = ["default(TKey)", "default(TValue)", "(string)(\": base(\")"],
+            Generics = [new Generic { Name = "TValue" }],
+            IsPartial = true,
+            IsRecord = true,
+            Name = "Entry",
+            Nesting =
+            [
+                new Nesting
+                {
+                    Declaration = "partial class",
+                    Generics = [new Generic { Name = "TKey" }],
+                    Name = "Container",
+                    Qualification = "Container<TKey>",
+                },
+            ],
+        };
+
+        // Act
+        string result = subject.GetConstructor();
+
+        // Assert
+        result.ShouldBe(Expected);
     }
 
     [Test]

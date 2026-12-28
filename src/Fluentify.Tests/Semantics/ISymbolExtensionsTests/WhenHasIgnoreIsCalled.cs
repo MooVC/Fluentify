@@ -8,7 +8,7 @@ public sealed class WhenHasIgnoreIsCalled
     public void GivenNullSymbolThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => ISymbolExtensions.HasIgnore(null!);
+        Action act = () => ISymbolExtensions.HasIgnore(default!);
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();

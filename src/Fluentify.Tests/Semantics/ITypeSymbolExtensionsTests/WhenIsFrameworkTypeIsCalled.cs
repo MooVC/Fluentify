@@ -14,7 +14,7 @@ public sealed class WhenIsFrameworkTypeIsCalled
     public void GivenNullTypeThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => ITypeSymbolExtensions.IsFrameworkType(null!);
+        Action act = () => ITypeSymbolExtensions.IsFrameworkType(default!);
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
@@ -78,7 +78,8 @@ public sealed class WhenIsFrameworkTypeIsCalled
     {
         INamedTypeSymbol type = _compilation.GetTypeByMetadataName("Demo.Sample")!;
 
-        return type.GetMembers()
+        return type
+            .GetMembers()
             .OfType<IPropertySymbol>()
             .Single(property => property.Name == name)
             .Type;

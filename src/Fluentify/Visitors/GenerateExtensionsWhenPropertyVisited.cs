@@ -39,7 +39,10 @@ internal sealed class GenerateExtensionsWhenPropertyVisited : ISubjectVisitor<Pr
     private static string GetScalarBody(Property property, Subject subject)
     {
         Snippet body = subject.IsRecord
-            ? Snippet.From(Configuration.Options, $"{property.Name} = value,").Block(Configuration.Options, "return subject with").Append(';')
+            ? Snippet
+                .From(Configuration.Options, $"{property.Name} = value,")
+                .Block(Configuration.Options, "return subject with")
+                .Append(';')
             : GetClassInitializer(property, subject);
 
         return property.AddValueNullCheck(body, "value", "value");
@@ -53,7 +56,8 @@ internal sealed class GenerateExtensionsWhenPropertyVisited : ISubjectVisitor<Pr
             .ToArray();
         var type = subject.Type.ToSymbol(subject.SupportsNullableReferenceTypes);
 
-        return Snippet.From(Configuration.Options, initializers)
+        return Snippet
+            .From(Configuration.Options, initializers)
             .Block(Configuration.Options, $"return new {type.ToSnippet(Configuration.Options)}")
             .Append(';');
     }

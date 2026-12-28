@@ -282,7 +282,9 @@ namespace Fluentify.Syntax {
         ///
         ///var instance = subject.{1};
         ///
-        ///{2}instance = builder(instance);
+        ///{2}
+        ///
+        ///instance = builder(instance);
         ///
         ///return subject.{3}(instance);.
         /// </summary>

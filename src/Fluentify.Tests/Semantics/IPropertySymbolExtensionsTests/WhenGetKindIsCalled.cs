@@ -18,7 +18,7 @@ public sealed class WhenGetKindIsCalled
     public void GivenNullPropertyThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => IPropertySymbolExtensions.GetKind(null!, CSharpCompilation.Create("Example"), CancellationToken.None);
+        Action act = () => IPropertySymbolExtensions.GetKind(default!, CSharpCompilation.Create("Example"), CancellationToken.None);
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
@@ -30,7 +30,7 @@ public sealed class WhenGetKindIsCalled
     public void GivenNullCompilationThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => IPropertySymbolExtensions.GetKind(Substitute.For<IPropertySymbol>(), null!, CancellationToken.None);
+        Action act = () => IPropertySymbolExtensions.GetKind(Substitute.For<IPropertySymbol>(), default!, CancellationToken.None);
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();

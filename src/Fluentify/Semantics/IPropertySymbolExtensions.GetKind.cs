@@ -116,8 +116,10 @@ internal static partial class IPropertySymbolExtensions
 
     private static bool IsCollection(Compilation compilation, Kind kind, IPropertySymbol property, CancellationToken cancellationToken)
     {
-        if (property.HasImmutableCollectionContract()
-            || !(kind.Type.IsBuildable && property.IsType(out ITypeSymbol type, Collection)))
+        bool canBuildCollection = !property.HasImmutableCollectionContract()
+            && kind.Type.IsBuildable;
+
+        if (!canBuildCollection || !property.IsType(out ITypeSymbol type, Collection))
         {
             return false;
         }
@@ -130,9 +132,7 @@ internal static partial class IPropertySymbolExtensions
 
     private static bool IsEnumerable(Compilation compilation, Kind kind, IPropertySymbol property, CancellationToken cancellationToken)
     {
-        if (property.Type is INamedTypeSymbol type
-            && type.TypeArguments.Length == ExpectedArgumentsForCollectionType
-            && type.OriginalDefinition.IsType(_collections))
+        if (GetSupportedCollectionType(property.Type) is INamedTypeSymbol type)
         {
             kind.Pattern = Pattern.Enumerable;
             kind.Member = GetType(compilation, type.TypeArguments[0], cancellationToken);
@@ -185,18 +185,25 @@ internal static partial class IPropertySymbolExtensions
         return initializer(name);
     }
 
-    private static bool HasGenericCollectionType(this IPropertySymbol property)
+    private static INamedTypeSymbol? GetSupportedCollectionType(ITypeSymbol type)
     {
-        if (property.Type is INamedTypeSymbol type
-            && type.TypeArguments.Length == ExpectedArgumentsForCollectionType
-            && type.OriginalDefinition.IsType(_collections))
+        if (type is not INamedTypeSymbol named)
         {
-            return true;
+            return default;
         }
 
-        return property.Type.AllInterfaces
-            .Where(@interface => @interface.TypeArguments.Length == ExpectedArgumentsForCollectionType)
-            .Any(@interface => @interface.OriginalDefinition.IsType(_collections));
+        bool isSupportedCollection = named.TypeArguments.Length == ExpectedArgumentsForCollectionType
+            && named.OriginalDefinition.IsType(_collections);
+
+        return isSupportedCollection ? named : default;
+    }
+
+    private static bool HasGenericCollectionType(this IPropertySymbol property)
+    {
+        bool isGenericCollection = GetSupportedCollectionType(property.Type) is not null;
+
+        return isGenericCollection
+            || property.Type.AllInterfaces.Any(@interface => GetSupportedCollectionType(@interface) is not null);
     }
 
     private static bool HasImmutableCollectionContract(this IPropertySymbol property)
@@ -249,7 +256,8 @@ internal static partial class IPropertySymbolExtensions
             return true;
         }
 
-        return property.Type.AllInterfaces
+        return property.Type
+            .AllInterfaces
             .Where(@interface => @interface.TypeArguments.Length == 0)
             .Any(@interface => @interface.IsType(names));
     }

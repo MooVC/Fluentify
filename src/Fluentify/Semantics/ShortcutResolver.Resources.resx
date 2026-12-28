@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="ConflictMessage" xml:space="preserve">
+    <value>Shortcut '{0}' conflicts with another member or shortcut on '{1}'</value>
+  </data>
+  <data name="ConflictTitle" xml:space="preserve">
+    <value>Choose a unique shortcut name</value>
+  </data>
+  <data name="InvalidMessage" xml:space="preserve">
+    <value>Cannot generate a shortcut for '{0}'. {1}</value>
+  </data>
+  <data name="InvalidName" xml:space="preserve">
+    <value>Use a method name that starts with an uppercase letter and contains only letters and digits</value>
+  </data>
+  <data name="InvalidTitle" xml:space="preserve">
+    <value>Provide a valid shortcut</value>
+  </data>
+  <data name="InvalidValue" xml:space="preserve">
+    <value>Supply a non-null constant or an accessible static field or readable property whose value converts implicitly to '{0}'. For a member declared on another type, specify that type with typeof</value>
+  </data>
+  <data name="ScalarRequired" xml:space="preserve">
+    <value>Shortcuts require a writable scalar property</value>
+  </data>
+</root>

@@ -8,7 +8,7 @@ public sealed class WhenGetInitializationIsCalled
     public void GivenNullTypeThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => PropertyExtensions.Initialization.GetInitialization(null!);
+        Action act = () => PropertyExtensions.Initialization.GetInitialization(default!);
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();

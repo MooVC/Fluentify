@@ -8,7 +8,7 @@ public sealed class WhenObserveIsCalled
     public void GivenNullInstanceThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => new GenerateExtensionsWhenPropertyVisited().Observe(null!);
+        Action act = () => new GenerateExtensionsWhenPropertyVisited().Observe(default!);
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();

@@ -43,6 +43,7 @@ public static partial class Classes
         {
             public static partial class SkipAutoInitializationOnTypeExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Classes.Testing.SkipAutoInitializationOnType WithAge(this global::Fluentify.Classes.Testing.SkipAutoInitializationOnType subject, int value)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -62,6 +63,7 @@ public static partial class Classes
         {
             public static partial class SkipAutoInitializationOnTypeExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Classes.Testing.SkipAutoInitializationOnType WithDependency(this global::Fluentify.Classes.Testing.SkipAutoInitializationOnType subject, global::Fluentify.Classes.Testing.SkipAutoInitializationOnType.Dependent instance, global::System.Func<global::Fluentify.Classes.Testing.SkipAutoInitializationOnType.Dependent, global::Fluentify.Classes.Testing.SkipAutoInitializationOnType.Dependent> builder)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -72,6 +74,7 @@ public static partial class Classes
                     return subject.WithDependency(instance);
                 }
 
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Classes.Testing.SkipAutoInitializationOnType WithDependency(this global::Fluentify.Classes.Testing.SkipAutoInitializationOnType subject, global::System.Func<global::Fluentify.Classes.Testing.SkipAutoInitializationOnType.Dependent, global::Fluentify.Classes.Testing.SkipAutoInitializationOnType.Dependent> builder)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -89,6 +92,7 @@ public static partial class Classes
                     return subject.WithDependency(instance);
                 }
 
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Classes.Testing.SkipAutoInitializationOnType WithDependency(this global::Fluentify.Classes.Testing.SkipAutoInitializationOnType subject, global::Fluentify.Classes.Testing.SkipAutoInitializationOnType.Dependent value)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -110,6 +114,7 @@ public static partial class Classes
         {
             public static partial class SkipAutoInitializationOnTypeExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 internal static global::Fluentify.Classes.Testing.SkipAutoInitializationOnType With(this global::Fluentify.Classes.Testing.SkipAutoInitializationOnType subject, global::System.Func<int> age = default, global::System.Func<global::Fluentify.Classes.Testing.SkipAutoInitializationOnType.Dependent> dependency = default)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");

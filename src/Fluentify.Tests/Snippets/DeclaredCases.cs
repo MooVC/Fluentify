@@ -15,7 +15,8 @@ internal static class DeclaredCases
     {
         return Create(
             typeof(Records),
-            Frameworks.Cases(Records.LanguageVersion)
+            Frameworks
+                .Cases(Records.LanguageVersion)
                 .Prepend((Records.ReferenceAssemblies, Records.LanguageVersion))
                 .Distinct());
     }
@@ -24,7 +25,8 @@ internal static class DeclaredCases
         Type source,
         IEnumerable<(ReferenceAssemblies Assembly, LanguageVersion Language)> targets)
     {
-        Declared[] declarations = GetDeclarations(source).ToArray();
+        Declared[] declarations = GetDeclarations(source)
+            .ToArray();
 
         foreach ((ReferenceAssemblies assembly, LanguageVersion language) in targets)
         {
@@ -37,9 +39,10 @@ internal static class DeclaredCases
 
     private static IEnumerable<Declared> GetDeclarations(Type source)
     {
-        return source.GetFields(BindingFlags.Public | BindingFlags.Static)
+        return source
+            .GetFields(BindingFlags.Public | BindingFlags.Static)
             .Where(field => field.FieldType == typeof(Declared))
-            .Select(field => field.GetValue(null))
+            .Select(field => field.GetValue(default))
             .OfType<Declared>();
     }
 }

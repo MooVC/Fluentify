@@ -27,10 +27,12 @@ internal static partial class SubjectExtensions
             .Select(property => (Property: property, Name: ToParameterName(property.Name)))
             .ToArray();
 
-        Parameter receiver = Parameter.Undefined.Named("Subject")
+        Parameter receiver = Parameter.Undefined
+            .Named("Subject")
             .OfType(type)
             .WithModifier(Parameter.Modes.This);
-        IEnumerable<Parameter> parameters = properties.Select(property => Parameter.Undefined.Named(property.Name)
+        IEnumerable<Parameter> parameters = properties.Select(property => Parameter.Undefined
+            .Named(property.Name)
             .OfType(function.WithArguments(property.Property.Kind.Type.ToSymbol(subject.SupportsNullableReferenceTypes)))
             .DefaultedTo("default"));
 
@@ -55,7 +57,8 @@ internal static partial class SubjectExtensions
         IEnumerable<string> initializers = properties.Select(property => $"{property.Property.Name} = {property.Name}Value,");
 
         var guard = Snippet.From(Configuration.Options, PropertyExtensions.GetParameterNullCheck("subject", "subject"));
-        Snippet result = Snippet.From(Configuration.Options, initializers.ToArray())
+        Snippet result = Snippet
+            .From(Configuration.Options, initializers.ToArray())
             .Block(Configuration.Options, $"return new {type.ToSnippet(Configuration.Options)}")
             .Append(';');
 

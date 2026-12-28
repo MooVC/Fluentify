@@ -8,7 +8,7 @@ public sealed class WhenInitializeIsCalled
     public void GivenNullContextThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => new ClassAnalyzer().Initialize(null!);
+        Action act = () => new ClassAnalyzer().Initialize(default!);
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();

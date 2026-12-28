@@ -8,7 +8,7 @@ public sealed class WhenIsNullableIsCalled
     public void GivenNullTypeThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => ITypeSymbolExtensions.IsNullable(null!);
+        Action act = () => ITypeSymbolExtensions.IsNullable(default!);
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();

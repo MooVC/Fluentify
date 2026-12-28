@@ -11,7 +11,7 @@ public sealed class WhenGetGenericsIsCalled
     public void GivenNullSymbolThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => INamedTypeSymbolExtensions.GetGenerics(null!);
+        Action act = () => INamedTypeSymbolExtensions.GetGenerics(default!);
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
@@ -74,7 +74,9 @@ public sealed class WhenGetGenericsIsCalled
     {
         // Arrange
         INamedTypeSymbol constraint = Substitute.For<INamedTypeSymbol>();
-        _ = constraint.ToDisplayString(Arg.Any<SymbolDisplayFormat>()).Returns("global::System.IDisposable");
+        _ = constraint
+            .ToDisplayString(Arg.Any<SymbolDisplayFormat>())
+            .Returns("global::System.IDisposable");
 
         ITypeParameterSymbol parameter = Substitute.For<ITypeParameterSymbol>();
         _ = parameter.Name.Returns("T");

@@ -1,6 +1,5 @@
 namespace Fluentify.Semantics;
 
-using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
@@ -68,36 +67,31 @@ internal static partial class ITypeSymbolExtensions
         member = member.Extract();
         string name = type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
 
-        IEnumerable<ISymbol> candidates = source
+        ISymbol? factory = source
             .GetMembers(member)
-            .Where(candidate => candidate.IsStatic && candidate.DeclaredAccessibility >= Accessibility.Internal);
+            .Where(candidate => candidate.IsStatic && candidate.DeclaredAccessibility >= Accessibility.Internal)
+            .FirstOrDefault(candidate => SymbolEqualityComparer.Default.Equals(GetFactoryType(candidate), type));
 
-        foreach (ISymbol candidate in candidates)
+        if (factory is null)
         {
-            if (candidate is IMethodSymbol method && method.Parameters.Length == ExpectedParametersForFactoryMethod
-             && SymbolEqualityComparer.Default.Equals(method.ReturnType, type))
-            {
-                initialization = $"{name}.{member}()";
-
-                return true;
-            }
-
-            if (candidate is IPropertySymbol property && SymbolEqualityComparer.Default.Equals(property.Type, type))
-            {
-                initialization = $"{name}.{member}";
-
-                return true;
-            }
-
-            if (candidate is IFieldSymbol field && SymbolEqualityComparer.Default.Equals(field.Type, type))
-            {
-                initialization = $"{name}.{member}";
-
-                return true;
-            }
+            return false;
         }
 
-        return false;
+        string invocation = factory is IMethodSymbol ? "()" : string.Empty;
+        initialization = $"{name}.{member}{invocation}";
+
+        return true;
+    }
+
+    private static ITypeSymbol? GetFactoryType(ISymbol candidate)
+    {
+        return candidate switch
+        {
+            IMethodSymbol { Parameters.Length: ExpectedParametersForFactoryMethod } method => method.ReturnType,
+            IPropertySymbol property => property.Type,
+            IFieldSymbol field => field.Type,
+            _ => default,
+        };
     }
 
     private static string Extract(this string member)

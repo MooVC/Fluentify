@@ -6,7 +6,7 @@ public sealed class WhenDescriptorAttributeIsConstructed
     public void GivenNullValueThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Func<DescriptorAttribute> act = () => new DescriptorAttribute(null!);
+        Func<DescriptorAttribute> act = () => new DescriptorAttribute(default!);
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();

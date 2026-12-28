@@ -35,7 +35,9 @@ public sealed class WhenWithAttributesIsCalled
         Func<SingleGeneric<List<int>>> act = () => subject!.WithAttributes([1, 2]);
 
         // Assert
-        act.ShouldThrow<ArgumentNullException>()
-            .ParamName.ShouldBe(nameof(subject));
+        act
+            .ShouldThrow<ArgumentNullException>()
+            .ParamName
+            .ShouldBe(nameof(subject));
     }
 }

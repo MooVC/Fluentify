@@ -32,7 +32,7 @@ public sealed class WhenTryGetMemberIsCalled
     public void GivenNullAttributeThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => AttributeDataExtensions.TryGetMember(null!, out _);
+        Action act = () => AttributeDataExtensions.TryGetMember(default!, out _);
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
@@ -134,9 +134,14 @@ public sealed class WhenTryGetMemberIsCalled
     {
         Compilation compilation = CreateCompilation($"{AttributeSource}\n\n{source}");
         INamedTypeSymbol type = compilation.GetTypeByMetadataName("Sample")!;
-        IPropertySymbol property = type.GetMembers().OfType<IPropertySymbol>().Single();
+        IPropertySymbol property = type
+            .GetMembers()
+            .OfType<IPropertySymbol>()
+            .Single();
 
-        return property.GetAttributes().Single();
+        return property
+            .GetAttributes()
+            .Single();
     }
 
     private static AttributeData GetAttributeFromMetadata(string source)
@@ -151,12 +156,18 @@ public sealed class WhenTryGetMemberIsCalled
 
         var metadataCompilation = CSharpCompilation.Create(
             "Metadata",
-            references: GetReferences().Add(reference));
+            references: GetReferences()
+                .Add(reference));
 
         INamedTypeSymbol type = metadataCompilation.GetTypeByMetadataName("Sample")!;
-        IPropertySymbol property = type.GetMembers().OfType<IPropertySymbol>().Single();
+        IPropertySymbol property = type
+            .GetMembers()
+            .OfType<IPropertySymbol>()
+            .Single();
 
-        return property.GetAttributes().Single();
+        return property
+            .GetAttributes()
+            .Single();
     }
 
     private static Compilation CreateCompilation(string source)

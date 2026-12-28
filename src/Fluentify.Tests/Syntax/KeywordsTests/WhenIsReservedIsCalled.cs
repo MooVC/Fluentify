@@ -113,7 +113,7 @@ public sealed class WhenIsReservedIsCalled
     }
 
     [Test]
-    [Arguments((string?)null)]
+    [Arguments(default(string?))]
     [Arguments("")]
     [Arguments("   ")]
     public void GivenNullEmptyOrWhitespaceWhenStringThenReturnsFalse(string? value)

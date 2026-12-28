@@ -61,6 +61,7 @@ public static partial class Records
         {
             public static partial class SingleExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Records.Testing.Single WithAge(this global::Fluentify.Records.Testing.Single subject, int value)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");

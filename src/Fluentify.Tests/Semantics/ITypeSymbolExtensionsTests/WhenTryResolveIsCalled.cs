@@ -28,7 +28,7 @@ public sealed class WhenTryResolveIsCalled
     public void GivenNullMemberWhenUsingShortOverloadThenArgumentNullExceptionIsThrown()
     {
         // Arrange
-        string member = null!;
+        string member = default!;
 
         // Act
         Action act = () => ITypeSymbolExtensions.TryResolve(_factoryType, ref member, out _);
@@ -43,7 +43,7 @@ public sealed class WhenTryResolveIsCalled
     public void GivenNullMemberThenArgumentNullExceptionIsThrown()
     {
         // Arrange
-        string member = null!;
+        string member = default!;
 
         // Act
         Action act = () => ITypeSymbolExtensions.TryResolve(_factoryType, _factoryType, ref member, out _);

@@ -10,7 +10,7 @@ using MooVC.Syntax.CSharp;
 using static Fluentify.InternalExtensionsGenerator_Resources;
 
 /// <summary>
-/// Generates an extension method that checks if the supplied value is <see langword="null" />, thereby enabling support for all versions from .NET Standard 2.0 and above.
+/// Generates the null guard and the marker used to identify fluent updates.
 /// </summary>
 [Generator(LanguageNames.CSharp)]
 public sealed class InternalExtensionsGenerator
@@ -44,20 +44,30 @@ public sealed class InternalExtensionsGenerator
         Method method = Method.Undefined
             .Named(declaration)
             .WithExtensibility(Modifiers.Static)
-            .Accepts(parameter => parameter.Named("Subject").OfType(subject).WithModifier(Parameter.Modes.This))
-            .Accepts(parameter => parameter.Named("ParamName").OfType(typeof(string)))
+            .Accepts(parameter => parameter
+                .Named("Subject")
+                .OfType(subject)
+                .WithModifier(Parameter.Modes.This))
+            .Accepts(parameter => parameter
+                .Named("ParamName")
+                .OfType(typeof(string)))
             .Returns(Result.Void)
             .WithBody(Snippet.From(Configuration.Options, nullCheck));
 
-        return Definition.Undefined
-            .From("Fluentify.Internal")
-            .For<Class>(extension => extension
-                .Named("Extensions")
-                .WithScope(Scopes.Internal)
-                .IsPartial(false)
-                .IsStatic(true)
-                .WithMethods(method))
+        var extensions = Class.Undefined
+            .Named("Extensions")
+            .WithScope(Scopes.Internal)
+            .IsPartial(false)
+            .IsStatic(true)
+            .WithMethods(method)
             .ToSnippet(Configuration.Options);
+        var marker = AttributeGenerator
+            .CreateDeclaration("FluentUpdate", AttributeTargets.Method)
+            .ToSnippet(Configuration.Options);
+
+        return Snippet.Blank
+            .Combine(Configuration.Options, extensions, marker)
+            .Block(Configuration.Options, "namespace Fluentify.Internal");
     }
 
     private static void Generate(IncrementalGeneratorPostInitializationContext context)

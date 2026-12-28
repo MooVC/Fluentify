@@ -8,7 +8,7 @@ public sealed class WhenToExtensionSourceIsCalled
     public void GivenNullSubjectThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => SubjectExtensions.ToExtensionSource(null!);
+        Action act = () => SubjectExtensions.ToExtensionSource(default!);
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
@@ -20,7 +20,7 @@ public sealed class WhenToExtensionSourceIsCalled
     public void GivenNullMethodsThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => SubjectExtensions.ToExtensionSource(new(), null!);
+        Action act = () => SubjectExtensions.ToExtensionSource(new(), default!);
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();

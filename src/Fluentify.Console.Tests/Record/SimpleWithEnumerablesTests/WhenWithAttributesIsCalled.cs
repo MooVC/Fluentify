@@ -41,7 +41,9 @@ public sealed class WhenWithAttributesIsCalled
         Func<SimpleWithEnumerables> act = () => subject!.WithAttributes(new object());
 
         // Assert
-        act.ShouldThrow<ArgumentNullException>()
-            .ParamName.ShouldBe(nameof(subject));
+        act
+            .ShouldThrow<ArgumentNullException>()
+            .ParamName
+            .ShouldBe(nameof(subject));
     }
 }

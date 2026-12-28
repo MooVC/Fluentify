@@ -54,7 +54,9 @@ public sealed class WhenWithSimpleIsCalled
         Func<CrossReferenced> act = () => subject!.WithSimple(new Simple());
 
         // Assert
-        act.ShouldThrow<ArgumentNullException>()
-            .ParamName.ShouldBe(nameof(subject));
+        act
+            .ShouldThrow<ArgumentNullException>()
+            .ParamName
+            .ShouldBe(nameof(subject));
     }
 }

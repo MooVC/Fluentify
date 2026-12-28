@@ -11,7 +11,7 @@ public sealed class WhenGetExtensionDeclarationIsCalled
     public void GivenNullSubjectThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => SubjectExtensions.GetExtensionDeclaration(null!, "Example");
+        Action act = () => SubjectExtensions.GetExtensionDeclaration(default!, "Example");
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
@@ -23,7 +23,7 @@ public sealed class WhenGetExtensionDeclarationIsCalled
     public void GivenNullNameThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => SubjectExtensions.GetExtensionDeclaration(new(), null!);
+        Action act = () => SubjectExtensions.GetExtensionDeclaration(new(), default!);
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
@@ -66,10 +66,18 @@ public sealed class WhenGetExtensionDeclarationIsCalled
 
         Declaration declaration = subject.GetExtensionDeclaration("With");
 
-        declaration.ToSnippet(Configuration.Options).ToString().ShouldBe("With<T, U, V>");
-        declaration.Arguments[0].ToSnippet(Configuration.Options.Types.Qualifications).ToString()
+        declaration
+            .ToSnippet(Configuration.Options)
+            .ToString()
+            .ShouldBe("With<T, U, V>");
+        declaration.Arguments[0]
+            .ToSnippet(Configuration.Options.Types.Qualifications)
+            .ToString()
             .ShouldBe("where T : class, global::System.IComparable<T>, new()");
-        declaration.Arguments[1].ToSnippet(Configuration.Options.Types.Qualifications).ToString().ShouldBe("where U : struct");
+        declaration.Arguments[1]
+            .ToSnippet(Configuration.Options.Types.Qualifications)
+            .ToString()
+            .ShouldBe("where U : struct");
         declaration.Arguments[2].Constraints.ShouldBeEmpty();
     }
 }

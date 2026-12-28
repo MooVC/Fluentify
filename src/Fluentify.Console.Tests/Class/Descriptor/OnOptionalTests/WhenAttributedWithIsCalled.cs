@@ -35,7 +35,9 @@ public sealed class WhenAttributedWithIsCalled
         Func<OnOptional> act = () => subject!.AttributedWith(new object());
 
         // Assert
-        act.ShouldThrow<ArgumentNullException>()
-            .ParamName.ShouldBe(nameof(subject));
+        act
+            .ShouldThrow<ArgumentNullException>()
+            .ParamName
+            .ShouldBe(nameof(subject));
     }
 }

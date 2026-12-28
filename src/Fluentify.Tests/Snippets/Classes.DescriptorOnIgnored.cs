@@ -42,6 +42,7 @@ public static partial class Classes
         {
             public static partial class DescriptorOnIgnoredExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Classes.Testing.DescriptorOnIgnored WithAge(this global::Fluentify.Classes.Testing.DescriptorOnIgnored subject, int value)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -62,6 +63,7 @@ public static partial class Classes
         {
             public static partial class DescriptorOnIgnoredExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Classes.Testing.DescriptorOnIgnored WithAttributes(this global::Fluentify.Classes.Testing.DescriptorOnIgnored subject, global::System.Func<object, object> builder, params object[] values)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -76,6 +78,7 @@ public static partial class Classes
                     return subject;
                 }
 
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Classes.Testing.DescriptorOnIgnored WithAttributes(this global::Fluentify.Classes.Testing.DescriptorOnIgnored subject, object instance, global::System.Func<object, object> builder)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -86,6 +89,7 @@ public static partial class Classes
                     return subject.WithAttributes(instance);
                 }
 
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Classes.Testing.DescriptorOnIgnored WithAttributes(this global::Fluentify.Classes.Testing.DescriptorOnIgnored subject, global::System.Func<object, object> builder)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -98,6 +102,7 @@ public static partial class Classes
                     return subject.WithAttributes(instance);
                 }
 
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Classes.Testing.DescriptorOnIgnored WithAttributes(this global::Fluentify.Classes.Testing.DescriptorOnIgnored subject, params object[] values)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -128,6 +133,7 @@ public static partial class Classes
         {
             public static partial class DescriptorOnIgnoredExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 internal static global::Fluentify.Classes.Testing.DescriptorOnIgnored With(this global::Fluentify.Classes.Testing.DescriptorOnIgnored subject, global::System.Func<int> age = default, global::System.Func<global::System.Collections.Generic.IReadOnlyList<object>> attributes = default, global::System.Func<string> name = default)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");

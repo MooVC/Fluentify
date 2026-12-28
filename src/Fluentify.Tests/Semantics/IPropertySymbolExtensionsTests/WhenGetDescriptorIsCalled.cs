@@ -56,7 +56,7 @@ public sealed class WhenGetDescriptorIsCalled
     public void GivenNullPropertyThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => IPropertySymbolExtensions.GetDescriptor(null!);
+        Action act = () => IPropertySymbolExtensions.GetDescriptor(default!);
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();

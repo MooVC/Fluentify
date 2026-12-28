@@ -36,7 +36,9 @@ public sealed class WhenWithNameIsCalled
         Func<NestedInRecordStruct.Simple> act = () => subject!.WithName("Avery Brooks");
 
         // Assert
-        act.ShouldThrow<ArgumentNullException>()
-            .ParamName.ShouldBe(nameof(subject));
+        act
+            .ShouldThrow<ArgumentNullException>()
+            .ParamName
+            .ShouldBe(nameof(subject));
     }
 }

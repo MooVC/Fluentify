@@ -10,7 +10,7 @@ public sealed class WhenGetWithExtensionsIsCalled
     public void GivenNullSubjectThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => SubjectExtensions.GetWithExtensions(null!);
+        Action act = () => SubjectExtensions.GetWithExtensions(default!);
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();

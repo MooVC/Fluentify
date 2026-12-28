@@ -6,6 +6,7 @@ using Microsoft.CodeAnalysis;
 using MooVC.Syntax;
 using MooVC.Syntax.CSharp;
 using static Fluentify.Syntax.PropertyExtensions_Resources;
+using Attribute = MooVC.Syntax.CSharp.Attribute;
 using Property = Fluentify.Model.Property;
 using Type = Fluentify.Model.Type;
 
@@ -14,6 +15,8 @@ using Type = Fluentify.Model.Type;
 /// </summary>
 internal static partial class PropertyExtensions
 {
+    private static readonly Attribute _namedValue = (Symbol)(Name: "NamedValueAttribute", Qualifier: "Fluentify.Internal");
+
     /// <summary>
     /// Gets the source code for the fluent overloads associated with a property.
     /// </summary>
@@ -35,25 +38,32 @@ internal static partial class PropertyExtensions
         Symbol function = (Name: "Func", Qualifier: "System");
         function = function.WithArguments(member, member);
 
-        Parameter builder = Parameter.Undefined.Named("Builder").OfType(function);
+        Parameter builder = Parameter.Undefined
+            .Named("Builder")
+            .OfType(function);
         Symbol array = kind.Pattern == Pattern.Scalar ? Symbol.Undefined : $"{type.ToString(supportsNullableReferenceTypes)}[]".ToTypeSymbol();
-        Parameter values = Parameter.Undefined.Named("Values").OfType(array).WithModifier(Parameter.Modes.Params);
-        Parameter instance = Parameter.Undefined.Named("Instance").OfType(member);
-        Parameter subjectParameter = Parameter.Undefined.Named("Subject")
+        Parameter values = Parameter.Undefined
+            .Named("Values")
+            .OfType(array)
+            .WithModifier(Parameter.Modes.Params);
+        Parameter instance = Parameter.Undefined
+            .Named("Instance")
+            .OfType(member);
+        Parameter subjectParameter = Parameter.Undefined
+            .Named("Subject")
             .OfType(subject.Type.ToSymbol(supportsNullableReferenceTypes))
             .WithModifier(Parameter.Modes.This);
 
-        Scopes scope = subject.Accessibility < Accessibility.Public || property.Accessibility < Accessibility.Public || property.IsHidden
-            ? Scopes.Internal
-            : Scopes.Public;
+        Scopes scope = GetScope(subject, property);
 
         Method method = Method.Undefined
             .Named(subject.GetExtensionDeclaration(property.Descriptor))
             .WithExtensibility(Modifiers.Static)
-            .WithScope(scope)
+            .WithScope(property.IsHidden ? Scopes.Internal : scope)
             .Accepts(subjectParameter)
             .Returns(Result.Void.OfType(subjectParameter.Type));
 
+        var subjectGuard = Snippet.From(Configuration.Options, GetParameterNullCheck("subject", "subject"));
         var methods = new List<Method>();
 
         AddMethod(property.GetArrayExtensionMethodBody(scalar), values);
@@ -62,21 +72,47 @@ internal static partial class PropertyExtensions
         AddMethod(property.GetDelegateAndInstanceExtensionMethodBody(type), instance, builder);
         AddMethod(property.GetDelegateExtensionMethodBody(type), builder);
         AddMethod(property.GetEnumerableExtensionMethodBody(scalar), values);
-        AddMethod(property.GetScalarExtensionMethodBody(scalar), Parameter.Undefined.Named("Value").OfType(value));
+        AddMethod(
+            property.GetScalarExtensionMethodBody(scalar),
+            Parameter.Undefined
+                .Named("Value")
+                .OfType(value));
+
+        foreach ((string name, string expression, bool isNamedValue) in property.Shortcuts)
+        {
+            Method shortcut = method
+                .Named(subject.GetExtensionDeclaration(name))
+                .WithScope(scope)
+                .WithBody(BuildBody(subjectGuard, $"return {property.Descriptor}(subject, value: {expression});"));
+
+            methods.Add(isNamedValue ? shortcut.AttributedWith(_namedValue) : shortcut);
+        }
 
         return methods.Count == 0 ? Snippet.Empty : subject.ToExtensionSource(methods.ToArray());
 
         void AddMethod(string? body, params Parameter[] parameters)
         {
-            if (body is null)
+            if (body is not null)
             {
-                return;
+                methods.Add(method
+                    .Accepts(parameters)
+                    .WithBody(BuildBody(subjectGuard, body)));
             }
-
-            string separator = StartsWithParameterNullGuard(body) ? "\n" : "\n\n";
-            string content = string.Concat(GetParameterNullCheck("subject", "subject"), separator, body.TrimEnd());
-            methods.Add(method.Accepts(parameters).WithBody(Snippet.From(Configuration.Options, content)));
         }
+    }
+
+    private static Snippet BuildBody(Snippet subjectGuard, string body)
+    {
+        Snippet separator = StartsWithParameterNullGuard(body) ? Snippet.Empty : Snippet.Blank;
+
+        return separator.Combine(Configuration.Options, subjectGuard, Snippet.From(Configuration.Options, body.TrimEnd()));
+    }
+
+    private static Scopes GetScope(Subject subject, Property property)
+    {
+        bool isPublic = subject.Accessibility >= Accessibility.Public && property.Accessibility >= Accessibility.Public;
+
+        return isPublic ? Scopes.Public : Scopes.Internal;
     }
 
     private static bool StartsWithParameterNullGuard(string body)

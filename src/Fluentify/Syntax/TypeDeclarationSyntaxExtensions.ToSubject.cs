@@ -20,12 +20,19 @@ internal static partial class TypeDeclarationSyntaxExtensions
     /// </summary>
     /// <param name="syntax">The syntax for the record to be mapped.</param>
     /// <param name="compilation">Information relating to the compilation, used to obtain the semantic model for <paramref name="syntax"/>.</param>
+    /// <param name="supportsNullableReferenceTypes">Whether nullable reference type syntax can be emitted.</param>
     /// <param name="cancellationToken">A <see cref="CancellationToken" /> that can be used to cancel the operation.</param>
+    /// <param name="reportDiagnostic">Receives diagnostics for invalid shortcuts when generating source.</param>
     /// <returns>
     /// When the <paramref name="syntax"/> is annotated with the Fluentify attribute, the required semantics mapped from <paramref name="syntax"/>
     /// using <paramref name="compilation"/>, otherwise <see langword="null"/>.
     /// </returns>
-    public static Subject? ToSubject(this TypeDeclarationSyntax? syntax, Compilation compilation, bool supportsNullableReferenceTypes, CancellationToken cancellationToken)
+    public static Subject? ToSubject(
+        this TypeDeclarationSyntax? syntax,
+        Compilation compilation,
+        bool supportsNullableReferenceTypes,
+        CancellationToken cancellationToken,
+        Action<Diagnostic>? reportDiagnostic = default)
     {
         _ = compilation.MustNotBeNull(message: ToSubjectCompilationRequired);
 
@@ -42,7 +49,7 @@ internal static partial class TypeDeclarationSyntaxExtensions
             return default;
         }
 
-        IReadOnlyList<Property> properties = type.GetAllProperties(compilation, cancellationToken);
+        IReadOnlyList<Property> properties = type.GetAllProperties(compilation, cancellationToken, reportDiagnostic);
 
         if (properties.Count == 0)
         {

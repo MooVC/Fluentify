@@ -51,7 +51,7 @@ public sealed class WhenIsBuildableIsCalled
     public void GivenNullTypeThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => ITypeSymbolExtensions.IsBuildable(null!, CSharpCompilation.Create("Example"), CancellationToken.None);
+        Action act = () => ITypeSymbolExtensions.IsBuildable(default!, CSharpCompilation.Create("Example"), CancellationToken.None);
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
@@ -63,7 +63,7 @@ public sealed class WhenIsBuildableIsCalled
     public void GivenNullCompilationThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => ITypeSymbolExtensions.IsBuildable(Substitute.For<ITypeSymbol>(), null!, CancellationToken.None);
+        Action act = () => ITypeSymbolExtensions.IsBuildable(Substitute.For<ITypeSymbol>(), default!, CancellationToken.None);
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();

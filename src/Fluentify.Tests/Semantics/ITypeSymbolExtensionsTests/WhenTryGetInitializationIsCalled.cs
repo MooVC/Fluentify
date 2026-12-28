@@ -20,7 +20,7 @@ public sealed class WhenTryGetInitializationIsCalled
     public void GivenNullTypeThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => ITypeSymbolExtensions.TryGetInitialization(null!, out _);
+        Action act = () => ITypeSymbolExtensions.TryGetInitialization(default!, out _);
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();

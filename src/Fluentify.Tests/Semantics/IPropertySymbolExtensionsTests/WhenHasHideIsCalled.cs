@@ -10,7 +10,7 @@ public sealed class WhenHasHideIsCalled
     public void GivenNullPropertyThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => IPropertySymbolExtensions.HasHide(null!);
+        Action act = () => IPropertySymbolExtensions.HasHide(default!);
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
@@ -23,13 +23,17 @@ public sealed class WhenHasHideIsCalled
     {
         // Arrange
         INamedTypeSymbol @class = Substitute.For<INamedTypeSymbol>();
-        _ = @class.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat).Returns($"Fluentify.{Name}Attribute");
+        _ = @class
+            .ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)
+            .Returns($"Fluentify.{Name}Attribute");
 
         AttributeData data = Substitute.For<AttributeData>();
         _ = data.AttributeClass.Returns(@class);
 
         IPropertySymbol property = Substitute.For<IPropertySymbol>();
-        _ = property.GetAttributes().Returns([data]);
+        _ = property
+            .GetAttributes()
+            .Returns([data]);
 
         // Act
         bool result = property.HasHide();
@@ -43,7 +47,9 @@ public sealed class WhenHasHideIsCalled
     {
         // Arrange
         IPropertySymbol property = Substitute.For<IPropertySymbol>();
-        _ = property.GetAttributes().Returns([]);
+        _ = property
+            .GetAttributes()
+            .Returns([]);
 
         // Act
         bool result = property.HasHide();
@@ -57,13 +63,17 @@ public sealed class WhenHasHideIsCalled
     {
         // Arrange
         INamedTypeSymbol @class = Substitute.For<INamedTypeSymbol>();
-        _ = @class.ToDisplayString().Returns("Fluentify.OtherAttribute");
+        _ = @class
+            .ToDisplayString()
+            .Returns("Fluentify.OtherAttribute");
 
         AttributeData data = Substitute.For<AttributeData>();
         _ = data.AttributeClass.Returns(@class);
 
         IPropertySymbol property = Substitute.For<IPropertySymbol>();
-        _ = property.GetAttributes().Returns([data]);
+        _ = property
+            .GetAttributes()
+            .Returns([data]);
 
         // Act
         bool result = property.HasHide();

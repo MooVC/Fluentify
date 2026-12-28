@@ -51,7 +51,7 @@ public sealed class WhenGetDefaultDescriptorIsCalled
     public void GivenNullSymbolThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => ((ISymbol)null!).GetDefaultDescriptor();
+        Action act = () => default(ISymbol)!.GetDefaultDescriptor();
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();

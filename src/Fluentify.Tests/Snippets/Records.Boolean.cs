@@ -66,6 +66,7 @@ public static partial class Records
         {
             public static partial class BooleanExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Records.Testing.Boolean WithAge(this global::Fluentify.Records.Testing.Boolean subject, int value)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -90,6 +91,7 @@ public static partial class Records
         {
             public static partial class BooleanExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Records.Testing.Boolean WithName(this global::Fluentify.Records.Testing.Boolean subject, string value)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -116,6 +118,7 @@ public static partial class Records
         {
             public static partial class BooleanExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Records.Testing.Boolean IsRetired(this global::Fluentify.Records.Testing.Boolean subject, bool value)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");

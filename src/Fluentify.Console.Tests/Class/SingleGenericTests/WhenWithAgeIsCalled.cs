@@ -38,7 +38,9 @@ public sealed class WhenWithAgeIsCalled
         Func<SingleGeneric<List<int>>> act = () => subject!.WithAge(1);
 
         // Assert
-        act.ShouldThrow<ArgumentNullException>()
-            .ParamName.ShouldBe(nameof(subject));
+        act
+            .ShouldThrow<ArgumentNullException>()
+            .ParamName
+            .ShouldBe(nameof(subject));
     }
 }

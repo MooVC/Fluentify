@@ -10,7 +10,7 @@ public sealed class WhenToParametersIsCalled
     public void GivenNullGenericsThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => GenericExtensions.ToParameters(null!);
+        Action act = () => GenericExtensions.ToParameters(default!);
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();

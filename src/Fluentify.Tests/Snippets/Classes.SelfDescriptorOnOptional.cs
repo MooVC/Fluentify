@@ -47,6 +47,7 @@ public static partial class Classes
         {
             public static partial class SelfDescriptorOnOptionalExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Classes.Testing.SelfDescriptorOnOptional WithAge(this global::Fluentify.Classes.Testing.SelfDescriptorOnOptional subject, int value)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -67,6 +68,7 @@ public static partial class Classes
         {
             public static partial class SelfDescriptorOnOptionalExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Classes.Testing.SelfDescriptorOnOptional Attributes(this global::Fluentify.Classes.Testing.SelfDescriptorOnOptional subject, global::System.Func<object, object> builder, params object[] values)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -81,6 +83,7 @@ public static partial class Classes
                     return subject;
                 }
 
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Classes.Testing.SelfDescriptorOnOptional Attributes(this global::Fluentify.Classes.Testing.SelfDescriptorOnOptional subject, object instance, global::System.Func<object, object> builder)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -91,6 +94,7 @@ public static partial class Classes
                     return subject.Attributes(instance);
                 }
 
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Classes.Testing.SelfDescriptorOnOptional Attributes(this global::Fluentify.Classes.Testing.SelfDescriptorOnOptional subject, global::System.Func<object, object> builder)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -103,6 +107,7 @@ public static partial class Classes
                     return subject.Attributes(instance);
                 }
 
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Classes.Testing.SelfDescriptorOnOptional Attributes(this global::Fluentify.Classes.Testing.SelfDescriptorOnOptional subject, params object[] values)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -133,6 +138,7 @@ public static partial class Classes
         {
             public static partial class SelfDescriptorOnOptionalExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Classes.Testing.SelfDescriptorOnOptional WithName(this global::Fluentify.Classes.Testing.SelfDescriptorOnOptional subject, string value)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -155,6 +161,7 @@ public static partial class Classes
         {
             public static partial class SelfDescriptorOnOptionalExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 internal static global::Fluentify.Classes.Testing.SelfDescriptorOnOptional With(this global::Fluentify.Classes.Testing.SelfDescriptorOnOptional subject, global::System.Func<int> age = default, global::System.Func<global::System.Collections.Generic.IReadOnlyList<object>> attributes = default, global::System.Func<string> name = default)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");

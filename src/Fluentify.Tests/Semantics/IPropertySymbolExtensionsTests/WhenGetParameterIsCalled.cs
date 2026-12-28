@@ -9,7 +9,7 @@ public sealed class WhenGetParameterIsCalled
     public void GivenNullPropertyThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => IPropertySymbolExtensions.GetParameter(null!);
+        Action act = () => IPropertySymbolExtensions.GetParameter(default!);
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();

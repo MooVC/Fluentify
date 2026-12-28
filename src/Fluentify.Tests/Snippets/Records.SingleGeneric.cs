@@ -69,6 +69,7 @@ public static partial class Records
         {
             public static partial class SingleGenericExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Records.Testing.SingleGeneric<T> WithAge<T>(this global::Fluentify.Records.Testing.SingleGeneric<T> subject, int value)
                     where T : global::System.Collections.IEnumerable
                 {
@@ -94,6 +95,7 @@ public static partial class Records
         {
             public static partial class SingleGenericExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Records.Testing.SingleGeneric<T> WithAttributes<T>(this global::Fluentify.Records.Testing.SingleGeneric<T> subject, T? instance, global::System.Func<T?, T?> builder)
                     where T : global::System.Collections.IEnumerable
                 {
@@ -105,6 +107,7 @@ public static partial class Records
                     return subject.WithAttributes(instance);
                 }
 
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Records.Testing.SingleGeneric<T> WithAttributes<T>(this global::Fluentify.Records.Testing.SingleGeneric<T> subject, global::System.Func<T?, T?> builder)
                     where T : global::System.Collections.IEnumerable
                 {
@@ -123,6 +126,7 @@ public static partial class Records
                     return subject.WithAttributes(instance);
                 }
 
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Records.Testing.SingleGeneric<T> WithAttributes<T>(this global::Fluentify.Records.Testing.SingleGeneric<T> subject, T? value)
                     where T : global::System.Collections.IEnumerable
                 {
@@ -148,6 +152,7 @@ public static partial class Records
         {
             public static partial class SingleGenericExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Records.Testing.SingleGeneric<T> WithName<T>(this global::Fluentify.Records.Testing.SingleGeneric<T> subject, string value)
                     where T : global::System.Collections.IEnumerable
                 {

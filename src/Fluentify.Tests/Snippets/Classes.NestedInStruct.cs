@@ -49,6 +49,7 @@ public static partial class Classes
         {
             public static partial class OutterNestedInStructExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Classes.Testing.Outter.NestedInStruct WithAge(this global::Fluentify.Classes.Testing.Outter.NestedInStruct subject, int value)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -69,6 +70,7 @@ public static partial class Classes
         {
             public static partial class OutterNestedInStructExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Classes.Testing.Outter.NestedInStruct WithAttributes(this global::Fluentify.Classes.Testing.Outter.NestedInStruct subject, global::System.Func<object, object> builder, params object[] values)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -83,6 +85,7 @@ public static partial class Classes
                     return subject;
                 }
 
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Classes.Testing.Outter.NestedInStruct WithAttributes(this global::Fluentify.Classes.Testing.Outter.NestedInStruct subject, object instance, global::System.Func<object, object> builder)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -93,6 +96,7 @@ public static partial class Classes
                     return subject.WithAttributes(instance);
                 }
 
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Classes.Testing.Outter.NestedInStruct WithAttributes(this global::Fluentify.Classes.Testing.Outter.NestedInStruct subject, global::System.Func<object, object> builder)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -105,6 +109,7 @@ public static partial class Classes
                     return subject.WithAttributes(instance);
                 }
 
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Classes.Testing.Outter.NestedInStruct WithAttributes(this global::Fluentify.Classes.Testing.Outter.NestedInStruct subject, params object[] values)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -135,6 +140,7 @@ public static partial class Classes
         {
             public static partial class OutterNestedInStructExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Classes.Testing.Outter.NestedInStruct WithName(this global::Fluentify.Classes.Testing.Outter.NestedInStruct subject, string value)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -157,6 +163,7 @@ public static partial class Classes
         {
             public static partial class OutterNestedInStructExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 internal static global::Fluentify.Classes.Testing.Outter.NestedInStruct With(this global::Fluentify.Classes.Testing.Outter.NestedInStruct subject, global::System.Func<int> age = default, global::System.Func<global::System.Collections.Generic.IReadOnlyList<object>> attributes = default, global::System.Func<string> name = default)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");

@@ -11,7 +11,7 @@ public sealed class WhenGetParentIsCalled
     public void GivenNullSyntaxWhenUsingShortOverloadThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => SyntaxNodeExtensions.GetParent<ClassDeclarationSyntax>(null!, default);
+        Action act = () => SyntaxNodeExtensions.GetParent<ClassDeclarationSyntax>(default!, default);
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
@@ -35,7 +35,7 @@ public sealed class WhenGetParentIsCalled
     public void GivenNullSyntaxThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => SyntaxNodeExtensions.GetParent<ClassDeclarationSyntax>(null!, default, out _);
+        Action act = () => SyntaxNodeExtensions.GetParent<ClassDeclarationSyntax>(default!, default, out _);
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();

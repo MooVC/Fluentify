@@ -9,7 +9,7 @@ public sealed class WhenHasAttributeIsCalled
     public void GivenNullPropertyThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => IPropertySymbolExtensions.HasAttribute(null!, "Example");
+        Action act = () => IPropertySymbolExtensions.HasAttribute(default!, "Example");
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
@@ -21,7 +21,7 @@ public sealed class WhenHasAttributeIsCalled
     public void GivenNullNameThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => IPropertySymbolExtensions.HasAttribute(Substitute.For<IPropertySymbol>(), null!);
+        Action act = () => IPropertySymbolExtensions.HasAttribute(Substitute.For<IPropertySymbol>(), default!);
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
@@ -48,16 +48,22 @@ public sealed class WhenHasAttributeIsCalled
     {
         // Arrange
         INamedTypeSymbol @class = Substitute.For<INamedTypeSymbol>();
-        _ = @class.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat).Returns("Fluentify.TestAttribute");
+        _ = @class
+            .ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)
+            .Returns("Fluentify.TestAttribute");
 
         AttributeData data = Substitute.For<AttributeData>();
         _ = data.AttributeClass.Returns(@class);
 
         IParameterSymbol parameter = Substitute.For<IParameterSymbol>();
-        _ = parameter.GetAttributes().Returns([data]);
+        _ = parameter
+            .GetAttributes()
+            .Returns([data]);
 
         IPropertySymbol property = Substitute.For<IPropertySymbol>();
-        _ = property.GetAttributes().Returns([]);
+        _ = property
+            .GetAttributes()
+            .Returns([]);
         _ = property.Name.Returns("Property");
 
         INamedTypeSymbol containingType = Substitute.For<INamedTypeSymbol>();
@@ -79,10 +85,14 @@ public sealed class WhenHasAttributeIsCalled
     {
         // Arrange
         IParameterSymbol parameter = Substitute.For<IParameterSymbol>();
-        _ = parameter.GetAttributes().Returns([]);
+        _ = parameter
+            .GetAttributes()
+            .Returns([]);
 
         IPropertySymbol property = Substitute.For<IPropertySymbol>();
-        _ = property.GetAttributes().Returns([]);
+        _ = property
+            .GetAttributes()
+            .Returns([]);
         _ = property.Name.Returns("Property");
 
         INamedTypeSymbol containingType = Substitute.For<INamedTypeSymbol>();
@@ -104,16 +114,22 @@ public sealed class WhenHasAttributeIsCalled
     {
         // Arrange
         INamedTypeSymbol @class = Substitute.For<INamedTypeSymbol>();
-        _ = @class.ToDisplayString().Returns("Fluentify.OtherAttribute");
+        _ = @class
+            .ToDisplayString()
+            .Returns("Fluentify.OtherAttribute");
 
         AttributeData data = Substitute.For<AttributeData>();
         _ = data.AttributeClass.Returns(@class);
 
         IParameterSymbol parameter = Substitute.For<IParameterSymbol>();
-        _ = parameter.GetAttributes().Returns([data]);
+        _ = parameter
+            .GetAttributes()
+            .Returns([data]);
 
         IPropertySymbol property = Substitute.For<IPropertySymbol>();
-        _ = property.GetAttributes().Returns([]);
+        _ = property
+            .GetAttributes()
+            .Returns([]);
         _ = property.Name.Returns("Property");
 
         INamedTypeSymbol containingType = Substitute.For<INamedTypeSymbol>();
@@ -135,13 +151,17 @@ public sealed class WhenHasAttributeIsCalled
     {
         // Arrange
         INamedTypeSymbol @class = Substitute.For<INamedTypeSymbol>();
-        _ = @class.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat).Returns("Fluentify.TestAttribute");
+        _ = @class
+            .ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)
+            .Returns("Fluentify.TestAttribute");
 
         AttributeData data = Substitute.For<AttributeData>();
         _ = data.AttributeClass.Returns(@class);
 
         IPropertySymbol property = Substitute.For<IPropertySymbol>();
-        _ = property.GetAttributes().Returns([data]);
+        _ = property
+            .GetAttributes()
+            .Returns([data]);
 
         // Act
         bool result = property.HasAttribute("Test");
@@ -155,7 +175,9 @@ public sealed class WhenHasAttributeIsCalled
     {
         // Arrange
         IPropertySymbol property = Substitute.For<IPropertySymbol>();
-        _ = property.GetAttributes().Returns([]);
+        _ = property
+            .GetAttributes()
+            .Returns([]);
 
         // Act
         bool result = property.HasAttribute("Test");
@@ -169,13 +191,17 @@ public sealed class WhenHasAttributeIsCalled
     {
         // Arrange
         INamedTypeSymbol @class = Substitute.For<INamedTypeSymbol>();
-        _ = @class.ToDisplayString().Returns("Fluentify.OtherAttribute");
+        _ = @class
+            .ToDisplayString()
+            .Returns("Fluentify.OtherAttribute");
 
         AttributeData data = Substitute.For<AttributeData>();
         _ = data.AttributeClass.Returns(@class);
 
         IPropertySymbol property = Substitute.For<IPropertySymbol>();
-        _ = property.GetAttributes().Returns([data]);
+        _ = property
+            .GetAttributes()
+            .Returns([data]);
 
         // Act
         bool result = property.HasAttribute("Test");
@@ -189,7 +215,9 @@ public sealed class WhenHasAttributeIsCalled
     {
         // Arrange
         IPropertySymbol property = Substitute.For<IPropertySymbol>();
-        _ = property.GetAttributes().Returns([]);
+        _ = property
+            .GetAttributes()
+            .Returns([]);
 
         INamedTypeSymbol containingType = Substitute.For<INamedTypeSymbol>();
         _ = containingType.IsRecord.Returns(false);

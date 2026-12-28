@@ -94,7 +94,7 @@ public sealed class WhenHasAccessibleParameterlessConstructorIsCalled
     public void GivenNullTypeWhenUsingShortOverloadThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => ITypeSymbolExtensions.HasAccessibleParameterlessConstructor(null!, CSharpCompilation.Create("Example"));
+        Action act = () => ITypeSymbolExtensions.HasAccessibleParameterlessConstructor(default!, CSharpCompilation.Create("Example"));
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
@@ -106,7 +106,7 @@ public sealed class WhenHasAccessibleParameterlessConstructorIsCalled
     public void GivenNullCompilationWhenUsingShortOverloadThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => ITypeSymbolExtensions.HasAccessibleParameterlessConstructor(Substitute.For<ITypeSymbol>(), null!);
+        Action act = () => ITypeSymbolExtensions.HasAccessibleParameterlessConstructor(Substitute.For<ITypeSymbol>(), default!);
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
@@ -118,7 +118,7 @@ public sealed class WhenHasAccessibleParameterlessConstructorIsCalled
     public void GivenNullTypeThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => ITypeSymbolExtensions.HasAccessibleParameterlessConstructor(null!, CSharpCompilation.Create("Example"), out _);
+        Action act = () => ITypeSymbolExtensions.HasAccessibleParameterlessConstructor(default!, CSharpCompilation.Create("Example"), out _);
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
@@ -130,7 +130,7 @@ public sealed class WhenHasAccessibleParameterlessConstructorIsCalled
     public void GivenNullCompilationThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => ITypeSymbolExtensions.HasAccessibleParameterlessConstructor(Substitute.For<ITypeSymbol>(), null!, out _);
+        Action act = () => ITypeSymbolExtensions.HasAccessibleParameterlessConstructor(Substitute.For<ITypeSymbol>(), default!, out _);
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();

@@ -76,6 +76,7 @@ public static partial class Records
         {
             public static partial class OutterNestedInInterfaceWithGenericsExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Records.Testing.Outter<TOutter>.NestedInInterfaceWithGenerics<TInner> WithAge<TOutter, TInner>(this global::Fluentify.Records.Testing.Outter<TOutter>.NestedInInterfaceWithGenerics<TInner> subject, int value)
                     where TOutter : class
                     where TInner : struct
@@ -102,6 +103,7 @@ public static partial class Records
         {
             public static partial class OutterNestedInInterfaceWithGenericsExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Records.Testing.Outter<TOutter>.NestedInInterfaceWithGenerics<TInner> WithAttributes<TOutter, TInner>(this global::Fluentify.Records.Testing.Outter<TOutter>.NestedInInterfaceWithGenerics<TInner> subject, global::System.Func<object, object> builder, params object[] values)
                     where TOutter : class
                     where TInner : struct
@@ -118,6 +120,7 @@ public static partial class Records
                     return subject;
                 }
 
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Records.Testing.Outter<TOutter>.NestedInInterfaceWithGenerics<TInner> WithAttributes<TOutter, TInner>(this global::Fluentify.Records.Testing.Outter<TOutter>.NestedInInterfaceWithGenerics<TInner> subject, object instance, global::System.Func<object, object> builder)
                     where TOutter : class
                     where TInner : struct
@@ -130,6 +133,7 @@ public static partial class Records
                     return subject.WithAttributes(instance);
                 }
 
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Records.Testing.Outter<TOutter>.NestedInInterfaceWithGenerics<TInner> WithAttributes<TOutter, TInner>(this global::Fluentify.Records.Testing.Outter<TOutter>.NestedInInterfaceWithGenerics<TInner> subject, global::System.Func<object, object> builder)
                     where TOutter : class
                     where TInner : struct
@@ -144,6 +148,7 @@ public static partial class Records
                     return subject.WithAttributes(instance);
                 }
 
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Records.Testing.Outter<TOutter>.NestedInInterfaceWithGenerics<TInner> WithAttributes<TOutter, TInner>(this global::Fluentify.Records.Testing.Outter<TOutter>.NestedInInterfaceWithGenerics<TInner> subject, params object[] values)
                     where TOutter : class
                     where TInner : struct
@@ -178,6 +183,7 @@ public static partial class Records
         {
             public static partial class OutterNestedInInterfaceWithGenericsExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Records.Testing.Outter<TOutter>.NestedInInterfaceWithGenerics<TInner> WithName<TOutter, TInner>(this global::Fluentify.Records.Testing.Outter<TOutter>.NestedInInterfaceWithGenerics<TInner> subject, string value)
                     where TOutter : class
                     where TInner : struct

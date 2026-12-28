@@ -9,7 +9,7 @@ public sealed class WhenIsAttributeIsCalled
     public void GivenNullSymbolThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => ITypeSymbolExtensions.IsAttribute(null!, "Example");
+        Action act = () => ITypeSymbolExtensions.IsAttribute(default!, "Example");
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
@@ -21,7 +21,7 @@ public sealed class WhenIsAttributeIsCalled
     public void GivenNullNameThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => ITypeSymbolExtensions.IsAttribute(Substitute.For<ITypeSymbol>(), null!);
+        Action act = () => ITypeSymbolExtensions.IsAttribute(Substitute.For<ITypeSymbol>(), default!);
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
@@ -48,7 +48,9 @@ public sealed class WhenIsAttributeIsCalled
     {
         // Arrange
         ITypeSymbol attribute = Substitute.For<ITypeSymbol>();
-        _ = attribute.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat).Returns("Fluentify.TestAttribute");
+        _ = attribute
+            .ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)
+            .Returns("Fluentify.TestAttribute");
 
         // Act
         bool result = attribute.IsAttribute("Test");
@@ -62,7 +64,9 @@ public sealed class WhenIsAttributeIsCalled
     {
         // Arrange
         ITypeSymbol attribute = Substitute.For<ITypeSymbol>();
-        _ = attribute.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat).Returns("Fluentify.OtherAttribute");
+        _ = attribute
+            .ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)
+            .Returns("Fluentify.OtherAttribute");
 
         // Act
         bool result = attribute.IsAttribute("Test");
@@ -76,7 +80,9 @@ public sealed class WhenIsAttributeIsCalled
     {
         // Arrange
         ITypeSymbol attribute = Substitute.For<ITypeSymbol>();
-        _ = attribute.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat).Returns("Fluentify.Tests.TestAttribute");
+        _ = attribute
+            .ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)
+            .Returns("Fluentify.Tests.TestAttribute");
 
         // Act
         bool result = attribute.IsAttribute("Test");

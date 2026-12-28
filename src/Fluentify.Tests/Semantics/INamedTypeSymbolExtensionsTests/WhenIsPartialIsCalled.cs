@@ -9,7 +9,7 @@ public sealed class WhenIsPartialIsCalled
     public void GivenNullSymbolThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => INamedTypeSymbolExtensions.IsPartial(null!, new());
+        Action act = () => INamedTypeSymbolExtensions.IsPartial(default!, new());
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
@@ -21,7 +21,7 @@ public sealed class WhenIsPartialIsCalled
     public void GivenNullNestingThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => INamedTypeSymbolExtensions.IsPartial(Substitute.For<INamedTypeSymbol>(), null!);
+        Action act = () => INamedTypeSymbolExtensions.IsPartial(Substitute.For<INamedTypeSymbol>(), default!);
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();

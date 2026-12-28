@@ -9,7 +9,7 @@ public sealed class WhenHasAttributeIsCalled
     public void GivenNullSymbolThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => ((ISymbol)null!).HasAttribute("Example");
+        Action act = () => default(ISymbol)!.HasAttribute("Example");
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
@@ -21,7 +21,9 @@ public sealed class WhenHasAttributeIsCalled
     public void GivenNullNameThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => Substitute.For<ISymbol>().HasAttribute(null!);
+        Action act = () => Substitute
+            .For<ISymbol>()
+            .HasAttribute(default!);
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
@@ -35,7 +37,9 @@ public sealed class WhenHasAttributeIsCalled
     public void GivenBlankNameThenArgumentExceptionIsThrown(string name)
     {
         // Arrange & Act
-        Action act = () => Substitute.For<ISymbol>().HasAttribute(name);
+        Action act = () => Substitute
+            .For<ISymbol>()
+            .HasAttribute(name);
 
         // Assert
         ArgumentException exception = act.ShouldThrow<ArgumentException>();
@@ -48,13 +52,17 @@ public sealed class WhenHasAttributeIsCalled
     {
         // Arrange
         INamedTypeSymbol @class = Substitute.For<INamedTypeSymbol>();
-        _ = @class.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat).Returns("Fluentify.TestAttribute");
+        _ = @class
+            .ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)
+            .Returns("Fluentify.TestAttribute");
 
         AttributeData data = Substitute.For<AttributeData>();
         _ = data.AttributeClass.Returns(@class);
 
         ISymbol symbol = Substitute.For<ISymbol>();
-        _ = symbol.GetAttributes().Returns([data]);
+        _ = symbol
+            .GetAttributes()
+            .Returns([data]);
 
         // Act
         bool result = symbol.HasAttribute("Test");
@@ -68,7 +76,9 @@ public sealed class WhenHasAttributeIsCalled
     {
         // Arrange
         ISymbol symbol = Substitute.For<ISymbol>();
-        _ = symbol.GetAttributes().Returns([]);
+        _ = symbol
+            .GetAttributes()
+            .Returns([]);
 
         // Act
         bool result = symbol.HasAttribute("Test");
@@ -82,13 +92,17 @@ public sealed class WhenHasAttributeIsCalled
     {
         // Arrange
         INamedTypeSymbol @class = Substitute.For<INamedTypeSymbol>();
-        _ = @class.ToDisplayString().Returns("Fluentify.OtherAttribute");
+        _ = @class
+            .ToDisplayString()
+            .Returns("Fluentify.OtherAttribute");
 
         AttributeData data = Substitute.For<AttributeData>();
         _ = data.AttributeClass.Returns(@class);
 
         ISymbol symbol = Substitute.For<ISymbol>();
-        _ = symbol.GetAttributes().Returns([data]);
+        _ = symbol
+            .GetAttributes()
+            .Returns([data]);
 
         // Act
         bool result = symbol.HasAttribute("Test");

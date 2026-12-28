@@ -61,22 +61,6 @@ namespace Fluentify.Syntax {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to #pragma warning disable CS8604
-        ///
-        ///#if NET7_0_OR_GREATER
-        ///[{0}]
-        ///#endif
-        ///{1}
-        ///
-        ///#pragma warning restore CS8604.
-        /// </summary>
-        internal static string ConstructorDirectives {
-            get {
-                return ResourceManager.GetString("ConstructorDirectives", resourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to Cannot generate a constructor inside the declaration &apos;{0}&apos;..
         /// </summary>
         internal static string ConstructorNestingUnsupported {

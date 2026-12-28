@@ -68,6 +68,7 @@ public static partial class Records
         {
             public static partial class DescriptorOnOptionalExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Records.Testing.DescriptorOnOptional WithAge(this global::Fluentify.Records.Testing.DescriptorOnOptional subject, int value)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -92,6 +93,7 @@ public static partial class Records
         {
             public static partial class DescriptorOnOptionalExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Records.Testing.DescriptorOnOptional AttributedWith(this global::Fluentify.Records.Testing.DescriptorOnOptional subject, global::System.Func<object, object> builder, params object[] values)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -106,6 +108,7 @@ public static partial class Records
                     return subject;
                 }
 
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Records.Testing.DescriptorOnOptional AttributedWith(this global::Fluentify.Records.Testing.DescriptorOnOptional subject, object instance, global::System.Func<object, object> builder)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -116,6 +119,7 @@ public static partial class Records
                     return subject.AttributedWith(instance);
                 }
 
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Records.Testing.DescriptorOnOptional AttributedWith(this global::Fluentify.Records.Testing.DescriptorOnOptional subject, global::System.Func<object, object> builder)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -128,6 +132,7 @@ public static partial class Records
                     return subject.AttributedWith(instance);
                 }
 
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Records.Testing.DescriptorOnOptional AttributedWith(this global::Fluentify.Records.Testing.DescriptorOnOptional subject, params object[] values)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -160,6 +165,7 @@ public static partial class Records
         {
             public static partial class DescriptorOnOptionalExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Records.Testing.DescriptorOnOptional WithName(this global::Fluentify.Records.Testing.DescriptorOnOptional subject, string value)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");

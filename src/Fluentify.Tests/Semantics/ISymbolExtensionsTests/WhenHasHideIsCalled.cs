@@ -10,7 +10,7 @@ public sealed class WhenHasHideIsCalled
     public void GivenNullSymbolThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => ((ISymbol)null!).HasHide();
+        Action act = () => default(ISymbol)!.HasHide();
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
@@ -23,10 +23,12 @@ public sealed class WhenHasHideIsCalled
     {
         // Arrange
         AttributeData attribute = Substitute.For<AttributeData>();
-        _ = attribute.AttributeClass.Returns((INamedTypeSymbol?)null);
+        _ = attribute.AttributeClass.Returns(default(INamedTypeSymbol?));
 
         ISymbol symbol = Substitute.For<ISymbol>();
-        _ = symbol.GetAttributes().Returns([attribute]);
+        _ = symbol
+            .GetAttributes()
+            .Returns([attribute]);
 
         // Act
         bool result = symbol.HasHide();
@@ -40,13 +42,17 @@ public sealed class WhenHasHideIsCalled
     {
         // Arrange
         INamedTypeSymbol attributeClass = Substitute.For<INamedTypeSymbol>();
-        _ = attributeClass.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat).Returns($"Fluentify.{Name}Attribute");
+        _ = attributeClass
+            .ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)
+            .Returns($"Fluentify.{Name}Attribute");
 
         AttributeData attribute = Substitute.For<AttributeData>();
         _ = attribute.AttributeClass.Returns(attributeClass);
 
         ISymbol symbol = Substitute.For<ISymbol>();
-        _ = symbol.GetAttributes().Returns([attribute]);
+        _ = symbol
+            .GetAttributes()
+            .Returns([attribute]);
 
         // Act
         bool result = symbol.HasHide();
@@ -60,13 +66,17 @@ public sealed class WhenHasHideIsCalled
     {
         // Arrange
         INamedTypeSymbol attributeClass = Substitute.For<INamedTypeSymbol>();
-        _ = attributeClass.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat).Returns("Fluentify.OtherAttribute");
+        _ = attributeClass
+            .ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)
+            .Returns("Fluentify.OtherAttribute");
 
         AttributeData attribute = Substitute.For<AttributeData>();
         _ = attribute.AttributeClass.Returns(attributeClass);
 
         ISymbol symbol = Substitute.For<ISymbol>();
-        _ = symbol.GetAttributes().Returns([attribute]);
+        _ = symbol
+            .GetAttributes()
+            .Returns([attribute]);
 
         // Act
         bool result = symbol.HasHide();

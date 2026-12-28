@@ -37,6 +37,7 @@ public static partial class Classes
         {
             public static partial class CrossReferencedExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Classes.Testing.CrossReferenced WithDescription(this global::Fluentify.Classes.Testing.CrossReferenced subject, string value)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -58,6 +59,7 @@ public static partial class Classes
         {
             public static partial class CrossReferencedExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Classes.Testing.CrossReferenced WithSimple(this global::Fluentify.Classes.Testing.CrossReferenced subject, global::Fluentify.Classes.Testing.Simple instance, global::System.Func<global::Fluentify.Classes.Testing.Simple, global::Fluentify.Classes.Testing.Simple> builder)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -68,6 +70,7 @@ public static partial class Classes
                     return subject.WithSimple(instance);
                 }
 
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Classes.Testing.CrossReferenced WithSimple(this global::Fluentify.Classes.Testing.CrossReferenced subject, global::System.Func<global::Fluentify.Classes.Testing.Simple, global::Fluentify.Classes.Testing.Simple> builder)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -85,6 +88,7 @@ public static partial class Classes
                     return subject.WithSimple(instance);
                 }
 
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Classes.Testing.CrossReferenced WithSimple(this global::Fluentify.Classes.Testing.CrossReferenced subject, global::Fluentify.Classes.Testing.Simple value)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -106,6 +110,7 @@ public static partial class Classes
         {
             public static partial class CrossReferencedExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 internal static global::Fluentify.Classes.Testing.CrossReferenced With(this global::Fluentify.Classes.Testing.CrossReferenced subject, global::System.Func<string> description = default, global::System.Func<global::Fluentify.Classes.Testing.Simple> simple = default)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");

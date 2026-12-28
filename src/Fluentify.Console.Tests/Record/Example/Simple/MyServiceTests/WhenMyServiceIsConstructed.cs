@@ -8,7 +8,7 @@ public sealed class WhenMyServiceIsConstructed
     public void GivenNullConnectionStringThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Func<MyService> act = () => new MyService(null!, TimeSpan.FromSeconds(1));
+        Func<MyService> act = () => new MyService(default!, TimeSpan.FromSeconds(1));
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();

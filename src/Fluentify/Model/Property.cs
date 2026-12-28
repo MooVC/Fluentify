@@ -59,6 +59,11 @@ internal sealed partial class Property
     public string Name { get; set; } = string.Empty;
 
     /// <summary>
+    /// Gets or sets the parameterless methods and bound expressions for this property's named values.
+    /// </summary>
+    public IReadOnlyList<(string Name, string Expression, bool IsNamedValue)> Shortcuts { get; set; } = [];
+
+    /// <summary>
     /// Gets or sets a value indicating whether a value assigned to the property should throw when it is null.
     /// </summary>
     /// <value>

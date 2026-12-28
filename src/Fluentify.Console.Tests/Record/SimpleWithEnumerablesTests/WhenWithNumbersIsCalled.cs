@@ -41,7 +41,9 @@ public sealed class WhenWithNumbersIsCalled
         Func<SimpleWithEnumerables> act = () => subject!.WithNumbers(1, 2);
 
         // Assert
-        act.ShouldThrow<ArgumentNullException>()
-            .ParamName.ShouldBe(nameof(subject));
+        act
+            .ShouldThrow<ArgumentNullException>()
+            .ParamName
+            .ShouldBe(nameof(subject));
     }
 }

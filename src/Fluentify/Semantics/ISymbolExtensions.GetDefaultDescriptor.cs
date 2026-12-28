@@ -41,13 +41,14 @@ internal static partial class ISymbolExtensions
 
     private static bool IsNullableBoolean(ITypeSymbol type)
     {
-        if (type is INamedTypeSymbol symbol
-         && symbol.IsGenericType
-         && symbol.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T)
+        if (type is not INamedTypeSymbol symbol)
         {
-            return IsBoolean(symbol.TypeArguments[0]);
+            return false;
         }
 
-        return false;
+        bool isNullable = symbol.IsGenericType
+            && symbol.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T;
+
+        return isNullable && IsBoolean(symbol.TypeArguments[0]);
     }
 }

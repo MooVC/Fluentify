@@ -6,7 +6,7 @@ public sealed class WhenAutoInitializeWithAttributeIsConstructed
     public void GivenNullFactoryThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Func<AutoInitializeWithAttribute> act = () => new AutoInitializeWithAttribute(null!);
+        Func<AutoInitializeWithAttribute> act = () => new AutoInitializeWithAttribute(default!);
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();

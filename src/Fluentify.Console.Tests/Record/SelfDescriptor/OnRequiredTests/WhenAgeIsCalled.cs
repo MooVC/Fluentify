@@ -38,7 +38,9 @@ public sealed class WhenAgeIsCalled
         Func<OnRequired> act = () => subject!.Age(1);
 
         // Assert
-        act.ShouldThrow<ArgumentNullException>()
-            .ParamName.ShouldBe(nameof(subject));
+        act
+            .ShouldThrow<ArgumentNullException>()
+            .ParamName
+            .ShouldBe(nameof(subject));
     }
 }

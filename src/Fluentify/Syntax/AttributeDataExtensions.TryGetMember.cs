@@ -29,12 +29,13 @@ internal static partial class AttributeDataExtensions
 
         member = string.Empty;
 
-        if (attribute.ApplicationSyntaxReference is not null
-         && attribute.ApplicationSyntaxReference.GetSyntax() is AttributeSyntax syntax
-         && syntax.ArgumentList is not null
-         && syntax.ArgumentList.Arguments.Count == RequiredArgumentsForAutoInitiation)
+        var syntax = attribute.ApplicationSyntaxReference?.GetSyntax() as AttributeSyntax;
+        SeparatedSyntaxList<AttributeArgumentSyntax> arguments = syntax?.ArgumentList?.Arguments ?? default;
+        bool hasSingleArgument = arguments.Count == RequiredArgumentsForAutoInitiation;
+
+        if (hasSingleArgument)
         {
-            AttributeArgumentSyntax argument = syntax.ArgumentList.Arguments[0];
+            AttributeArgumentSyntax argument = arguments[0];
 
             member = argument.Expression switch
             {
@@ -45,8 +46,9 @@ internal static partial class AttributeDataExtensions
             return !string.IsNullOrWhiteSpace(member);
         }
 
-        if (attribute.ConstructorArguments.Length == RequiredArgumentsForAutoInitiation
-         && attribute.ConstructorArguments[0].Value is string value)
+        bool hasSingleConstructorArgument = attribute.ConstructorArguments.Length == RequiredArgumentsForAutoInitiation;
+
+        if (hasSingleConstructorArgument && attribute.ConstructorArguments[0].Value is string value)
         {
             member = value;
 

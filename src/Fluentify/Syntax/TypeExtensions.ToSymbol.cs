@@ -12,6 +12,8 @@ internal static partial class TypeExtensions
     {
         _ = type.MustNotBeNull(message: ToSymbolTypeRequired);
 
-        return type.ToString(supportsNullableReferenceTypes).ToTypeSymbol();
+        return type
+            .ToString(supportsNullableReferenceTypes)
+            .ToTypeSymbol();
     }
 }

@@ -35,13 +35,18 @@ internal static partial class ITypeSymbolExtensions
     {
         _ = type.MustNotBeNull(message: IsFrameworkTypeTypeRequired);
 
-        if (type is INamedTypeSymbol named
-            && named.ConstructedFrom.SpecialType == SpecialType.System_Nullable_T
-            && named.TypeArguments.Length == 1)
+        if (type is INamedTypeSymbol named)
         {
-            type = named.TypeArguments[0];
+            bool isNullableValueType = named.ConstructedFrom.SpecialType == SpecialType.System_Nullable_T
+                && named.TypeArguments.Length == ExpectedArgumentsForNullableType;
+
+            if (isNullableValueType)
+            {
+                return _exclusions.Contains(named.TypeArguments[0].SpecialType);
+            }
         }
-        else if (type.NullableAnnotation == NullableAnnotation.Annotated)
+
+        if (type.NullableAnnotation == NullableAnnotation.Annotated)
         {
             type = type.WithNullableAnnotation(NullableAnnotation.NotAnnotated);
         }

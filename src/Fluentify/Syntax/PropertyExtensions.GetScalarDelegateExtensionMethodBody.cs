@@ -9,18 +9,17 @@ internal static partial class PropertyExtensions
 {
     private static string GetScalarDelegateExtensionMethodBody(this Property property, Type type)
     {
-        string initializer = string.Empty;
+        string guard = GetParameterNullCheck("builder", "builder");
 
-        if (!type.IsValueType)
+        if (type.IsValueType)
         {
-            initializer = type.IsBuildable
-                ? string.Format(ScalarDelegateInitializationBody, type.Initialization)
-                : string.Format(ScalarDelegateUnbuildableBody, SymbolDisplay.FormatLiteral(
-                    ScalarDelegateInstanceRequired,
-                    quote: true));
-            initializer = string.Concat(initializer, "\n\n");
+            return string.Format(DelegateMethodBody, guard, $"subject.{property.Name}", property.Descriptor);
         }
 
-        return string.Format(ScalarDelegateMethodBody, GetParameterNullCheck("builder", "builder"), property.Name, initializer, property.Descriptor);
+        string initializer = type.IsBuildable
+            ? string.Format(ScalarDelegateInitializationBody, type.Initialization)
+            : string.Format(ScalarDelegateUnbuildableBody, SymbolDisplay.FormatLiteral(ScalarDelegateInstanceRequired, quote: true));
+
+        return string.Format(ScalarDelegateMethodBody, guard, property.Name, initializer, property.Descriptor);
     }
 }

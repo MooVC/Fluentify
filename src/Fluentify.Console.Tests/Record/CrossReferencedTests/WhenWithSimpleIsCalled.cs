@@ -6,7 +6,7 @@ public sealed class WhenWithSimpleIsCalled
     public void GivenNullBuilderThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => new CrossReferenced().WithSimple((Func<Simple, Simple>)null!);
+        Action act = () => new CrossReferenced().WithSimple(default(Func<Simple, Simple>)!);
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
@@ -66,7 +66,9 @@ public sealed class WhenWithSimpleIsCalled
         Func<CrossReferenced> act = () => subject!.WithSimple(new Simple());
 
         // Assert
-        act.ShouldThrow<ArgumentNullException>()
-            .ParamName.ShouldBe(nameof(subject));
+        act
+            .ShouldThrow<ArgumentNullException>()
+            .ParamName
+            .ShouldBe(nameof(subject));
     }
 }

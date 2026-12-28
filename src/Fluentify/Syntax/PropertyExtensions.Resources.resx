@@ -237,7 +237,9 @@ if ({2})
 
 var instance = subject.{1};
 
-{2}instance = builder(instance);
+{2}
+
+instance = builder(instance);
 
 return subject.{3}(instance);</value>
   </data>

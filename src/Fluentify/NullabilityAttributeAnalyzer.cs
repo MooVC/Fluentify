@@ -100,19 +100,17 @@ public sealed class NullabilityAttributeAnalyzer
             return;
         }
 
-        Location location = syntax.GetLocation();
+        DiagnosticDescriptor? rule = (attributeName, property.Type.IsNullable()) switch
+        {
+            (AllowNullAttribute, true) => RedundantAllowNullRule,
+            (DisallowNullAttribute, false) => RedundantDisallowNullRule,
+            (MaybeNullAttribute, true) => RedundantMaybeNullRule,
+            _ => default,
+        };
 
-        if (attributeName == AllowNullAttribute && property.Type.IsNullable())
+        if (rule is not null)
         {
-            Raise(context, RedundantAllowNullRule, location, property.Name);
-        }
-        else if (attributeName == DisallowNullAttribute && !property.Type.IsNullable())
-        {
-            Raise(context, RedundantDisallowNullRule, location, property.Name);
-        }
-        else if (attributeName == MaybeNullAttribute && property.Type.IsNullable())
-        {
-            Raise(context, RedundantMaybeNullRule, location, property.Name);
+            Raise(context, rule, syntax.GetLocation(), property.Name);
         }
     }
 

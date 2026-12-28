@@ -11,7 +11,7 @@ public sealed class WhenGetConstraintsIsCalled
     public void GivenNullParameterThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => ITypeParameterSymbolExtensions.GetConstraints(null!);
+        Action act = () => ITypeParameterSymbolExtensions.GetConstraints(default!);
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
@@ -41,7 +41,8 @@ public sealed class WhenGetConstraintsIsCalled
         IReadOnlyList<string> result = parameter.GetConstraints();
 
         // Assert
-        result.ShouldHaveSingleItem()
+        result
+            .ShouldHaveSingleItem()
             .ShouldBe("global::Namespace.TypeName");
     }
 
@@ -60,7 +61,8 @@ public sealed class WhenGetConstraintsIsCalled
         IReadOnlyList<string> result = parameter.GetConstraints();
 
         // Assert
-        result.ShouldHaveSingleItem()
+        result
+            .ShouldHaveSingleItem()
             .ShouldBe("new()");
     }
 
@@ -122,7 +124,8 @@ public sealed class WhenGetConstraintsIsCalled
         IReadOnlyList<string> result = parameter.GetConstraints();
 
         // Assert
-        result.ShouldHaveSingleItem()
+        result
+            .ShouldHaveSingleItem()
             .ShouldBe("notnull");
     }
 
@@ -141,7 +144,8 @@ public sealed class WhenGetConstraintsIsCalled
         IReadOnlyList<string> result = parameter.GetConstraints();
 
         // Assert
-        result.ShouldHaveSingleItem()
+        result
+            .ShouldHaveSingleItem()
             .ShouldBe("class");
     }
 
@@ -160,7 +164,8 @@ public sealed class WhenGetConstraintsIsCalled
         IReadOnlyList<string> result = parameter.GetConstraints();
 
         // Assert
-        result.ShouldHaveSingleItem()
+        result
+            .ShouldHaveSingleItem()
             .ShouldBe("struct");
     }
 }

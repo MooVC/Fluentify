@@ -10,7 +10,7 @@ public sealed partial class WhenGetExtensionsIsCalled
     public void GivenNullPropertyThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => PropertyExtensions.GetExtensions(null!, new(), _ => default);
+        Action act = () => PropertyExtensions.GetExtensions(default!, new(), _ => default);
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
@@ -22,7 +22,7 @@ public sealed partial class WhenGetExtensionsIsCalled
     public void GivenNullSubjectThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => PropertyExtensions.GetExtensions(new(), null!, _ => default);
+        Action act = () => PropertyExtensions.GetExtensions(new(), default!, _ => default);
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
@@ -34,7 +34,7 @@ public sealed partial class WhenGetExtensionsIsCalled
     public void GivenNullScalarThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => PropertyExtensions.GetExtensions(new(), new(), null!);
+        Action act = () => PropertyExtensions.GetExtensions(new(), new(), default!);
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
@@ -74,7 +74,9 @@ public sealed partial class WhenGetExtensionsIsCalled
         };
 
         // Act
-        string result = property.GetExtensions(subject, _ => default).ToString();
+        string result = property
+            .GetExtensions(subject, _ => default)
+            .ToString();
 
         // Assert
         result.ShouldBeEmpty();
@@ -89,6 +91,7 @@ public sealed partial class WhenGetExtensionsIsCalled
         string expected = $$"""
             public static partial class TestSubjectExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::TestSubject WithTestProperty(this global::TestSubject subject, TestType instance, global::System.Func<TestType, TestType> builder)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -99,6 +102,7 @@ public sealed partial class WhenGetExtensionsIsCalled
                     return subject.WithTestProperty(instance);
                 }
 
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::TestSubject WithTestProperty(this global::TestSubject subject, global::System.Func<TestType, TestType> builder)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -116,6 +120,7 @@ public sealed partial class WhenGetExtensionsIsCalled
                     return subject.WithTestProperty(instance);
                 }
 
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::TestSubject WithTestProperty(this global::TestSubject subject, TestType value)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -154,7 +159,9 @@ public sealed partial class WhenGetExtensionsIsCalled
         };
 
         // Act
-        string result = property.GetExtensions(subject, _ => scalar).ToString();
+        string result = property
+            .GetExtensions(subject, _ => scalar)
+            .ToString();
 
         // Assert
         result.ShouldBe(expected);
@@ -169,6 +176,7 @@ public sealed partial class WhenGetExtensionsIsCalled
         string expected = $$"""
             public static partial class TestSubjectExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::TestSubject WithTestProperty(this global::TestSubject subject, string value)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -205,7 +213,9 @@ public sealed partial class WhenGetExtensionsIsCalled
         };
 
         // Act
-        string result = property.GetExtensions(subject, _ => Scalar).ToString();
+        string result = property
+            .GetExtensions(subject, _ => Scalar)
+            .ToString();
 
         // Assert
         result.ShouldBe(expected);
@@ -220,6 +230,7 @@ public sealed partial class WhenGetExtensionsIsCalled
         string expected = $$"""
             public static partial class TestSubjectExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 internal static global::TestSubject WithTestProperty(this global::TestSubject subject, int value)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -257,7 +268,9 @@ public sealed partial class WhenGetExtensionsIsCalled
         };
 
         // Act
-        string result = property.GetExtensions(subject, _ => scalar).ToString();
+        string result = property
+            .GetExtensions(subject, _ => scalar)
+            .ToString();
 
         // Assert
         result.ShouldBe(expected);
@@ -272,6 +285,7 @@ public sealed partial class WhenGetExtensionsIsCalled
         string expected = $$"""
             public static partial class TestSubjectExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::TestSubject WithTestProperty(this global::TestSubject subject, TestType instance, global::System.Func<TestType, TestType> builder)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -282,6 +296,7 @@ public sealed partial class WhenGetExtensionsIsCalled
                     return subject.WithTestProperty(instance);
                 }
 
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::TestSubject WithTestProperty(this global::TestSubject subject, global::System.Func<TestType, TestType> builder)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -299,6 +314,7 @@ public sealed partial class WhenGetExtensionsIsCalled
                     return subject.WithTestProperty(instance);
                 }
 
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::TestSubject WithTestProperty(this global::TestSubject subject, TestType value)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -335,7 +351,9 @@ public sealed partial class WhenGetExtensionsIsCalled
         };
 
         // Act
-        string result = property.GetExtensions(subject, _ => Scalar).ToString();
+        string result = property
+            .GetExtensions(subject, _ => Scalar)
+            .ToString();
 
         // Assert
         result.ShouldBe(expected);
@@ -349,6 +367,7 @@ public sealed partial class WhenGetExtensionsIsCalled
         string expected = $$"""
             public static partial class TestSubjectExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::TestSubject WithTestProperty(this global::TestSubject subject, int? value)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -389,7 +408,9 @@ public sealed partial class WhenGetExtensionsIsCalled
         };
 
         // Act
-        string result = property.GetExtensions(subject, _ => scalar).ToString();
+        string result = property
+            .GetExtensions(subject, _ => scalar)
+            .ToString();
 
         // Assert
         result.ShouldBe(expected);
@@ -404,6 +425,7 @@ public sealed partial class WhenGetExtensionsIsCalled
         string expected = $$"""
             public static partial class TestSubjectExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::TestSubject WithTestProperty(this global::TestSubject subject, int value)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -441,7 +463,9 @@ public sealed partial class WhenGetExtensionsIsCalled
         };
 
         // Act
-        string result = property.GetExtensions(subject, _ => scalar).ToString();
+        string result = property
+            .GetExtensions(subject, _ => scalar)
+            .ToString();
 
         // Assert
         result.ShouldBe(expected);

@@ -24,7 +24,7 @@ public sealed class WhenWithIsCalled
         var subject = new Simple();
 
         // Act
-        Action act = () => subject.With(name: () => null!);
+        Action act = () => subject.With(name: () => default!);
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();

@@ -6,7 +6,7 @@ public sealed class WhenWithAttributesIsCalled
     public void GivenNullValuesThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => new SimpleWithArray().WithAttributes((object[])null!);
+        Action act = () => new SimpleWithArray().WithAttributes(default(object[])!);
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
@@ -49,7 +49,9 @@ public sealed class WhenWithAttributesIsCalled
         Func<SimpleWithArray> act = () => subject!.WithAttributes(new object());
 
         // Assert
-        act.ShouldThrow<ArgumentNullException>()
-            .ParamName.ShouldBe(nameof(subject));
+        act
+            .ShouldThrow<ArgumentNullException>()
+            .ParamName
+            .ShouldBe(nameof(subject));
     }
 }

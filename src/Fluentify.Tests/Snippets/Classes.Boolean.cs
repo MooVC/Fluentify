@@ -44,6 +44,7 @@ public static partial class Classes
         {
             public static partial class BooleanExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Classes.Testing.Boolean WithAge(this global::Fluentify.Classes.Testing.Boolean subject, int value)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -64,6 +65,7 @@ public static partial class Classes
         {
             public static partial class BooleanExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Classes.Testing.Boolean WithName(this global::Fluentify.Classes.Testing.Boolean subject, string value)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -86,6 +88,7 @@ public static partial class Classes
         {
             public static partial class BooleanExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Classes.Testing.Boolean IsRetired(this global::Fluentify.Classes.Testing.Boolean subject, bool value)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -106,6 +109,7 @@ public static partial class Classes
         {
             public static partial class BooleanExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 internal static global::Fluentify.Classes.Testing.Boolean With(this global::Fluentify.Classes.Testing.Boolean subject, global::System.Func<int> age = default, global::System.Func<bool> isRetired = default, global::System.Func<string> name = default)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");

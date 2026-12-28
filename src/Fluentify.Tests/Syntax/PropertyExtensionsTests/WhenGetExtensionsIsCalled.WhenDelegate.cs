@@ -34,7 +34,9 @@ public sealed partial class WhenGetExtensionsIsCalled
         Subject subject = CreateSubject();
 
         // Act
-        string result = property.GetExtensions(subject, _ => "return subject;").ToString();
+        string result = property
+            .GetExtensions(subject, _ => "return subject;")
+            .ToString();
 
         // Assert
         result.ShouldContain("global::System.Func<global::Demo.Element, global::Demo.Element> builder");
@@ -70,7 +72,9 @@ public sealed partial class WhenGetExtensionsIsCalled
         Subject subject = CreateSubject();
 
         // Act
-        string result = property.GetExtensions(subject, _ => "return subject;").ToString();
+        string result = property
+            .GetExtensions(subject, _ => "return subject;")
+            .ToString();
 
         // Assert
         result.ShouldNotContain("global::System.Func<global::Demo.Element, global::Demo.Element> builder");
@@ -105,7 +109,9 @@ public sealed partial class WhenGetExtensionsIsCalled
         Subject subject = CreateSubject();
 
         // Act
-        string result = property.GetExtensions(subject, _ => "return subject;").ToString();
+        string result = property
+            .GetExtensions(subject, _ => "return subject;")
+            .ToString();
 
         // Assert
         result.ShouldNotContain("global::System.Func<string, string> builder");

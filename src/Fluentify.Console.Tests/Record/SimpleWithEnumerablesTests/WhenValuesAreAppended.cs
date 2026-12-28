@@ -15,7 +15,9 @@ public sealed class WhenValuesAreAppended
             .WithNumbers(1);
 
         // Assert
-        actual.Numbers!.ToArray().ShouldBe(new[] { 2, 2, 1, 2, 1 });
+        actual.Numbers!
+            .ToArray()
+            .ShouldBe(new[] { 2, 2, 1, 2, 1 });
         original.Numbers.ShouldBeNull();
     }
 
@@ -37,9 +39,17 @@ public sealed class WhenValuesAreAppended
             .WithNumbers(1, 3, 3);
 
         // Assert
-        actual.Attributes!.ToArray().ShouldBe(new object[] { 2, 1, 2, 1, 3, 3 });
-        actual.Names!.ToArray().ShouldBe(new[] { "b", "a", "b", "a", "c", "c" });
-        actual.Numbers!.ToArray().ShouldBe(new[] { 2, 1, 2, 1, 3, 3 });
-        original.Numbers.ToArray().ShouldBe(new[] { 2, 1, 2 });
+        actual.Attributes!
+            .ToArray()
+            .ShouldBe(new object[] { 2, 1, 2, 1, 3, 3 });
+        actual.Names!
+            .ToArray()
+            .ShouldBe(new[] { "b", "a", "b", "a", "c", "c" });
+        actual.Numbers!
+            .ToArray()
+            .ShouldBe(new[] { 2, 1, 2, 1, 3, 3 });
+        original.Numbers
+            .ToArray()
+            .ShouldBe(new[] { 2, 1, 2 });
     }
 }

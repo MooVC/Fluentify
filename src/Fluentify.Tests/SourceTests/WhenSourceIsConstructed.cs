@@ -9,7 +9,7 @@ public sealed class WhenSourceIsConstructed
     public void GivenNullContentThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => _ = new Source(null!, "Example");
+        Action act = () => _ = new Source(default!, "Example");
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
@@ -21,7 +21,7 @@ public sealed class WhenSourceIsConstructed
     public void GivenNullHintThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => _ = new Source(Snippet.Empty, null!);
+        Action act = () => _ = new Source(Snippet.Empty, default!);
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();

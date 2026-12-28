@@ -9,7 +9,7 @@ public sealed class WhenGetExtensionNameIsCalled
     public void GivenNullSubjectThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => SubjectExtensions.GetExtensionClassName(null!);
+        Action act = () => SubjectExtensions.GetExtensionClassName(default!);
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();

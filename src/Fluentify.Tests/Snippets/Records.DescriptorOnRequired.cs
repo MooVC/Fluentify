@@ -68,6 +68,7 @@ public static partial class Records
         {
             public static partial class DescriptorOnRequiredExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Records.Testing.DescriptorOnRequired Aged(this global::Fluentify.Records.Testing.DescriptorOnRequired subject, int value)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -92,6 +93,7 @@ public static partial class Records
         {
             public static partial class DescriptorOnRequiredExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Records.Testing.DescriptorOnRequired WithAttributes(this global::Fluentify.Records.Testing.DescriptorOnRequired subject, global::System.Func<object, object> builder, params object[] values)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -106,6 +108,7 @@ public static partial class Records
                     return subject;
                 }
 
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Records.Testing.DescriptorOnRequired WithAttributes(this global::Fluentify.Records.Testing.DescriptorOnRequired subject, object instance, global::System.Func<object, object> builder)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -116,6 +119,7 @@ public static partial class Records
                     return subject.WithAttributes(instance);
                 }
 
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Records.Testing.DescriptorOnRequired WithAttributes(this global::Fluentify.Records.Testing.DescriptorOnRequired subject, global::System.Func<object, object> builder)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -128,6 +132,7 @@ public static partial class Records
                     return subject.WithAttributes(instance);
                 }
 
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Records.Testing.DescriptorOnRequired WithAttributes(this global::Fluentify.Records.Testing.DescriptorOnRequired subject, params object[] values)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -160,6 +165,7 @@ public static partial class Records
         {
             public static partial class DescriptorOnRequiredExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Records.Testing.DescriptorOnRequired WithName(this global::Fluentify.Records.Testing.DescriptorOnRequired subject, string value)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");

@@ -9,7 +9,7 @@ public sealed class WhenIsMutableIsCalled
     public void GivenNullPropertyThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => IPropertySymbolExtensions.IsMutable(null!);
+        Action act = () => IPropertySymbolExtensions.IsMutable(default!);
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();

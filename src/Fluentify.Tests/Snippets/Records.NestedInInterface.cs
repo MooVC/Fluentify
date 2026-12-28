@@ -74,6 +74,7 @@ public static partial class Records
         {
             public static partial class OutterNestedInInterfaceExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Records.Testing.Outter.NestedInInterface WithAge(this global::Fluentify.Records.Testing.Outter.NestedInInterface subject, int value)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -98,6 +99,7 @@ public static partial class Records
         {
             public static partial class OutterNestedInInterfaceExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Records.Testing.Outter.NestedInInterface WithAttributes(this global::Fluentify.Records.Testing.Outter.NestedInInterface subject, global::System.Func<object, object> builder, params object[] values)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -112,6 +114,7 @@ public static partial class Records
                     return subject;
                 }
 
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Records.Testing.Outter.NestedInInterface WithAttributes(this global::Fluentify.Records.Testing.Outter.NestedInInterface subject, object instance, global::System.Func<object, object> builder)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -122,6 +125,7 @@ public static partial class Records
                     return subject.WithAttributes(instance);
                 }
 
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Records.Testing.Outter.NestedInInterface WithAttributes(this global::Fluentify.Records.Testing.Outter.NestedInInterface subject, global::System.Func<object, object> builder)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -134,6 +138,7 @@ public static partial class Records
                     return subject.WithAttributes(instance);
                 }
 
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Records.Testing.Outter.NestedInInterface WithAttributes(this global::Fluentify.Records.Testing.Outter.NestedInInterface subject, params object[] values)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -166,6 +171,7 @@ public static partial class Records
         {
             public static partial class OutterNestedInInterfaceExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Records.Testing.Outter.NestedInInterface WithName(this global::Fluentify.Records.Testing.Outter.NestedInInterface subject, string value)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");

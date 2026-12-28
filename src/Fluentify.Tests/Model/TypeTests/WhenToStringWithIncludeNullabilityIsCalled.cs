@@ -43,6 +43,26 @@ public sealed class WhenToStringWithIncludeNullabilityIsCalled
     }
 
     [Test]
+    [Arguments(NullableName)]
+    [Arguments(NonNullableName)]
+    public void GivenANullableValueTypeThenDisablingNullableReferencesPreservesTheValueType(string name)
+    {
+        // Arrange
+        var type = new Type
+        {
+            IsNullable = true,
+            IsValueType = true,
+            Name = name,
+        };
+
+        // Act
+        string result = type.ToString(includeNullability: false);
+
+        // Assert
+        result.ShouldBe(NullableName);
+    }
+
+    [Test]
     public void GivenNonNullableTypeThenNameIsReturned()
     {
         // Arrange

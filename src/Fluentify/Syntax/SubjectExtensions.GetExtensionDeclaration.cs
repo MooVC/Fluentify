@@ -20,7 +20,9 @@ internal static partial class SubjectExtensions
             .Select(ToGeneric)
             .ToArray();
 
-        return Declaration.Unspecified.Named(name).WithArguments(arguments);
+        return Declaration.Unspecified
+            .Named(name)
+            .WithArguments(arguments);
     }
 
     private static Generic ToGeneric(TypeParameter parameter)

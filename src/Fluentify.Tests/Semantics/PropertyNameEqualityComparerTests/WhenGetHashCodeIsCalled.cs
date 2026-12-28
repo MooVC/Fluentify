@@ -8,7 +8,7 @@ public sealed class WhenGetHashCodeIsCalled
     public void GivenNullPropertyThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => PropertyNameEqualityComparer.Instance.GetHashCode(null!);
+        Action act = () => PropertyNameEqualityComparer.Instance.GetHashCode(default!);
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();

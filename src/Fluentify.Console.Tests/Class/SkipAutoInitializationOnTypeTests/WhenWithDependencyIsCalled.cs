@@ -37,7 +37,7 @@ public sealed class WhenWithDependencyIsCalled
         var subject = new SkipAutoInitializationOnType
         {
             Age = Random.Shared.Next(),
-            Dependency = null!,
+            Dependency = default!,
         };
 
         // Act
@@ -48,7 +48,9 @@ public sealed class WhenWithDependencyIsCalled
         });
 
         // Assert
-        act.ShouldThrow<NotSupportedException>()
-            .Message.ShouldBe("The builder requires an existing instance because this property cannot be initialized automatically.");
+        act
+            .ShouldThrow<NotSupportedException>()
+            .Message
+            .ShouldBe("The builder requires an existing instance because this property cannot be initialized automatically.");
     }
 }

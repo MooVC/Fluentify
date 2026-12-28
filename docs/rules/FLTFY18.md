@@ -1,0 +1,48 @@
+# FLTFY18 Provide a valid shortcut
+
+<table>
+  <tr>
+    <td>Type Name</td>
+    <td>FLTFY18_ShortcutResolver</td>
+  </tr>
+  <tr>
+    <td>CheckId</td>
+    <td>FLTFY18</td>
+  </tr>
+  <tr>
+    <td>Category</td>
+    <td>Usage</td>
+  </tr>
+  <tr>
+    <td>Default severity</td>
+    <td>Error</td>
+  </tr>
+</table>
+
+## Cause
+
+Fluentify cannot generate the named update requested by a `[Shortcut]` attribute. The diagnostic points to the attribute and explains which part of the declaration failed.
+
+## How to Fix Violations
+
+- Apply the attribute to a writable scalar property or a corresponding positional record parameter. Collection methods append items, so a shortcut cannot set a collection.
+- Begin the method name with an uppercase letter and use only ASCII letters and digits.
+- Supply a non-null primitive or enum constant that can be assigned to the property.
+- Use `nameof(...)` for an accessible static field or readable static property on the destination type. For nullable value types, Fluentify uses the underlying type. The member's value must convert implicitly to the property type.
+- If the member belongs to another type, include that type explicitly, as in `[Shortcut("UseNewLine", typeof(Environment), nameof(Environment.NewLine))]` on a string property. To assign literal text, use a quoted string or a string constant.
+
+## Example
+
+A string such as `"Friday"` cannot be assigned to `DayOfWeek`. Pass the enum value directly. For a value like today's date, reference the static property.
+
+```csharp
+using System;
+using Fluentify;
+
+[Fluentify]
+public partial record Schedule(
+    [Shortcut("OnFriday", DayOfWeek.Friday)] DayOfWeek Day,
+    [Shortcut("StartToday", nameof(DateTime.Today))] DateTime Start);
+```
+
+The generated `StartToday()` method reads `DateTime.Today` when called.

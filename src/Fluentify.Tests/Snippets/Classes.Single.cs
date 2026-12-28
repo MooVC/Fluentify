@@ -35,6 +35,7 @@ public static partial class Classes
         {
             public static partial class SingleExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Classes.Testing.Single WithAge(this global::Fluentify.Classes.Testing.Single subject, int value)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -53,6 +54,7 @@ public static partial class Classes
         {
             public static partial class SingleExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 internal static global::Fluentify.Classes.Testing.Single With(this global::Fluentify.Classes.Testing.Single subject, global::System.Func<int> age = default)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");

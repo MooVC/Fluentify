@@ -11,7 +11,7 @@ public sealed class WhenHasFluentifyIsCalled
     public void GivenNullSymbolThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => INamedTypeSymbolExtensions.HasFluentify(null!);
+        Action act = () => INamedTypeSymbolExtensions.HasFluentify(default!);
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
@@ -78,7 +78,9 @@ public sealed class WhenHasFluentifyIsCalled
     private static INamedTypeSymbol CreateNamedTypeSymbolWithAttributes(ImmutableArray<AttributeData> attributes)
     {
         INamedTypeSymbol symbol = Substitute.For<INamedTypeSymbol>();
-        _ = symbol.GetAttributes().Returns(attributes);
+        _ = symbol
+            .GetAttributes()
+            .Returns(attributes);
 
         return symbol;
     }
@@ -87,7 +89,9 @@ public sealed class WhenHasFluentifyIsCalled
     {
         AttributeData data = Substitute.For<AttributeData>();
         INamedTypeSymbol @class = Substitute.For<INamedTypeSymbol>();
-        _ = @class.ToDisplayString(Arg.Any<SymbolDisplayFormat>()).Returns(attributeName);
+        _ = @class
+            .ToDisplayString(Arg.Any<SymbolDisplayFormat>())
+            .Returns(attributeName);
         _ = data.AttributeClass.Returns(@class);
 
         return data;

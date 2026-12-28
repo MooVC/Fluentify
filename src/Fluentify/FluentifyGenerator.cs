@@ -1,5 +1,6 @@
 ﻿namespace Fluentify;
 
+using System.Collections.Immutable;
 using System.Text;
 using Fluentify.Model;
 using Fluentify.Syntax;
@@ -32,19 +33,35 @@ public abstract class FluentifyGenerator<T>
         IncrementalValueProvider<bool> supportsNullableReferenceTypes = context.CompilationProvider
             .Select(static (compilation, _) => IsNullableReferenceTypesSupported(compilation));
 
-        IncrementalValuesProvider<Subject?> subjects = records
-           .Combine(context.CompilationProvider)
-           .Combine(supportsNullableReferenceTypes)
-           .Select(static (match, cancellationToken) => match.Left.Left.ToSubject(match.Left.Right, match.Right, cancellationToken))
-           .Where(subject => subject is not null);
+        IncrementalValuesProvider<(Subject? Subject, ImmutableArray<Diagnostic> Diagnostics)> subjects = records
+            .Combine(context.CompilationProvider)
+            .Combine(supportsNullableReferenceTypes)
+            .Select(static (match, cancellationToken) =>
+            {
+                ImmutableArray<Diagnostic>.Builder diagnostics = ImmutableArray.CreateBuilder<Diagnostic>();
+                Subject? subject = match.Left.Left.ToSubject(match.Left.Right, match.Right, cancellationToken, diagnostics.Add);
 
-        context.RegisterSourceOutput(subjects, Generate);
+                return (Subject: subject, Diagnostics: diagnostics.ToImmutable());
+            });
+
+        context.RegisterSourceOutput(subjects, static (context, result) =>
+        {
+            foreach (Diagnostic diagnostic in result.Diagnostics)
+            {
+                context.ReportDiagnostic(diagnostic);
+            }
+
+            Generate(context, result.Subject);
+        });
     }
 
     private static void AddSource(SourceProductionContext context, Source source, Subject subject)
     {
         Snippet content = source.Content;
-        IEnumerable<string> names = subject.Nesting.Reverse().Select(parent => parent.Name).Append(source.Hint);
+        IEnumerable<string> names = subject.Nesting
+            .Reverse()
+            .Select(parent => parent.Name)
+            .Append(source.Hint);
 
         if (!string.IsNullOrEmpty(subject.Namespace))
         {
@@ -58,7 +75,7 @@ public abstract class FluentifyGenerator<T>
         }
 
         string hint = string.Join(".", names);
-        var text = SourceText.From(content.ToString().Replace("Attribute/**/", "Attribute"), Encoding.UTF8);
+        var text = SourceText.From(content.ToString(), Encoding.UTF8);
 
         context.AddSource($"{hint}.g.cs", text);
     }

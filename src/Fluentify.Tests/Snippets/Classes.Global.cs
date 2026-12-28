@@ -42,6 +42,7 @@ public static partial class Classes
     private const string GlobalWithAgeExtensionsContent = """
         public static partial class GlobalExtensions
         {
+            [global::Fluentify.Internal.FluentUpdateAttribute]
             public static global::Global WithAge(this global::Global subject, int value)
             {
                 global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -59,6 +60,7 @@ public static partial class Classes
     private const string GlobalWithAttributesExtensionsContent = """
         public static partial class GlobalExtensions
         {
+            [global::Fluentify.Internal.FluentUpdateAttribute]
             public static global::Global WithAttributes(this global::Global subject, global::System.Func<object, object> builder, params object[] values)
             {
                 global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -73,6 +75,7 @@ public static partial class Classes
                 return subject;
             }
 
+            [global::Fluentify.Internal.FluentUpdateAttribute]
             public static global::Global WithAttributes(this global::Global subject, object instance, global::System.Func<object, object> builder)
             {
                 global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -83,6 +86,7 @@ public static partial class Classes
                 return subject.WithAttributes(instance);
             }
 
+            [global::Fluentify.Internal.FluentUpdateAttribute]
             public static global::Global WithAttributes(this global::Global subject, global::System.Func<object, object> builder)
             {
                 global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -95,6 +99,7 @@ public static partial class Classes
                 return subject.WithAttributes(instance);
             }
 
+            [global::Fluentify.Internal.FluentUpdateAttribute]
             public static global::Global WithAttributes(this global::Global subject, params object[] values)
             {
                 global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -122,6 +127,7 @@ public static partial class Classes
     private const string GlobalWithNameExtensionsContent = """
         public static partial class GlobalExtensions
         {
+            [global::Fluentify.Internal.FluentUpdateAttribute]
             public static global::Global WithName(this global::Global subject, string value)
             {
                 global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -141,6 +147,7 @@ public static partial class Classes
     private const string GlobalWithExtensionsContent = """
         public static partial class GlobalExtensions
         {
+            [global::Fluentify.Internal.FluentUpdateAttribute]
             internal static global::Global With(this global::Global subject, global::System.Func<int> age = default, global::System.Func<global::System.Collections.Generic.IReadOnlyList<object>> attributes = default, global::System.Func<string> name = default)
             {
                 global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");

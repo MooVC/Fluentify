@@ -82,7 +82,8 @@ internal sealed partial class Type
 
     public string ToString(bool includeNullability)
     {
-        if (includeNullability)
+        // The question mark is part of a nullable value type even before C# 8 introduced nullable references.
+        if (includeNullability || IsValueType)
         {
             return ToString();
         }

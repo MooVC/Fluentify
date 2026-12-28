@@ -19,10 +19,18 @@ public sealed class WhenValuesAreAppended
             .WithList(1, 3, 3);
 
         // Assert
-        actual.Collection.ToArray().ShouldBe(expected);
-        actual.List.ToArray().ShouldBe(expected);
-        original.Collection.ToArray().ShouldBe(new[] { 2, 1, 2 });
-        original.List.ToArray().ShouldBe(new[] { 2, 1, 2 });
+        actual.Collection
+            .ToArray()
+            .ShouldBe(expected);
+        actual.List
+            .ToArray()
+            .ShouldBe(expected);
+        original.Collection
+            .ToArray()
+            .ShouldBe(new[] { 2, 1, 2 });
+        original.List
+            .ToArray()
+            .ShouldBe(new[] { 2, 1, 2 });
     }
 
     [Test]
@@ -45,8 +53,12 @@ public sealed class WhenValuesAreAppended
 
         // Assert
         actual.Array.ShouldBe(expected);
-        actual.ImmutableArray.ToArray().ShouldBe(expected);
-        actual.ImmutableList.ToArray().ShouldBe(expected);
+        actual.ImmutableArray
+            .ToArray()
+            .ShouldBe(expected);
+        actual.ImmutableList
+            .ToArray()
+            .ShouldBe(expected);
     }
 
     [Test]
@@ -66,7 +78,12 @@ public sealed class WhenValuesAreAppended
             .WithSortedSet(1, 3, 3);
 
         // Assert
-        actual.HashSet.Order().ToArray().ShouldBe(expected);
-        actual.SortedSet.ToArray().ShouldBe(expected);
+        actual.HashSet
+            .Order()
+            .ToArray()
+            .ShouldBe(expected);
+        actual.SortedSet
+            .ToArray()
+            .ShouldBe(expected);
     }
 }

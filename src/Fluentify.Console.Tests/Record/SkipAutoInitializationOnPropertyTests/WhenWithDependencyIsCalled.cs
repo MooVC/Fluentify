@@ -32,7 +32,7 @@ public sealed class WhenWithDependencyIsCalled
     public void GivenNullDependencyWhenBuilderIsUsedThenNotSupportedExceptionIsThrown()
     {
         // Arrange
-        var subject = new SkipAutoInitializationOnProperty(Random.Shared.Next(), null!);
+        var subject = new SkipAutoInitializationOnProperty(Random.Shared.Next(), default!);
 
         // Act
         Action act = () => subject.WithDependency(instance =>
@@ -42,7 +42,9 @@ public sealed class WhenWithDependencyIsCalled
         });
 
         // Assert
-        act.ShouldThrow<NotSupportedException>()
-            .Message.ShouldBe("The builder requires an existing instance because this property cannot be initialized automatically.");
+        act
+            .ShouldThrow<NotSupportedException>()
+            .Message
+            .ShouldBe("The builder requires an existing instance because this property cannot be initialized automatically.");
     }
 }

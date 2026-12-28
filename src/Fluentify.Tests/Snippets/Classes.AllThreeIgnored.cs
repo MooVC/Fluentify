@@ -34,6 +34,7 @@ public static partial class Classes
         {
             public static partial class AllThreeIgnoredExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 internal static global::Fluentify.Classes.Testing.AllThreeIgnored With(this global::Fluentify.Classes.Testing.AllThreeIgnored subject, global::System.Func<int> age = default, global::System.Func<global::System.Collections.Generic.IReadOnlyList<object>> attributes = default, global::System.Func<string> name = default)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");

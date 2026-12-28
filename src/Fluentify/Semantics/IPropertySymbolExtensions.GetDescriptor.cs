@@ -82,12 +82,13 @@ internal static partial class IPropertySymbolExtensions
 
     private static bool HasDescriptorOnSyntax(this AttributeData attribute, out string value)
     {
-        if (attribute.ApplicationSyntaxReference is not null
-         && attribute.ApplicationSyntaxReference.GetSyntax() is AttributeSyntax syntax
-         && syntax.ArgumentList is not null
-         && syntax.ArgumentList.Arguments.Count == 1)
+        var syntax = attribute.ApplicationSyntaxReference?.GetSyntax() as AttributeSyntax;
+        SeparatedSyntaxList<AttributeArgumentSyntax> arguments = syntax?.ArgumentList?.Arguments ?? default;
+        bool hasSingleArgument = arguments.Count == 1;
+
+        if (hasSingleArgument)
         {
-            AttributeArgumentSyntax argument = syntax.ArgumentList.Arguments[0];
+            AttributeArgumentSyntax argument = arguments[0];
 
             value = argument.Expression is LiteralExpressionSyntax literal && literal.IsKind(SyntaxKind.StringLiteralExpression)
                 ? literal.Token.ValueText

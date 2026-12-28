@@ -8,7 +8,7 @@ public sealed class WhenIsValueTypeIsCalled
     public void GivenNullTypeThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => ITypeSymbolExtensions.IsValueType(null!);
+        Action act = () => ITypeSymbolExtensions.IsValueType(default!);
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();

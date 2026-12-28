@@ -86,7 +86,7 @@ public sealed class WhenToSubjectIsCalled
     public void GivenNullCompilationThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => TypeDeclarationSyntaxExtensions.ToSubject(default, null!, false, CancellationToken.None);
+        Action act = () => TypeDeclarationSyntaxExtensions.ToSubject(default, default!, false, CancellationToken.None);
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();

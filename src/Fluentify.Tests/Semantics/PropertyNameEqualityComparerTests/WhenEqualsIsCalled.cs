@@ -8,7 +8,7 @@ public sealed class WhenEqualsIsCalled
     public void GivenTwoNullPropertiesThenTrueIsReturned()
     {
         // Arrange & Act
-        bool result = PropertyNameEqualityComparer.Instance.Equals(null, null);
+        bool result = PropertyNameEqualityComparer.Instance.Equals(default, default);
 
         // Assert
         result.ShouldBeTrue();
@@ -22,8 +22,8 @@ public sealed class WhenEqualsIsCalled
         PropertyNameEqualityComparer comparer = PropertyNameEqualityComparer.Instance;
 
         // Act
-        bool left = comparer.Equals(null, property);
-        bool right = comparer.Equals(property, null);
+        bool left = comparer.Equals(default, property);
+        bool right = comparer.Equals(property, default);
 
         // Assert
         left.ShouldBeFalse();

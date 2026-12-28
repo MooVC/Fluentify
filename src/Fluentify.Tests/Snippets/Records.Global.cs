@@ -61,6 +61,7 @@ public static partial class Records
 
         public static partial class GlobalExtensions
         {
+            [global::Fluentify.Internal.FluentUpdateAttribute]
             public static global::Global WithAge(this global::Global subject, int value)
             {
                 global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -82,6 +83,7 @@ public static partial class Records
 
         public static partial class GlobalExtensions
         {
+            [global::Fluentify.Internal.FluentUpdateAttribute]
             public static global::Global WithAttributes(this global::Global subject, global::System.Func<object, object> builder, params object[] values)
             {
                 global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -96,6 +98,7 @@ public static partial class Records
                 return subject;
             }
 
+            [global::Fluentify.Internal.FluentUpdateAttribute]
             public static global::Global WithAttributes(this global::Global subject, object instance, global::System.Func<object, object> builder)
             {
                 global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -106,6 +109,7 @@ public static partial class Records
                 return subject.WithAttributes(instance);
             }
 
+            [global::Fluentify.Internal.FluentUpdateAttribute]
             public static global::Global WithAttributes(this global::Global subject, global::System.Func<object, object> builder)
             {
                 global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -118,6 +122,7 @@ public static partial class Records
                 return subject.WithAttributes(instance);
             }
 
+            [global::Fluentify.Internal.FluentUpdateAttribute]
             public static global::Global WithAttributes(this global::Global subject, params object[] values)
             {
                 global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -147,6 +152,7 @@ public static partial class Records
 
         public static partial class GlobalExtensions
         {
+            [global::Fluentify.Internal.FluentUpdateAttribute]
             public static global::Global WithName(this global::Global subject, string value)
             {
                 global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");

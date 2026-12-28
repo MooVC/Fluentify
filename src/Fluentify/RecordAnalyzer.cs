@@ -47,12 +47,13 @@ public sealed class RecordAnalyzer
     {
         INamedTypeSymbol? symbol = context.SemanticModel.GetDeclaredSymbol(syntax, context.CancellationToken);
 
-        if (symbol is not null
-            && context.ContainingSymbol is not null
-            && context.ContainingSymbol.Kind != SymbolKind.Method
+        bool requiresPartialDeclaration = symbol is not null
+            && context.ContainingSymbol is { Kind: not SymbolKind.Method }
             && symbol.HasFluentify()
             && !symbol.HasAccessibleParameterlessConstructor(context.Compilation)
-            && !syntax.Modifiers.Any(SyntaxKind.PartialKeyword))
+            && !syntax.Modifiers.Any(SyntaxKind.PartialKeyword);
+
+        if (requiresPartialDeclaration)
         {
             Raise(context, PartialRecordRequiredRule, syntax.Identifier.GetLocation(), syntax.Identifier.Text);
         }

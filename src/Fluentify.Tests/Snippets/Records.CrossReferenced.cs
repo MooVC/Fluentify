@@ -61,6 +61,7 @@ public static partial class Records
         {
             public static partial class CrossReferencedExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Records.Testing.CrossReferenced WithDescription(this global::Fluentify.Records.Testing.CrossReferenced subject, string value)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -87,6 +88,7 @@ public static partial class Records
         {
             public static partial class CrossReferencedExtensions
             {
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Records.Testing.CrossReferenced WithSimple(this global::Fluentify.Records.Testing.CrossReferenced subject, global::Fluentify.Records.Testing.Simple instance, global::System.Func<global::Fluentify.Records.Testing.Simple, global::Fluentify.Records.Testing.Simple> builder)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -97,6 +99,7 @@ public static partial class Records
                     return subject.WithSimple(instance);
                 }
 
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Records.Testing.CrossReferenced WithSimple(this global::Fluentify.Records.Testing.CrossReferenced subject, global::System.Func<global::Fluentify.Records.Testing.Simple, global::Fluentify.Records.Testing.Simple> builder)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");
@@ -114,6 +117,7 @@ public static partial class Records
                     return subject.WithSimple(instance);
                 }
 
+                [global::Fluentify.Internal.FluentUpdateAttribute]
                 public static global::Fluentify.Records.Testing.CrossReferenced WithSimple(this global::Fluentify.Records.Testing.CrossReferenced subject, global::Fluentify.Records.Testing.Simple value)
                 {
                     global::Fluentify.Internal.Extensions.ThrowIfNull(subject, "subject");

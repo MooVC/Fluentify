@@ -10,7 +10,7 @@ public sealed class WhenIsPartialIsCalled
     public void GivenNullSyntaxThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => TypeDeclarationSyntaxExtensions.IsPartial(null!);
+        Action act = () => TypeDeclarationSyntaxExtensions.IsPartial(default!);
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();
@@ -134,7 +134,8 @@ public sealed class WhenIsPartialIsCalled
 
     private static TypeDeclarationSyntax CreateTypeDeclarationSyntax(string source)
     {
-        return CSharpSyntaxTree.ParseText(source)
+        return CSharpSyntaxTree
+            .ParseText(source)
             .GetRoot()
             .DescendantNodes()
             .OfType<TypeDeclarationSyntax>()

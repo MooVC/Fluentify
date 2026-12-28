@@ -6,7 +6,7 @@ public sealed class WhenWithNameIsCalled
     public void GivenNullValueThenArgumentNullExceptionIsThrown()
     {
         // Arrange & Act
-        Action act = () => new Simple().WithName(null!);
+        Action act = () => new Simple().WithName(default!);
 
         // Assert
         ArgumentNullException exception = act.ShouldThrow<ArgumentNullException>();

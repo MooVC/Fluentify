@@ -18,8 +18,15 @@ internal static partial class ITypeSymbolExtensions
     {
         _ = type.MustNotBeNull(message: IsValueTypeTypeRequired);
 
-        if (type is INamedTypeSymbol symbol
-            && (symbol.SpecialType == SpecialType.System_Nullable_T || type.NullableAnnotation == NullableAnnotation.Annotated))
+        if (type is not INamedTypeSymbol symbol)
+        {
+            return type.IsValueType;
+        }
+
+        bool isNullable = symbol.SpecialType == SpecialType.System_Nullable_T
+            || type.NullableAnnotation == NullableAnnotation.Annotated;
+
+        if (isNullable)
         {
             type = symbol.TypeArguments.Length == ExpectedArgumentsForNullableType
                 ? symbol.TypeArguments[0]

@@ -34,7 +34,9 @@ public sealed class WhenWithDescriptionIsCalled
         Func<CrossReferenced> act = () => subject!.WithDescription("Cross Referenced");
 
         // Assert
-        act.ShouldThrow<ArgumentNullException>()
-            .ParamName.ShouldBe(nameof(subject));
+        act
+            .ShouldThrow<ArgumentNullException>()
+            .ParamName
+            .ShouldBe(nameof(subject));
     }
 }

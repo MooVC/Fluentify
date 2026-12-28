@@ -6,8 +6,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 # [Unreleased]
 
+## Added
+
+- `FLTFY17` warns when a statement ignores the instance returned by a generated fluent update. An explicit discard is allowed.
+- Repeatable `[Shortcut]` attributes generate parameterless updates for constants and named static fields or properties. `nameof(...)` infers the declaring type from the property, and `typeof(...)` selects a different provider. `FLTFY18` and `FLTFY19` report invalid declarations and naming conflicts.
+
+## Changed
+
+- Update `MooVC.Syntax.CSharp` to `11.0.3` and use its support for generic `where` clauses, type names ending in `Attribute`, constructor delegation, conditional attributes and scoped warning suppression.
+
 ## Fixed
 
+- Preserve nullable value types in generated signatures when targeting C# versions before 8.0.
 - Preserve order and duplicate values when appending to list and sequence interfaces. Sets retain their uniqueness rules.
 - Use declared optional parameter defaults in generated record constructors and exclude properties declared in the record body from the argument list.
 
