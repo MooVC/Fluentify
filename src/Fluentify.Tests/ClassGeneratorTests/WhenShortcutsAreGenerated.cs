@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Text;
 
-public sealed class WhenShortcutsAreGenerated
+public sealed partial class WhenShortcutsAreGenerated
 {
     [Test]
     [Arguments("apply", "1", "int")]
@@ -583,6 +583,12 @@ public sealed class WhenShortcutsAreGenerated
         Diagnostic diagnostic = diagnostics.ShouldHaveSingleItem();
         diagnostic.Id.ShouldBe(id);
         diagnostic.Severity.ShouldBe(DiagnosticSeverity.Error);
+        diagnostic.Descriptor.Title
+            .ToString()
+            .ShouldNotBeEmpty();
+        diagnostic
+            .GetMessage()
+            .ShouldNotBeEmpty();
         diagnostic.Location.IsInSource.ShouldBeTrue();
         diagnostic.Location.SourceSpan.ShouldBe(new TextSpan(source.IndexOf(attribute, StringComparison.Ordinal), attribute.Length));
     }
@@ -601,9 +607,11 @@ public sealed class WhenShortcutsAreGenerated
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
         GeneratorDriver driver = CSharpGeneratorDriver.Create(
             [
+                new DescriptorAttributeGenerator().AsSourceGenerator(),
                 new FluentifyAttributeGenerator().AsSourceGenerator(),
                 new IgnoreAttributeGenerator().AsSourceGenerator(),
                 new ShortcutAttributeGenerator().AsSourceGenerator(),
+                new SkipAutoInitializationAttributeGenerator().AsSourceGenerator(),
                 new InternalExtensionsGenerator().AsSourceGenerator(),
                 new ClassGenerator().AsSourceGenerator(),
             ],

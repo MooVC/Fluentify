@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="ConflictMessage" xml:space="preserve">
+    <value>Shortcut '{0}' conflicts with another member or shortcut on '{1}'</value>
+  </data>
+  <data name="ConflictTitle" xml:space="preserve">
+    <value>Choose a unique shortcut name</value>
+  </data>
+  <data name="InvalidConfiguration" xml:space="preserve">
+    <value>Configure must name a different writable scalar property with a nested builder. Check that '{0}' is readable and does not use Ignore or SkipAutoInitialization</value>
+  </data>
+</root>

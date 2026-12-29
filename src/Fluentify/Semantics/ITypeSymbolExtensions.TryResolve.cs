@@ -1,110 +1,114 @@
-namespace Fluentify.Semantics;
-
-using System.Linq;
-using System.Text.RegularExpressions;
-using System.Xml.Linq;
-using Light.GuardClauses;
-using Microsoft.CodeAnalysis;
-using static Fluentify.Semantics.ITypeSymbolExtensions_Resources;
-
-internal static partial class ITypeSymbolExtensions
+namespace Fluentify.Semantics
 {
-    private const int ExpectedParametersForFactoryMethod = 0;
+    using System.Linq;
+    using System.Text.RegularExpressions;
+    using Light.GuardClauses;
+    using Microsoft.CodeAnalysis;
+    using static Fluentify.Semantics.ITypeSymbolExtensions_Resources;
 
-    private static readonly Regex _nameof = new(
-        @"^nameof\(\s*([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*)\s*\)$",
-        RegexOptions.CultureInvariant);
-
-    /// <summary>
-    /// Attempts to resolve a static parameterless method or static property on the specified type that returns the type
-    /// itself, and constructs an initialization expression if successful.
-    /// </summary>
-    /// <param name="source">The type symbol to search for a static member. Can be <see langword="null"/>.</param>
-    /// <param name="member">The name of the static method or property to resolve. Must not be <see langword="null" />, empty, or whitespace.</param>
-    /// <param name="initialization">When this method returns <see langword="true"/>, contains the constructed initialization expression for the
-    /// resolved member; otherwise, contains the default value.</param>
-    /// <returns>
-    /// <see langword="true" /> if a suitable static method or property is found and an initialization expression is constructed;
-    /// otherwise, <see langword="false" />.
-    /// </returns>
-    /// <remarks>
-    /// This method only considers static members of the specified type that either are parameterless
-    /// methods or properties returning the type itself. If multiple matching members exist, only the first one found is used.
-    /// </remarks>
-    public static bool TryResolve(this ITypeSymbol? source, ref string member, out string initialization)
+    internal static partial class ITypeSymbolExtensions
     {
-        return source.TryResolve(source, ref member, out initialization);
-    }
+        private const int ExpectedParametersForFactoryMethod = 0;
 
-    /// <summary>
-    /// Attempts to resolve a static parameterless method or static property on the specified type that returns the type
-    /// itself, and constructs an initialization expression if successful.
-    /// </summary>
-    /// <param name="source">The type symbol to search for a static member. Can be <see langword="null"/>.</param>
-    /// <param name="type">The type symbol required for instantiation. Can be <see langword="null"/>.</param>
-    /// <param name="member">The name of the static method or property to resolve. Must not be <see langword="null" />, empty, or whitespace.</param>
-    /// <param name="initialization">When this method returns <see langword="true"/>, contains the constructed initialization expression for the
-    /// resolved member; otherwise, contains the default value.</param>
-    /// <returns>
-    /// <see langword="true" /> if a suitable static method or property is found and an initialization expression is constructed;
-    /// otherwise, <see langword="false" />.
-    /// </returns>
-    /// <remarks>
-    /// This method only considers static members of the specified type that either are parameterless
-    /// methods or properties returning the type itself. If multiple matching members exist, only the first one found is used.
-    /// </remarks>
-    public static bool TryResolve(this ITypeSymbol? source, ITypeSymbol? type, ref string member, out string initialization)
-    {
-        _ = member.MustNotBeNull(message: TryResolveMemberRequired);
+        private static readonly Regex _nameof = new Regex(
+            @"^nameof\(\s*([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*)\s*\)$",
+            RegexOptions.CultureInvariant);
 
-        initialization = string.Empty;
-
-        if (source is null || type is null || string.IsNullOrWhiteSpace(member))
+        /// <summary>
+        /// Attempts to resolve a static parameterless method or static property on the specified type that returns the type
+        /// itself, and constructs an initialization expression if successful.
+        /// </summary>
+        /// <param name="source">The type symbol to search for a static member. Can be <see langword="null"/>.</param>
+        /// <param name="member">The name of the static method or property to resolve. Must not be <see langword="null" />, empty, or whitespace.</param>
+        /// <param name="initialization">When this method returns <see langword="true"/>, contains the constructed initialization expression for the
+        /// resolved member; otherwise, contains the default value.</param>
+        /// <returns>
+        /// <see langword="true" /> if a suitable static method or property is found and an initialization expression is constructed;
+        /// otherwise, <see langword="false" />.
+        /// </returns>
+        /// <remarks>
+        /// This method only considers static members of the specified type that either are parameterless
+        /// methods or properties returning the type itself. If multiple matching members exist, only the first one found is used.
+        /// </remarks>
+        public static bool TryResolve(this ITypeSymbol source, ref string member, out string initialization)
         {
-            return false;
+            return source.TryResolve(source, ref member, out initialization);
         }
 
-        member = member.Extract();
-        string name = type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
-
-        ISymbol? factory = source
-            .GetMembers(member)
-            .Where(candidate => candidate.IsStatic && candidate.DeclaredAccessibility >= Accessibility.Internal)
-            .FirstOrDefault(candidate => SymbolEqualityComparer.Default.Equals(GetFactoryType(candidate), type));
-
-        if (factory is null)
+        /// <summary>
+        /// Attempts to resolve a static parameterless method or static property on the specified type that returns the type
+        /// itself, and constructs an initialization expression if successful.
+        /// </summary>
+        /// <param name="source">The type symbol to search for a static member. Can be <see langword="null"/>.</param>
+        /// <param name="type">The type symbol required for instantiation. Can be <see langword="null"/>.</param>
+        /// <param name="member">The name of the static method or property to resolve. Must not be <see langword="null" />, empty, or whitespace.</param>
+        /// <param name="initialization">When this method returns <see langword="true"/>, contains the constructed initialization expression for the
+        /// resolved member; otherwise, contains the default value.</param>
+        /// <returns>
+        /// <see langword="true" /> if a suitable static method or property is found and an initialization expression is constructed;
+        /// otherwise, <see langword="false" />.
+        /// </returns>
+        /// <remarks>
+        /// This method only considers static members of the specified type that either are parameterless
+        /// methods or properties returning the type itself. If multiple matching members exist, only the first one found is used.
+        /// </remarks>
+        public static bool TryResolve(this ITypeSymbol source, ITypeSymbol type, ref string member, out string initialization)
         {
-            return false;
+            _ = member.MustNotBeNull(message: TryResolveMemberRequired);
+
+            initialization = string.Empty;
+
+            if (source is null || type is null || string.IsNullOrWhiteSpace(member))
+            {
+                return false;
+            }
+
+            member = member.Extract();
+            string name = type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+
+            ISymbol factory = source
+                .GetMembers(member)
+                .Where(candidate => candidate.IsStatic && candidate.DeclaredAccessibility >= Accessibility.Internal)
+                .FirstOrDefault(candidate => SymbolEqualityComparer.Default.Equals(GetFactoryType(candidate), type));
+
+            if (factory is null)
+            {
+                return false;
+            }
+
+            string invocation = factory is IMethodSymbol ? "()" : string.Empty;
+            initialization = $"{name}.{member}{invocation}";
+
+            return true;
         }
 
-        string invocation = factory is IMethodSymbol ? "()" : string.Empty;
-        initialization = $"{name}.{member}{invocation}";
-
-        return true;
-    }
-
-    private static ITypeSymbol? GetFactoryType(ISymbol candidate)
-    {
-        return candidate switch
+        private static ITypeSymbol GetFactoryType(ISymbol candidate)
         {
-            IMethodSymbol { Parameters.Length: ExpectedParametersForFactoryMethod } method => method.ReturnType,
-            IPropertySymbol property => property.Type,
-            IFieldSymbol field => field.Type,
-            _ => default,
-        };
-    }
-
-    private static string Extract(this string member)
-    {
-        if (string.IsNullOrWhiteSpace(member))
-        {
-            return string.Empty;
+            switch (candidate)
+            {
+                case IMethodSymbol method when method.Parameters.Length == ExpectedParametersForFactoryMethod:
+                    return method.ReturnType;
+                case IPropertySymbol property:
+                    return property.Type;
+                case IFieldSymbol field:
+                    return field.Type;
+                default:
+                    return default;
+            }
         }
 
-        Match match = _nameof.Match(member);
+        private static string Extract(this string member)
+        {
+            if (string.IsNullOrWhiteSpace(member))
+            {
+                return string.Empty;
+            }
 
-        return match.Success
-            ? match.Groups[1].Value
-            : member;
+            Match match = _nameof.Match(member);
+
+            return match.Success
+                ? match.Groups[1].Value
+                : member;
+        }
     }
 }

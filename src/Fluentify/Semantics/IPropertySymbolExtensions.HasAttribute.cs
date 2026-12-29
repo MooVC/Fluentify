@@ -1,34 +1,35 @@
-﻿namespace Fluentify.Semantics;
-
-using Light.GuardClauses;
-using Microsoft.CodeAnalysis;
-using static Fluentify.Semantics.IPropertySymbolExtensions_Resources;
-
-internal static partial class IPropertySymbolExtensions
+﻿namespace Fluentify.Semantics
 {
-    /// <summary>
-    /// Determines whether or not the <paramref name="property"/> provided is annotated with an attribute.
-    /// </summary>
-    /// <param name="property">The property to be checked for the presence of an attribute.</param>
-    /// <param name="name">The name of the attribute.</param>
-    /// <returns>True if the attribute is present on the <paramref name="property"/>, otherwise False.</returns>
-    public static bool HasAttribute(this IPropertySymbol property, string name)
+    using Light.GuardClauses;
+    using Microsoft.CodeAnalysis;
+    using static Fluentify.Semantics.IPropertySymbolExtensions_Resources;
+
+    internal static partial class IPropertySymbolExtensions
     {
-        _ = property.MustNotBeNull(message: HasAttributePropertyRequired);
-        _ = name.MustNotBeNullOrWhiteSpace(message: HasAttributeNameRequired);
-
-        if (ISymbolExtensions.HasAttribute(property, name))
+        /// <summary>
+        /// Determines whether or not the <paramref name="property"/> provided is annotated with an attribute.
+        /// </summary>
+        /// <param name="property">The property to be checked for the presence of an attribute.</param>
+        /// <param name="name">The name of the attribute.</param>
+        /// <returns>True if the attribute is present on the <paramref name="property"/>, otherwise False.</returns>
+        public static bool HasAttribute(this IPropertySymbol property, string name)
         {
-            return true;
+            _ = property.MustNotBeNull(message: HasAttributePropertyRequired);
+            _ = name.MustNotBeNullOrWhiteSpace(message: HasAttributeNameRequired);
+
+            if (ISymbolExtensions.HasAttribute(property, name))
+            {
+                return true;
+            }
+
+            IParameterSymbol parameter = property.GetParameter();
+
+            if (parameter is null)
+            {
+                return false;
+            }
+
+            return parameter.HasAttribute(name);
         }
-
-        IParameterSymbol? parameter = property.GetParameter();
-
-        if (parameter is null)
-        {
-            return false;
-        }
-
-        return parameter.HasAttribute(name);
     }
 }

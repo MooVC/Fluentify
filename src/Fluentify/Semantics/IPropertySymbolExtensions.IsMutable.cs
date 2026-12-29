@@ -1,50 +1,32 @@
-﻿namespace Fluentify.Semantics;
-
-using System.Collections.Immutable;
-using Light.GuardClauses;
-using Microsoft.CodeAnalysis;
-using static Fluentify.Semantics.IPropertySymbolExtensions_Resources;
-
-internal static partial class IPropertySymbolExtensions
+﻿namespace Fluentify.Semantics
 {
-    /// <summary>
-    /// Checks whether or not the specified <paramref name="property"/> is deemed mutable in the context of an Internal extension method.
-    /// </summary>
-    /// <param name="property">The property to check.</param>
-    /// <returns>True if the property is deemed mutable, otherwise False.</returns>
-    public static bool IsMutable(this IPropertySymbol property)
-    {
-        _ = property.MustNotBeNull(message: IsMutablePropertyRequired);
+    using Light.GuardClauses;
+    using Microsoft.CodeAnalysis;
+    using static Fluentify.Semantics.IPropertySymbolExtensions_Resources;
 
-        static bool IsAccessible(Accessibility accessibility)
+    internal static partial class IPropertySymbolExtensions
+    {
+        /// <summary>
+        /// Checks whether or not the specified <paramref name="property"/> is deemed mutable in the context of an Internal extension method.
+        /// </summary>
+        /// <param name="property">The property to check.</param>
+        /// <returns>True if the property is deemed mutable, otherwise False.</returns>
+        public static bool IsMutable(this IPropertySymbol property)
+        {
+            _ = property.MustNotBeNull(message: IsMutablePropertyRequired);
+
+            return !property.IsIndexer
+                && !property.IsStatic
+                && !property.IsImplicitlyDeclared
+                && IsAccessible(property.DeclaredAccessibility)
+                && property.SetMethod is IMethodSymbol setter
+                && IsAccessible(setter.DeclaredAccessibility)
+                && property.ExplicitInterfaceImplementations.IsDefaultOrEmpty;
+        }
+
+        private static bool IsAccessible(Accessibility accessibility)
         {
             return accessibility == Accessibility.Public || accessibility == Accessibility.Internal;
         }
-
-        static bool IsInitializable(IPropertySymbol property)
-        {
-            return property.SetMethod is not null && IsAccessible(property.SetMethod.DeclaredAccessibility);
-        }
-
-        static bool IsExplicitlyDeclaredInstanceProperty(IPropertySymbol property)
-        {
-            return !(property.IsStatic || property.IsImplicitlyDeclared);
-        }
-
-        static bool IsIndexless(IPropertySymbol property)
-        {
-            return !property.IsIndexer;
-        }
-
-        static bool HasNoExplicitInterfaceImplementations(IPropertySymbol property)
-        {
-            return property.ExplicitInterfaceImplementations.IsDefaultOrEmpty;
-        }
-
-        return IsIndexless(property)
-            && IsExplicitlyDeclaredInstanceProperty(property)
-            && IsAccessible(property.DeclaredAccessibility)
-            && IsInitializable(property)
-            && HasNoExplicitInterfaceImplementations(property);
     }
 }

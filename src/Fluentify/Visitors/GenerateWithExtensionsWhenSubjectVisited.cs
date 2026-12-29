@@ -1,27 +1,29 @@
-namespace Fluentify.Visitors;
-
-using Fluentify.Model;
-using Fluentify.Syntax;
-using Graphify;
-using Light.GuardClauses;
-using static Fluentify.Visitors.GenerateWithExtensionsWhenSubjectVisited_Resources;
-
-internal sealed class GenerateWithExtensionsWhenSubjectVisited : ISubjectVisitor<Subject.Graph, Source>
+namespace Fluentify.Visitors
 {
-    public IEnumerable<Source> Observe(Subject.Graph instance)
+    using System.Collections.Generic;
+    using Fluentify.Model;
+    using Fluentify.Syntax;
+    using Graphify;
+    using Light.GuardClauses;
+    using static Fluentify.Visitors.GenerateWithExtensionsWhenSubjectVisited_Resources;
+
+    internal sealed class GenerateWithExtensionsWhenSubjectVisited : ISubjectVisitor<Subject.Graph, Source>
     {
-        _ = instance.MustNotBeNull(message: ObserveInstanceRequired);
-
-        return Generate(instance);
-    }
-
-    private static IEnumerable<Source> Generate(Subject.Graph instance)
-    {
-        Subject subject = ((IGraph<Subject>)instance).Root;
-
-        if (!subject.IsRecord && subject.HasDefaultConstructor)
+        public IEnumerable<Source> Observe(Subject.Graph instance)
         {
-            yield return new Source(subject.GetWithExtensions(), $"{subject.Name}Extensions.With");
+            _ = instance.MustNotBeNull(message: ObserveInstanceRequired);
+
+            return Generate(instance);
+        }
+
+        private static IEnumerable<Source> Generate(Subject.Graph instance)
+        {
+            Subject subject = ((IGraph<Subject>)instance).Root;
+
+            if (!subject.IsRecord && subject.HasDefaultConstructor)
+            {
+                yield return new Source(subject.GetWithExtensions(), $"{subject.Name}Extensions.With");
+            }
         }
     }
 }

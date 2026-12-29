@@ -6,6 +6,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 # [Unreleased]
 
+# [4.1.0] - 2026-12-29
+
+## Added
+
+- `[Shortcut("ForDelivery", true, Configure = nameof(ShippingAddress))]` generates a typed builder overload that sets a value and configures a nested property in one call. A separate parameterless shortcut can share the same name.
+- `FLTFY18` reports invalid configuration targets. `FLTFY19` detects builder conflicts with existing members, including generic methods and compatible custom delegates.
+
+## Changed
+
+- The generator project now compiles with C# 7.3. The minimum compiler for consumers remains Roslyn 5.6.
+
 # [4.0.0] - 2026-12-28
 
 ## Added

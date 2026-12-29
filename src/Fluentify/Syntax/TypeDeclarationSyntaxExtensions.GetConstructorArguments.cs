@@ -1,43 +1,47 @@
-namespace Fluentify.Syntax;
-
-using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
-
-internal static partial class TypeDeclarationSyntaxExtensions
+namespace Fluentify.Syntax
 {
-    private static readonly SymbolDisplayFormat _nullableParameterFormat = SymbolDisplayFormat.FullyQualifiedFormat
-        .WithMiscellaneousOptions(SymbolDisplayFormat.FullyQualifiedFormat.MiscellaneousOptions
-            | SymbolDisplayMiscellaneousOptions.IncludeNullableReferenceTypeModifier);
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using Microsoft.CodeAnalysis;
+    using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-    private static IReadOnlyList<string> GetConstructorArguments(INamedTypeSymbol type, bool supportsNullableReferenceTypes)
+    internal static partial class TypeDeclarationSyntaxExtensions
     {
-        IMethodSymbol? primary = type.InstanceConstructors.FirstOrDefault(constructor =>
-            !constructor.Parameters.IsEmpty && constructor.Parameters[0].DeclaringSyntaxReferences
-                .Any(reference => reference.GetSyntax() is ParameterSyntax { Parent.Parent: RecordDeclarationSyntax }));
+        private static readonly SymbolDisplayFormat _nullableParameterFormat = SymbolDisplayFormat.FullyQualifiedFormat
+            .WithMiscellaneousOptions(SymbolDisplayFormat.FullyQualifiedFormat.MiscellaneousOptions
+                | SymbolDisplayMiscellaneousOptions.IncludeNullableReferenceTypeModifier);
 
-        if (primary is null)
+        private static IReadOnlyList<string> GetConstructorArguments(INamedTypeSymbol type, bool supportsNullableReferenceTypes)
         {
-            return [];
+            IMethodSymbol primary = type.InstanceConstructors.FirstOrDefault(constructor =>
+                !constructor.Parameters.IsEmpty && constructor.Parameters[0].DeclaringSyntaxReferences
+                    .Any(reference => reference.GetSyntax() is ParameterSyntax parameter && parameter.Parent?.Parent is RecordDeclarationSyntax));
+
+            if (primary is null)
+            {
+                return Array.Empty<string>();
+            }
+
+            SymbolDisplayFormat format = supportsNullableReferenceTypes ? _nullableParameterFormat : SymbolDisplayFormat.FullyQualifiedFormat;
+
+            return primary.Parameters
+                .Select(parameter => GetArgument(parameter, format))
+                .ToArray();
         }
 
-        SymbolDisplayFormat format = supportsNullableReferenceTypes ? _nullableParameterFormat : SymbolDisplayFormat.FullyQualifiedFormat;
-
-        return primary.Parameters
-            .Select(parameter => GetArgument(parameter, format))
-            .ToArray();
-    }
-
-    private static string GetArgument(IParameterSymbol parameter, SymbolDisplayFormat format)
-    {
-        string type = parameter.Type.ToDisplayString(format);
-
-        if (!parameter.HasExplicitDefaultValue || parameter.ExplicitDefaultValue is not object value)
+        private static string GetArgument(IParameterSymbol parameter, SymbolDisplayFormat format)
         {
-            return $"default({type})";
+            string type = parameter.Type.ToDisplayString(format);
+
+            if (!parameter.HasExplicitDefaultValue || parameter.ExplicitDefaultValue is null)
+            {
+                return $"default({type})";
+            }
+
+            string literal = ConstantExpression.Format(parameter.ExplicitDefaultValue);
+
+            return literal is null ? $"default({type})" : $"({type})({literal})";
         }
-
-        string? literal = ConstantExpression.Format(value);
-
-        return literal is null ? $"default({type})" : $"({type})({literal})";
     }
 }

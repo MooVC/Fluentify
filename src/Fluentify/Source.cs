@@ -1,12 +1,19 @@
-namespace Fluentify;
-
-using Light.GuardClauses;
-using MooVC.Syntax;
-using static Fluentify.Source_Resources;
-
-internal readonly struct Source(Snippet content, string hint)
+namespace Fluentify
 {
-    public Snippet Content { get; } = content.MustNotBeNull(message: SourceContentRequired);
+    using Light.GuardClauses;
+    using MooVC.Syntax;
+    using static Fluentify.Source_Resources;
 
-    public string Hint { get; } = hint.MustNotBeNullOrWhiteSpace(message: SourceHintRequired);
+    internal readonly struct Source
+    {
+        internal Source(Snippet content, string hint)
+        {
+            Content = content.MustNotBeNull(message: SourceContentRequired);
+            Hint = hint.MustNotBeNullOrWhiteSpace(message: SourceHintRequired);
+        }
+
+        public Snippet Content { get; }
+
+        public string Hint { get; }
+    }
 }

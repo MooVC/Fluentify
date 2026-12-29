@@ -1,24 +1,26 @@
-namespace Fluentify;
-
-using Microsoft.CodeAnalysis;
-
-/// <summary>
-/// Generates the SkipAutoInitialization attribute, used to denote that a property or type cannot be automatically instantiated.
-/// </summary>
-[Generator(LanguageNames.CSharp)]
-public sealed class SkipAutoInitializationAttributeGenerator
-    : AttributeGenerator
+namespace Fluentify
 {
-    /// <summary>
-    /// The name of the SkipAutoInitialization attribute.
-    /// </summary>
-    internal const string Name = "SkipAutoInitialization";
+    using System;
+    using Microsoft.CodeAnalysis;
 
     /// <summary>
-    /// Creates an instance of the <see cref="SkipAutoInitializationAttributeGenerator"/>.
+    /// Generates the SkipAutoInitialization attribute, used to denote that a property or type cannot be automatically instantiated.
     /// </summary>
-    public SkipAutoInitializationAttributeGenerator()
-        : base(Name, AttributeTargets.Class, AttributeTargets.Parameter, AttributeTargets.Property, AttributeTargets.Struct)
+    [Generator(LanguageNames.CSharp)]
+    public sealed class SkipAutoInitializationAttributeGenerator
+        : AttributeGenerator
     {
+        /// <summary>
+        /// The name of the SkipAutoInitialization attribute.
+        /// </summary>
+        internal const string Name = "SkipAutoInitialization";
+
+        /// <summary>
+        /// Creates an instance of the <see cref="SkipAutoInitializationAttributeGenerator"/>.
+        /// </summary>
+        public SkipAutoInitializationAttributeGenerator()
+            : base(Name, AttributeTargets.Class, AttributeTargets.Parameter, AttributeTargets.Property, AttributeTargets.Struct)
+        {
+        }
     }
 }

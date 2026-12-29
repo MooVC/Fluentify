@@ -1,116 +1,111 @@
-namespace Fluentify.Syntax;
-
-using System;
-using Fluentify.Model;
-using Light.GuardClauses;
-
-using static Fluentify.Syntax.PropertyExtensions_Resources;
-
-internal static partial class PropertyExtensions
+namespace Fluentify.Syntax
 {
-    private static string? GetEnumerableExtensionMethodBody(this Property property, Func<Property, string?> scalar)
+    using System;
+    using System.Linq;
+    using Fluentify.Model;
+    using Light.GuardClauses;
+
+    using static Fluentify.Syntax.PropertyExtensions_Resources;
+
+    internal static partial class PropertyExtensions
     {
-        if (property.Kind.Pattern != Pattern.Enumerable)
+        private static string GetEnumerableExtensionMethodBody(this Property property, Func<Property, string> scalar)
         {
-            return default;
-        }
-
-        string? body = scalar(property);
-
-        if (body is null)
-        {
-            return default;
-        }
-
-        Kind kind = property.Kind;
-        var initialization = Initialization.GetInitialization(kind.Type.Name);
-
-        return string.Format(EnumerableMethodBody, GetParameterNullCheck("values", "values"), initialization.Create(kind, property.Name), body);
-    }
-
-    internal sealed class Initialization
-    {
-        private const string CollectionInterface = "global::System.Collections.Generic.ICollection<";
-        private const string ImmutableArray = "global::System.Collections.Immutable.ImmutableArray";
-        private const string ImmutableHashSet = "global::System.Collections.Immutable.ImmutableHashSet";
-        private const string ImmutableList = "global::System.Collections.Immutable.ImmutableList";
-        private const string ImmutableSortedSet = "global::System.Collections.Immutable.ImmutableSortedSet";
-        private const string ListInterface = "global::System.Collections.Generic.IList<";
-
-        private static readonly Initialization _default = new(matchPrefix: string.Empty, initialization: "values", merge: "ToArray");
-
-        private static readonly Initialization[] _candidates =
-        [
-            new(CollectionInterface, ListInitialization, "ToList"),
-            new(ImmutableArray, "AddRange", usesDefaultCheck: true),
-            new(ImmutableHashSet, "Union"),
-            new(ImmutableList, "AddRange"),
-            new(ImmutableSortedSet, "Union"),
-            new(ListInterface, ListInitialization, "ToList"),
-        ];
-
-        private Initialization(string matchPrefix, string initialization, string merge)
-        {
-            MatchPrefix = matchPrefix;
-            InitializationValue = initialization;
-            Merge = merge;
-        }
-
-        private Initialization(string immutableTypeName, string method, bool usesDefaultCheck = false)
-        {
-            MatchPrefix = $"{immutableTypeName}<";
-            ImmutableTypeName = immutableTypeName;
-            Method = method;
-            UsesDefaultCheck = usesDefaultCheck;
-        }
-
-        private string ImmutableTypeName { get; } = string.Empty;
-
-        private string InitializationValue { get; } = string.Empty;
-
-        private string MatchPrefix { get; }
-
-        private string Merge { get; } = string.Empty;
-
-        private string Method { get; } = string.Empty;
-
-        private bool UsesDefaultCheck { get; }
-
-        public static Initialization GetInitialization(string type)
-        {
-            _ = type.MustNotBeNull(message: GetInitializationTypeRequired);
-
-            Initialization? initialization = _candidates.FirstOrDefault(candidate => type.StartsWith(candidate.MatchPrefix, StringComparison.Ordinal));
-
-            if (initialization is not null)
+            if (property.Kind.Pattern != Pattern.Enumerable)
             {
-                return initialization;
+                return default;
             }
 
-            return _default;
-        }
+            string body = scalar(property);
 
-        public string Create(Kind kind, string propertyName)
-        {
-            _ = kind.MustNotBeNull(message: CreateKindRequired);
-            _ = propertyName.MustNotBeNull(message: CreatePropertyNameRequired);
-
-            if (!string.IsNullOrWhiteSpace(Method))
+            if (body is null)
             {
-                return string.Format(ImmutableEnumerableInitializationBody, kind, ImmutableTypeName, GetSubjectCheck(propertyName), propertyName, Method);
+                return default;
             }
 
-            return string.Format(EnumerableInitializationBody, kind, InitializationValue, propertyName, Merge);
+            Kind kind = property.Kind;
+            var initialization = Initialization.GetInitialization(kind.Type.Name);
+
+            return string.Format(EnumerableMethodBody, GetParameterNullCheck("values", "values"), initialization.Create(kind, property.Name), body);
         }
 
-        private string GetSubjectCheck(string propertyName)
+        internal sealed class Initialization
         {
-            if (UsesDefaultCheck)
+            private const string CollectionInterface = "global::System.Collections.Generic.ICollection<";
+            private const string ImmutableArray = "global::System.Collections.Immutable.ImmutableArray";
+            private const string ImmutableHashSet = "global::System.Collections.Immutable.ImmutableHashSet";
+            private const string ImmutableList = "global::System.Collections.Immutable.ImmutableList";
+            private const string ImmutableSortedSet = "global::System.Collections.Immutable.ImmutableSortedSet";
+            private const string ListInterface = "global::System.Collections.Generic.IList<";
+
+            private static readonly Initialization _default = new Initialization(matchPrefix: string.Empty, initialization: "values", merge: "ToArray");
+
+            private static readonly Initialization[] _candidates =
             {
-                return $"!subject.{propertyName}.IsDefault";
+                new Initialization(CollectionInterface, ListInitialization, "ToList"),
+                new Initialization(ImmutableArray, "AddRange", usesDefaultCheck: true),
+                new Initialization(ImmutableHashSet, "Union"),
+                new Initialization(ImmutableList, "AddRange"),
+                new Initialization(ImmutableSortedSet, "Union"),
+                new Initialization(ListInterface, ListInitialization, "ToList"),
+            };
+
+            private Initialization(string matchPrefix, string initialization, string merge)
+            {
+                MatchPrefix = matchPrefix;
+                InitializationValue = initialization;
+                Merge = merge;
             }
 
-            return $"subject.{propertyName} != null";
+            private Initialization(string immutableTypeName, string method, bool usesDefaultCheck = false)
+            {
+                MatchPrefix = $"{immutableTypeName}<";
+                ImmutableTypeName = immutableTypeName;
+                Method = method;
+                UsesDefaultCheck = usesDefaultCheck;
+            }
+
+            private string ImmutableTypeName { get; } = string.Empty;
+
+            private string InitializationValue { get; } = string.Empty;
+
+            private string MatchPrefix { get; }
+
+            private string Merge { get; } = string.Empty;
+
+            private string Method { get; } = string.Empty;
+
+            private bool UsesDefaultCheck { get; }
+
+            public static Initialization GetInitialization(string type)
+            {
+                _ = type.MustNotBeNull(message: GetInitializationTypeRequired);
+
+                return _candidates.FirstOrDefault(candidate => type.StartsWith(candidate.MatchPrefix, StringComparison.Ordinal)) ?? _default;
+            }
+
+            public string Create(Kind kind, string propertyName)
+            {
+                _ = kind.MustNotBeNull(message: CreateKindRequired);
+                _ = propertyName.MustNotBeNull(message: CreatePropertyNameRequired);
+
+                if (!string.IsNullOrWhiteSpace(Method))
+                {
+                    return string.Format(ImmutableEnumerableInitializationBody, kind, ImmutableTypeName, GetSubjectCheck(propertyName), propertyName, Method);
+                }
+
+                return string.Format(EnumerableInitializationBody, kind, InitializationValue, propertyName, Merge);
+            }
+
+            private string GetSubjectCheck(string propertyName)
+            {
+                if (UsesDefaultCheck)
+                {
+                    return $"!subject.{propertyName}.IsDefault";
+                }
+
+                return $"subject.{propertyName} != null";
+            }
         }
     }
 }

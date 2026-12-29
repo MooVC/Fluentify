@@ -1,28 +1,31 @@
-﻿namespace Fluentify.Semantics;
-
-using Fluentify.Model;
-using Light.GuardClauses;
-using Microsoft.CodeAnalysis;
-using static Fluentify.Semantics.INamedTypeSymbolExtensions_Resources;
-
-internal static partial class INamedTypeSymbolExtensions
+﻿namespace Fluentify.Semantics
 {
-    /// <summary>
-    /// Returns a collection of <see cref="Generic"/> for each type parameter identified for <paramref name="symbol"/>.
-    /// </summary>
-    /// <param name="symbol">The subject from which the type parameters are identified.</param>
-    /// <returns>The collection of <see cref="Generic"/> for each type parameter identified for <paramref name="symbol"/>.</returns>
-    public static IReadOnlyList<Generic> GetGenerics(this INamedTypeSymbol symbol)
-    {
-        _ = symbol.MustNotBeNull(message: GetGenericsSymbolRequired);
+    using System.Collections.Generic;
+    using System.Linq;
+    using Fluentify.Model;
+    using Light.GuardClauses;
+    using Microsoft.CodeAnalysis;
+    using static Fluentify.Semantics.INamedTypeSymbolExtensions_Resources;
 
-        return symbol
-            .TypeParameters
-            .Select(parameter => new Generic
-            {
-                Constraints = parameter.GetConstraints(),
-                Name = parameter.Name,
-            })
-            .ToArray();
+    internal static partial class INamedTypeSymbolExtensions
+    {
+        /// <summary>
+        /// Returns a collection of <see cref="Generic"/> for each type parameter identified for <paramref name="symbol"/>.
+        /// </summary>
+        /// <param name="symbol">The subject from which the type parameters are identified.</param>
+        /// <returns>The collection of <see cref="Generic"/> for each type parameter identified for <paramref name="symbol"/>.</returns>
+        public static IReadOnlyList<Generic> GetGenerics(this INamedTypeSymbol symbol)
+        {
+            _ = symbol.MustNotBeNull(message: GetGenericsSymbolRequired);
+
+            return symbol
+                .TypeParameters
+                .Select(parameter => new Generic
+                {
+                    Constraints = parameter.GetConstraints(),
+                    Name = parameter.Name,
+                })
+                .ToArray();
+        }
     }
 }

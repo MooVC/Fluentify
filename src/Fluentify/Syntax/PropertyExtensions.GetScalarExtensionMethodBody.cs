@@ -1,16 +1,18 @@
-﻿namespace Fluentify.Syntax;
-
-using Fluentify.Model;
-
-internal static partial class PropertyExtensions
+﻿namespace Fluentify.Syntax
 {
-    private static string? GetScalarExtensionMethodBody(this Property property, Func<Property, string?> scalar)
-    {
-        if (property.Kind.Pattern == Pattern.Scalar)
-        {
-            return scalar(property);
-        }
+    using System;
+    using Fluentify.Model;
 
-        return default;
+    internal static partial class PropertyExtensions
+    {
+        private static string GetScalarExtensionMethodBody(this Property property, Func<Property, string> scalar)
+        {
+            if (property.Kind.Pattern == Pattern.Scalar)
+            {
+                return scalar(property);
+            }
+
+            return default;
+        }
     }
 }

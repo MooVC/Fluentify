@@ -1,28 +1,29 @@
-﻿namespace Fluentify.Syntax;
-
-using Fluentify.Model;
-
-using static Fluentify.Syntax.PropertyExtensions_Resources;
-
-internal static partial class PropertyExtensions
+﻿namespace Fluentify.Syntax
 {
-    private static string? GetDelegateExtensionMethodBody(this Property property, Type type)
+    using Fluentify.Model;
+
+    using static Fluentify.Syntax.PropertyExtensions_Resources;
+
+    internal static partial class PropertyExtensions
     {
-        if (type.IsFrameworkType)
+        private static string GetDelegateExtensionMethodBody(this Property property, Type type)
         {
-            return default;
-        }
+            if (type.IsFrameworkType)
+            {
+                return default;
+            }
 
-        if (property.Kind.Pattern == Pattern.Scalar)
-        {
-            return property.GetScalarDelegateExtensionMethodBody(type);
-        }
+            if (property.Kind.Pattern == Pattern.Scalar)
+            {
+                return property.GetScalarDelegateExtensionMethodBody(type);
+            }
 
-        if (!type.IsBuildable)
-        {
-            return default;
-        }
+            if (!type.IsBuildable)
+            {
+                return default;
+            }
 
-        return string.Format(DelegateMethodBody, GetParameterNullCheck("builder", "builder"), type.Initialization, property.Descriptor);
+            return string.Format(DelegateMethodBody, GetParameterNullCheck("builder", "builder"), type.Initialization, property.Descriptor);
+        }
     }
 }

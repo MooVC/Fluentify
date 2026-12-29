@@ -1,25 +1,26 @@
-﻿namespace Fluentify.Syntax;
-
-using Fluentify.Model;
-using Microsoft.CodeAnalysis.CSharp;
-
-using static Fluentify.Syntax.PropertyExtensions_Resources;
-
-internal static partial class PropertyExtensions
+﻿namespace Fluentify.Syntax
 {
-    private static string GetScalarDelegateExtensionMethodBody(this Property property, Type type)
+    using Fluentify.Model;
+    using Microsoft.CodeAnalysis.CSharp;
+
+    using static Fluentify.Syntax.PropertyExtensions_Resources;
+
+    internal static partial class PropertyExtensions
     {
-        string guard = GetParameterNullCheck("builder", "builder");
-
-        if (type.IsValueType)
+        private static string GetScalarDelegateExtensionMethodBody(this Property property, Type type)
         {
-            return string.Format(DelegateMethodBody, guard, $"subject.{property.Name}", property.Descriptor);
+            string guard = GetParameterNullCheck("builder", "builder");
+
+            if (type.IsValueType)
+            {
+                return string.Format(DelegateMethodBody, guard, $"subject.{property.Name}", property.Descriptor);
+            }
+
+            string initializer = type.IsBuildable
+                ? string.Format(ScalarDelegateInitializationBody, type.Initialization)
+                : string.Format(ScalarDelegateUnbuildableBody, SymbolDisplay.FormatLiteral(ScalarDelegateInstanceRequired, quote: true));
+
+            return string.Format(ScalarDelegateMethodBody, guard, property.Name, initializer, property.Descriptor);
         }
-
-        string initializer = type.IsBuildable
-            ? string.Format(ScalarDelegateInitializationBody, type.Initialization)
-            : string.Format(ScalarDelegateUnbuildableBody, SymbolDisplay.FormatLiteral(ScalarDelegateInstanceRequired, quote: true));
-
-        return string.Format(ScalarDelegateMethodBody, guard, property.Name, initializer, property.Descriptor);
     }
 }

@@ -1,27 +1,29 @@
-﻿namespace Fluentify.Syntax;
-
-using Fluentify.Model;
-
-using static Fluentify.Syntax.PropertyExtensions_Resources;
-
-internal static partial class PropertyExtensions
+﻿namespace Fluentify.Syntax
 {
-    private static string? GetArrayExtensionMethodBody(this Property property, Func<Property, string?> scalar)
+    using System;
+    using Fluentify.Model;
+
+    using static Fluentify.Syntax.PropertyExtensions_Resources;
+
+    internal static partial class PropertyExtensions
     {
-        if (property.Kind.Pattern != Pattern.Array)
+        private static string GetArrayExtensionMethodBody(this Property property, Func<Property, string> scalar)
         {
-            return default;
+            if (property.Kind.Pattern != Pattern.Array)
+            {
+                return default;
+            }
+
+            string body = scalar(property);
+
+            if (body is null)
+            {
+                return default;
+            }
+
+            Kind kind = property.Kind;
+
+            return string.Format(ArrayMethodBody, GetParameterNullCheck("values", "values"), kind, property.Name, kind.Member, body);
         }
-
-        string? body = scalar(property);
-
-        if (body is null)
-        {
-            return default;
-        }
-
-        Kind kind = property.Kind;
-
-        return string.Format(ArrayMethodBody, GetParameterNullCheck("values", "values"), kind, property.Name, kind.Member, body);
     }
 }

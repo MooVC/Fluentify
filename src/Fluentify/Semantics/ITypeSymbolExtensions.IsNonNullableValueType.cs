@@ -1,40 +1,47 @@
-namespace Fluentify.Semantics;
-
-using Light.GuardClauses;
-using Microsoft.CodeAnalysis;
-using static Fluentify.Semantics.ITypeSymbolExtensions_Resources;
-
-internal static partial class ITypeSymbolExtensions
+namespace Fluentify.Semantics
 {
-    /// <summary>
-    /// Determines if the <paramref name="type"/> is a non-nullable value type.
-    /// </summary>
-    /// <param name="type">The type to be checked.</param>
-    /// <returns>
-    /// True when <paramref name="type"/> is a non-nullable value type, otherwise False.
-    /// </returns>
-    public static bool IsNonNullableValueType(this ITypeSymbol type)
+    using Light.GuardClauses;
+    using Microsoft.CodeAnalysis;
+    using static Fluentify.Semantics.ITypeSymbolExtensions_Resources;
+
+    internal static partial class ITypeSymbolExtensions
     {
-        _ = type.MustNotBeNull(message: IsNonNullableValueTypeTypeRequired);
-
-        if (type.IsValueType())
+        /// <summary>
+        /// Determines if the <paramref name="type"/> is a non-nullable value type.
+        /// </summary>
+        /// <param name="type">The type to be checked.</param>
+        /// <returns>
+        /// True when <paramref name="type"/> is a non-nullable value type, otherwise False.
+        /// </returns>
+        public static bool IsNonNullableValueType(this ITypeSymbol type)
         {
-            return true;
-        }
+            _ = type.MustNotBeNull(message: IsNonNullableValueTypeTypeRequired);
 
-        return type.SpecialType is SpecialType.System_Boolean
-            or SpecialType.System_Byte
-            or SpecialType.System_Char
-            or SpecialType.System_DateTime
-            or SpecialType.System_Decimal
-            or SpecialType.System_Double
-            or SpecialType.System_Int16
-            or SpecialType.System_Int32
-            or SpecialType.System_Int64
-            or SpecialType.System_SByte
-            or SpecialType.System_Single
-            or SpecialType.System_UInt16
-            or SpecialType.System_UInt32
-            or SpecialType.System_UInt64;
+            if (type.IsValueType())
+            {
+                return true;
+            }
+
+            switch (type.SpecialType)
+            {
+                case SpecialType.System_Boolean:
+                case SpecialType.System_Byte:
+                case SpecialType.System_Char:
+                case SpecialType.System_DateTime:
+                case SpecialType.System_Decimal:
+                case SpecialType.System_Double:
+                case SpecialType.System_Int16:
+                case SpecialType.System_Int32:
+                case SpecialType.System_Int64:
+                case SpecialType.System_SByte:
+                case SpecialType.System_Single:
+                case SpecialType.System_UInt16:
+                case SpecialType.System_UInt32:
+                case SpecialType.System_UInt64:
+                    return true;
+                default:
+                    return false;
+            }
+        }
     }
 }

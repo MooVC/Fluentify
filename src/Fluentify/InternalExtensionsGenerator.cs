@@ -1,79 +1,78 @@
-﻿namespace Fluentify;
-
-using System.Text;
-using Light.GuardClauses;
-using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.Text;
-using MooVC.Syntax;
-using MooVC.Syntax.CSharp;
-using static Fluentify.InternalExtensionsGenerator_Resources;
-
-/// <summary>
-/// Generates the null guard and the marker used to identify fluent updates.
-/// </summary>
-[Generator(LanguageNames.CSharp)]
-public sealed class InternalExtensionsGenerator
-    : IIncrementalGenerator
+﻿namespace Fluentify
 {
+    using System;
+    using System.Text;
+    using Light.GuardClauses;
+    using Microsoft.CodeAnalysis;
+    using Microsoft.CodeAnalysis.CSharp;
+    using Microsoft.CodeAnalysis.Text;
+    using MooVC.Syntax;
+    using MooVC.Syntax.CSharp;
+    using static Fluentify.InternalExtensionsGenerator_Resources;
+
     /// <summary>
-    /// The source code that will be output by the generator.
+    /// Generates the null guard and the marker used to identify fluent updates.
     /// </summary>
-    internal static readonly string Source = CreateSource();
-
-    /// <inheritdoc/>
-    public void Initialize(IncrementalGeneratorInitializationContext context)
+    [Generator(LanguageNames.CSharp)]
+    public sealed class InternalExtensionsGenerator
+        : IIncrementalGenerator
     {
-        _ = context.MustNotBeDefault(message: InitializeContextRequired);
+        /// <summary>
+        /// The source code that will be output by the generator.
+        /// </summary>
+        internal static readonly string Source = CreateSource();
 
-        context.RegisterPostInitializationOutput(Generate);
-    }
+        /// <inheritdoc/>
+        public void Initialize(IncrementalGeneratorInitializationContext context)
+        {
+            _ = context.MustNotBeDefault(message: InitializeContextRequired);
 
-    private static string CreateSource()
-    {
-        string message = SymbolDisplay.FormatLiteral(ThrowIfNullArgumentRequired, quote: true);
-        string nullCheck = $$"""
-            if (subject == null)
-            {
-                throw new global::System.ArgumentNullException(paramName, {{message}});
-            }
-            """;
+            context.RegisterPostInitializationOutput(Generate);
+        }
 
-        Symbol subject = (Qualification)"T";
-        Declaration declaration = ((Declaration)"ThrowIfNull").WithArguments(Generic.Undefined.Named("T"));
-        Method method = Method.Undefined
-            .Named(declaration)
-            .WithExtensibility(Modifiers.Static)
-            .Accepts(parameter => parameter
-                .Named("Subject")
-                .OfType(subject)
-                .WithModifier(Parameter.Modes.This))
-            .Accepts(parameter => parameter
-                .Named("ParamName")
-                .OfType(typeof(string)))
-            .Returns(Result.Void)
-            .WithBody(Snippet.From(Configuration.Options, nullCheck));
+        private static string CreateSource()
+        {
+            string message = SymbolDisplay.FormatLiteral(ThrowIfNullArgumentRequired, quote: true);
+            Snippet nullCheck = Snippet
+                .From(Configuration.Options, $"throw new global::System.ArgumentNullException(paramName, {message});")
+                .Block(Configuration.Options, "if (subject == null)");
 
-        var extensions = Class.Undefined
-            .Named("Extensions")
-            .WithScope(Scopes.Internal)
-            .IsPartial(false)
-            .IsStatic(true)
-            .WithMethods(method)
-            .ToSnippet(Configuration.Options);
-        var marker = AttributeGenerator
-            .CreateDeclaration("FluentUpdate", AttributeTargets.Method)
-            .ToSnippet(Configuration.Options);
+            Symbol subject = (Qualification)"T";
+            Declaration declaration = ((Declaration)"ThrowIfNull").WithArguments(Generic.Undefined.Named("T"));
+            Method method = Method.Undefined
+                .Named(declaration)
+                .WithExtensibility(Modifiers.Static)
+                .Accepts(parameter => parameter
+                    .Named("Subject")
+                    .OfType(subject)
+                    .WithModifier(Parameter.Modes.This))
+                .Accepts(parameter => parameter
+                    .Named("ParamName")
+                    .OfType(typeof(string)))
+                .Returns(Result.Void)
+                .WithBody(nullCheck);
 
-        return Snippet.Blank
-            .Combine(Configuration.Options, extensions, marker)
-            .Block(Configuration.Options, "namespace Fluentify.Internal");
-    }
+            var extensions = Class.Undefined
+                .Named("Extensions")
+                .WithScope(Scopes.Internal)
+                .IsPartial(false)
+                .IsStatic(true)
+                .WithMethods(method)
+                .ToSnippet(Configuration.Options);
+            var marker = AttributeGenerator
+                .CreateDeclaration("FluentUpdate", AttributeTargets.Method)
+                .ToSnippet(Configuration.Options);
 
-    private static void Generate(IncrementalGeneratorPostInitializationContext context)
-    {
-        var text = SourceText.From(Source, Encoding.UTF8);
+            return Snippet.Blank
+                .Combine(Configuration.Options, extensions, marker)
+                .Block(Configuration.Options, "namespace Fluentify.Internal");
+        }
 
-        context.AddSource("Fluentify.Internal.Extensions.g.cs", text);
+        private static void Generate(IncrementalGeneratorPostInitializationContext context)
+        {
+            var text = SourceText.From(Source, Encoding.UTF8);
+
+            context.AddSource("Fluentify.Internal.Extensions.g.cs", text);
+        }
     }
 }

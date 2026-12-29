@@ -58,20 +58,125 @@ public sealed class WhenShortcutsAreInherited
         await AssertShortcutAsync(extensions, "Today", "global::System.DateTime.Today");
     }
 
-    private static async Task AssertShortcutAsync(INamedTypeSymbol extensions, string name, string expected)
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task GivenACompiledBaseClassWithOverloadedShortcutsThenEachOverloadKeepsItsOwnValue(bool useProjectReference)
     {
-        ISymbol method = extensions
+        // Arrange
+        const string Library = """
+            using Fluentify;
+
+            public sealed class Details { }
+
+            [Fluentify]
+            public class Document
+            {
+                [Shortcut("AsEmpty", "Empty")]
+                [Shortcut("AsEmpty", nameof(string.Empty), Configure = nameof(Details))]
+                [Shortcut("AsText", "Empty", Configure = nameof(Details))]
+                public string Status { get; set; }
+
+                public Details Details { get; set; }
+            }
+            """;
+        const string Consumer = """
+            using Fluentify;
+
+            [Fluentify]
+            public sealed class Note : Document
+            {
+                public static Note Update(Note note) => note
+                    .AsEmpty()
+                    .AsEmpty(details => details)
+                    .AsText(details => details);
+            }
+            """;
+        ImmutableArray<MetadataReference> references = await Classes.ReferenceAssemblies.ResolveAsync(LanguageNames.CSharp, CancellationToken.None);
+        Compilation library = Generate("Documents", Library, references);
+        MetadataReference documents = useProjectReference ? library.ToMetadataReference() : Emit(library);
+
+        // Act
+        Compilation consumer = Generate("Notes", Consumer, references.Add(documents));
+
+        // Assert
+        INamedTypeSymbol extensions = consumer.GlobalNamespace
+            .GetTypeMembers("NoteExtensions")
+            .ShouldHaveSingleItem();
+        await AssertShortcutAsync(extensions, "AsEmpty", "\"Empty\"");
+        await AssertShortcutAsync(extensions, "AsEmpty", "string.Empty", parameterCount: 2);
+        await AssertShortcutAsync(extensions, "AsText", "\"Empty\"", parameterCount: 2);
+    }
+
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task GivenANullableProviderThenAnInheritedBuilderUsesOnlyCSharp73Syntax(bool useProjectReference)
+    {
+        // Arrange
+        const string Library = """
+            #nullable enable
+            using Fluentify;
+
+            public static class Defaults
+            {
+                public static string? Status => null;
+            }
+
+            public sealed class Details { }
+
+            [Fluentify]
+            public class Document
+            {
+                [Shortcut("Reset", typeof(Defaults), nameof(Defaults.Status), Configure = nameof(Details))]
+                public string Status { get; set; } = string.Empty;
+
+                public Details Details { get; set; } = new Details();
+            }
+            """;
+        const string Consumer = """
+            using Fluentify;
+
+            [Fluentify]
+            public sealed class Note : Document
+            {
+                public static Note Update(Note note) => note.Reset(details => details);
+            }
+            """;
+        ImmutableArray<MetadataReference> references = await Classes.ReferenceAssemblies.ResolveAsync(LanguageNames.CSharp, CancellationToken.None);
+        Compilation library = Generate("Documents", Library, references, LanguageVersion.CSharp8);
+        MetadataReference documents = useProjectReference ? library.ToMetadataReference() : Emit(library);
+
+        // Act
+        Compilation consumer = Generate("Notes", Consumer, references.Add(documents), LanguageVersion.CSharp7_3);
+
+        // Assert
+        INamedTypeSymbol extensions = consumer.GlobalNamespace
+            .GetTypeMembers("NoteExtensions")
+            .ShouldHaveSingleItem();
+        await AssertShortcutAsync(extensions, "Reset", "global::Defaults.Status", parameterCount: 2);
+        consumer.SyntaxTrees
+            .SelectMany(tree => tree
+                .GetRoot()
+                .DescendantNodes(descendIntoTrivia: true))
+            .Where(node => node.IsKind(SyntaxKind.NullableDirectiveTrivia) || node.IsKind(SyntaxKind.SuppressNullableWarningExpression))
+            .ShouldBeEmpty();
+    }
+
+    private static async Task AssertShortcutAsync(INamedTypeSymbol extensions, string name, string expected, int parameterCount = 1)
+    {
+        IMethodSymbol method = extensions
             .GetMembers(name)
+            .OfType<IMethodSymbol>()
+            .Where(candidate => candidate.Parameters.Length == parameterCount)
             .ShouldHaveSingleItem();
         SyntaxNode declaration = await method.DeclaringSyntaxReferences
             .Single()
             .GetSyntaxAsync();
-        ReturnStatementSyntax statement = declaration
+        declaration
             .DescendantNodes()
-            .OfType<ReturnStatementSyntax>()
-            .ShouldHaveSingleItem();
-        statement
-            .ToString()
+            .OfType<ExpressionSyntax>()
+            .Select(expression => expression.ToString())
             .ShouldContain(expected);
     }
 
@@ -85,9 +190,13 @@ public sealed class WhenShortcutsAreInherited
         return MetadataReference.CreateFromImage(stream.ToArray());
     }
 
-    private static Compilation Generate(string assemblyName, string source, ImmutableArray<MetadataReference> references)
+    private static Compilation Generate(
+        string assemblyName,
+        string source,
+        ImmutableArray<MetadataReference> references,
+        LanguageVersion? language = default)
     {
-        var options = new CSharpParseOptions(Classes.LanguageVersion);
+        var options = new CSharpParseOptions(language ?? Classes.LanguageVersion);
         var compilation = CSharpCompilation.Create(
             assemblyName,
             [CSharpSyntaxTree.ParseText(source, options)],

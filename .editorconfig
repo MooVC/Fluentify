@@ -506,3 +506,7 @@ dotnet_style_prefer_conditional_expression_over_assignment = true:suggestion
 dotnet_style_prefer_conditional_expression_over_return = false:error
 [*.vb]
 dotnet_diagnostic.CA1047.severity=error
+
+# The generator compiles with C# 7.3.
+[src/Fluentify/**.cs]
+csharp_style_namespace_declarations = block_scoped:error

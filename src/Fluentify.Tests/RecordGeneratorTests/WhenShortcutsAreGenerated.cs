@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Emit;
 
-public sealed class WhenShortcutsAreGenerated
+public sealed partial class WhenShortcutsAreGenerated
 {
     [Test]
     public async Task GivenAnInheritedPropertyThenOnlyThePositionalParameterSuppliesItsShortcut()

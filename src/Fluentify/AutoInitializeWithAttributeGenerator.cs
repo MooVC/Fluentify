@@ -1,46 +1,48 @@
-namespace Fluentify;
-
-using System.Text;
-using Light.GuardClauses;
-using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.Text;
-using static Fluentify.AutoInitializeWithAttributeGenerator_Resources;
-
-/// <summary>
-/// Generates the AutoInitializeWith attribute, used to denote the static member to call when automatically instantiating a type.
-/// </summary>
-[Generator(LanguageNames.CSharp)]
-public sealed class AutoInitializeWithAttributeGenerator
-    : IIncrementalGenerator
+namespace Fluentify
 {
-    /// <summary>
-    /// The name of the attribute that will be output by the generator.
-    /// </summary>
-    internal const string Name = "AutoInitializeWith";
+    using System;
+    using System.Text;
+    using Light.GuardClauses;
+    using Microsoft.CodeAnalysis;
+    using Microsoft.CodeAnalysis.Text;
+    using static Fluentify.AutoInitializeWithAttributeGenerator_Resources;
 
     /// <summary>
-    /// The source code that will be output by the generator.
+    /// Generates the AutoInitializeWith attribute, used to denote the static member to call when automatically instantiating a type.
     /// </summary>
-    internal static readonly string Source = AttributeGenerator.CreateStringAttributeSource(
-        Name,
-        "Factory",
-        "factory",
-        AttributeTargets.Class,
-        AttributeTargets.Parameter,
-        AttributeTargets.Property);
-
-    /// <inheritdoc/>
-    public void Initialize(IncrementalGeneratorInitializationContext context)
+    [Generator(LanguageNames.CSharp)]
+    public sealed class AutoInitializeWithAttributeGenerator
+        : IIncrementalGenerator
     {
-        _ = context.MustNotBeDefault(message: InitializeContextRequired);
+        /// <summary>
+        /// The name of the attribute that will be output by the generator.
+        /// </summary>
+        internal const string Name = "AutoInitializeWith";
 
-        context.RegisterPostInitializationOutput(Generate);
-    }
+        /// <summary>
+        /// The source code that will be output by the generator.
+        /// </summary>
+        internal static readonly string Source = AttributeGenerator.CreateStringAttributeSource(
+            Name,
+            "Factory",
+            "factory",
+            AttributeTargets.Class,
+            AttributeTargets.Parameter,
+            AttributeTargets.Property);
 
-    private static void Generate(IncrementalGeneratorPostInitializationContext context)
-    {
-        var text = SourceText.From(Source, Encoding.UTF8);
+        /// <inheritdoc/>
+        public void Initialize(IncrementalGeneratorInitializationContext context)
+        {
+            _ = context.MustNotBeDefault(message: InitializeContextRequired);
 
-        context.AddSource($"{Name}Attribute.g.cs", text);
+            context.RegisterPostInitializationOutput(Generate);
+        }
+
+        private static void Generate(IncrementalGeneratorPostInitializationContext context)
+        {
+            var text = SourceText.From(Source, Encoding.UTF8);
+
+            context.AddSource($"{Name}Attribute.g.cs", text);
+        }
     }
 }

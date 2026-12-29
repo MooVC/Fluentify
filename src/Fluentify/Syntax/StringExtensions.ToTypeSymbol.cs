@@ -1,17 +1,18 @@
-namespace Fluentify.Syntax;
-
-using Light.GuardClauses;
-using MooVC.Syntax;
-using MooVC.Syntax.CSharp;
-using static Fluentify.Syntax.StringExtensions_Resources;
-
-internal static partial class StringExtensions
+namespace Fluentify.Syntax
 {
-    public static Symbol ToTypeSymbol(this string spelling)
-    {
-        _ = spelling.MustNotBeNull(message: ToTypeSymbolSpellingRequired);
+    using Light.GuardClauses;
+    using MooVC.Syntax;
+    using MooVC.Syntax.CSharp;
+    using static Fluentify.Syntax.StringExtensions_Resources;
 
-        // Keep compound Roslyn type spellings intact when passing them to the builder.
-        return (Qualification)(Moniker)spelling;
+    internal static partial class StringExtensions
+    {
+        public static Symbol ToTypeSymbol(this string spelling)
+        {
+            _ = spelling.MustNotBeNull(message: ToTypeSymbolSpellingRequired);
+
+            // Keep compound Roslyn type spellings intact when passing them to the builder.
+            return (Qualification)(Moniker)spelling;
+        }
     }
 }

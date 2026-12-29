@@ -39,6 +39,36 @@ public sealed class WhenExecuted : AnalyzerTests<IgnoredReturnValueAnalyzer, Cla
     }
 
     [Test]
+    public async Task GivenAConfiguredShortcutThenOnlyTheIgnoredOuterUpdateIsReported()
+    {
+        // Arrange
+        TestCode = SettingsSource + Environment.NewLine + """
+            [Fluentify]
+            public sealed class Service
+            {
+                [Shortcut("Enable", true, Configure = nameof(Settings))]
+                public bool IsEnabled { get; set; }
+
+                public Settings Settings { get; set; }
+            }
+
+            public static class Example
+            {
+                public static Service Update(Service service)
+                {
+                    service.{|#0:Enable|}(settings => settings.WithCount(1));
+                    _ = service.Enable(settings => settings.WithCount(2));
+                    return service.Enable(settings => settings.WithCount(3));
+                }
+            }
+            """;
+        ExpectWarning(0, "Enable");
+
+        // Act & Assert
+        await ActAndAssertAsync();
+    }
+
+    [Test]
     public async Task GivenIgnoredUpdatesThenOnlyTheFinalCallInEachChainIsReported()
     {
         // Arrange

@@ -3,7 +3,7 @@
 <table>
   <tr>
     <td>Type Name</td>
-    <td>FLTFY19_ShortcutResolver</td>
+    <td>FLTFY19_Members</td>
   </tr>
   <tr>
     <td>CheckId</td>
@@ -21,11 +21,11 @@
 
 ## Cause
 
-The shortcut name conflicts with another shortcut or member on the same subject. All shortcuts take just the receiver, so changing the assigned value or property cannot distinguish two shortcuts with the same name.
+The shortcut conflicts with another shortcut or callable member on the same subject. A name can have one parameterless shortcut and one shortcut with a builder. Changing the assigned value or target property does not distinguish two shortcuts of the same form.
 
 ## How to Fix Violations
 
-Give each shortcut its own name across all properties and positional parameters of a type. Avoid names used by generic type parameters, the generated extension class and the class update method `With`. Instance methods, delegate members and generated collection updates can also accept zero arguments. Choose a different name so existing calls keep their meaning.
+Avoid names used by generic type parameters, the generated extension class and the class update method `With`. Check for instance methods, delegate members and generated updates that already accept the same call. For a shortcut with `Configure`, choose a name that is free for a builder overload.
 
 ## Example
 

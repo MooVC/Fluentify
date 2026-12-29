@@ -4,9 +4,12 @@
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
     <DebugType>embedded</DebugType>
     <GraphifyBootstrapVersion>2.0.0</GraphifyBootstrapVersion>
+    <ImplicitUsings>disable</ImplicitUsings>
     <IncludeBuildOutput>false</IncludeBuildOutput>
     <IncludeSymbols>false</IncludeSymbols>
+    <LangVersion>7.3</LangVersion>
     <NoWarn>$(NoWarn);RS2002;RS2003</NoWarn>
+    <Nullable>disable</Nullable>
     <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
     <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);PackAnalyzerDependencies</TargetsForTfmSpecificContentInPackage>
   </PropertyGroup>
@@ -41,11 +44,6 @@
       <DesignTime>True</DesignTime>
       <AutoGen>True</AutoGen>
       <DependentUpon>ITypeSymbolExtensions.Resources.resx</DependentUpon>
-    </Compile>
-    <Compile Update="Semantics\ShortcutResolver.Resources.Designer.cs">
-      <DesignTime>True</DesignTime>
-      <AutoGen>True</AutoGen>
-      <DependentUpon>ShortcutResolver.Resources.resx</DependentUpon>
     </Compile>
     <Compile Update="Syntax\PropertyExtensions.Resources.Designer.cs">
       <DependentUpon>PropertyExtensions.Resources.resx</DependentUpon>
@@ -117,10 +115,6 @@
     <EmbeddedResource Update="Semantics\INamedTypeSymbolExtensions.Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>INamedTypeSymbolExtensions.Resources.Designer.cs</LastGenOutput>
-    </EmbeddedResource>
-    <EmbeddedResource Update="Semantics\ShortcutResolver.Resources.resx">
-      <Generator>ResXFileCodeGenerator</Generator>
-      <LastGenOutput>ShortcutResolver.Resources.Designer.cs</LastGenOutput>
     </EmbeddedResource>
     <EmbeddedResource Update="IgnoredReturnValueAnalyzer.Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
