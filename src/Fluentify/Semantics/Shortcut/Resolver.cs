@@ -28,6 +28,7 @@ namespace Fluentify.Semantics.Shortcut
         private readonly CancellationToken _cancellationToken;
         private readonly Compilation _compilation;
         private readonly Members _members;
+        private readonly ParameterBinder _parameters;
         private readonly Action<Diagnostic> _reportDiagnostic;
         private readonly INamedTypeSymbol _subject;
         private readonly ValueBinder _values;
@@ -41,6 +42,7 @@ namespace Fluentify.Semantics.Shortcut
             _cancellationToken = cancellationToken;
             _compilation = compilation;
             _members = new Members(subject, compilation);
+            _parameters = new ParameterBinder(compilation, cancellationToken);
             _reportDiagnostic = reportDiagnostic;
             _subject = subject;
             _values = new ValueBinder(compilation, cancellationToken);
@@ -48,7 +50,7 @@ namespace Fluentify.Semantics.Shortcut
 
         internal void ReportUnsupportedProperty(IPropertySymbol property)
         {
-            _ = ResolveForProperty(property, isWritableScalar: false);
+            _ = ResolveForProperty(property, default);
         }
 
         internal void Resolve(IReadOnlyList<(IPropertySymbol Symbol, Property Property)> properties)
@@ -66,7 +68,7 @@ namespace Fluentify.Semantics.Shortcut
             {
                 if (!property.IsIgnored)
                 {
-                    property.Shortcuts = ResolveForProperty(symbol, property.Kind.Pattern == Pattern.Scalar);
+                    property.Shortcuts = ResolveForProperty(symbol, property);
                 }
             }
         }
@@ -84,13 +86,13 @@ namespace Fluentify.Semantics.Shortcut
             _reportDiagnostic?.Invoke(Diagnostic.Create(rule, location, arguments));
         }
 
-        private IReadOnlyList<ShortcutModel> ResolveForProperty(IPropertySymbol property, bool isWritableScalar)
+        private IReadOnlyList<ShortcutModel> ResolveForProperty(IPropertySymbol property, Property model)
         {
             List<ShortcutModel> shortcuts = default;
 
             foreach (Declaration declaration in Declaration.Find(_subject, property, _compilation, _cancellationToken))
             {
-                if (ResolveShortcut(property, declaration, isWritableScalar) is ShortcutModel shortcut)
+                if (ResolveShortcut(property, declaration, model) is ShortcutModel shortcut)
                 {
                     if (shortcuts is null)
                     {
@@ -104,19 +106,56 @@ namespace Fluentify.Semantics.Shortcut
             return (IReadOnlyList<ShortcutModel>)shortcuts ?? Array.Empty<ShortcutModel>();
         }
 
-        private ShortcutModel ResolveShortcut(IPropertySymbol property, Declaration declaration, bool isWritableScalar)
+        private ShortcutModel ResolveCollection(IPropertySymbol property, Declaration declaration, Property model)
+        {
+            bool isBound = _parameters.TryBind(
+                declaration,
+                property,
+                model,
+                out (ShortcutModel Shortcut, ITypeSymbol[] Types) binding,
+                out string error);
+
+            if (!isBound)
+            {
+                Report(declaration.Attribute, _invalid, property.Name, error);
+
+                return default;
+            }
+
+            if (!_members.TryReserveParameters(declaration.Name, binding.Types))
+            {
+                Report(declaration.Attribute, Members.ConflictRule, declaration.Name, _subject.Name);
+
+                return default;
+            }
+
+            return binding.Shortcut;
+        }
+
+        private ShortcutModel ResolveShortcut(IPropertySymbol property, Declaration declaration, Property model)
         {
             if (declaration.NameError is string nameError)
             {
                 return Invalid(nameError);
             }
 
-            if (!isWritableScalar)
+            if (declaration.IsCollection)
+            {
+                return ResolveCollection(property, declaration, model);
+            }
+
+            if (model?.Kind.Pattern != Pattern.Scalar)
             {
                 return Invalid(ScalarRequired);
             }
 
-            if (!_values.TryBind(declaration, property.Type, out var binding, out string error))
+            bool isBound = _values.TryBind(
+                declaration,
+                property.Type,
+                out (string Expression, bool IsNamedValue) binding,
+                out string error);
+
+            if (!isBound)
             {
                 return Invalid(error);
             }

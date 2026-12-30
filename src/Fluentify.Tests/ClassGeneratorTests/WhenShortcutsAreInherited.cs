@@ -12,6 +12,60 @@ public sealed class WhenShortcutsAreInherited
     [Test]
     [Arguments(false)]
     [Arguments(true)]
+    public async Task GivenACompiledCollectionShortcutThenTheDerivedTypeRetainsItsDescriptorsAndParameters(bool useProjectReference)
+    {
+        // Arrange
+        const string Library = """
+            using Fluentify;
+
+            [Fluentify]
+            public sealed class Entry
+            {
+                [Descriptor("Named")]
+                public string Name { get; set; }
+
+                [Descriptor("Assigned")]
+                public int Value { get; set; }
+            }
+
+            [Fluentify]
+            public class Document
+            {
+                [Descriptor("Containing")]
+                [Shortcut("AddEntry", Parameters = new[] { nameof(Entry.Name), nameof(Entry.Value) })]
+                public Entry[] Entries { get; set; }
+            }
+            """;
+        const string Consumer = """
+            using Fluentify;
+
+            [Fluentify]
+            public sealed class Note : Document
+            {
+                public static Note Update(Note note) => note.AddEntry(name: "score", value: 10);
+            }
+            """;
+        ImmutableArray<MetadataReference> references = await Classes.ReferenceAssemblies.ResolveAsync(LanguageNames.CSharp, CancellationToken.None);
+        Compilation library = Generate("Documents", Library, references);
+        MetadataReference documents = useProjectReference ? library.ToMetadataReference() : Emit(library);
+
+        // Act
+        Compilation consumer = Generate("Notes", Consumer, references.Add(documents), LanguageVersion.CSharp7_3);
+
+        // Assert
+        IMethodSymbol shortcut = consumer.GlobalNamespace
+            .GetTypeMembers("NoteExtensions")
+            .ShouldHaveSingleItem()
+            .GetMembers("AddEntry")
+            .OfType<IMethodSymbol>()
+            .ShouldHaveSingleItem();
+        shortcut.ReturnType.Name.ShouldBe("Note");
+        shortcut.Parameters.Length.ShouldBe(3);
+    }
+
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
     public async Task GivenACompiledBaseClassThenStaticMembersAndStringLiteralsRemainDistinct(bool useProjectReference)
     {
         // Arrange
@@ -205,6 +259,7 @@ public sealed class WhenShortcutsAreInherited
         GeneratorDriver driver = CSharpGeneratorDriver.Create(
             [
                 new FluentifyAttributeGenerator().AsSourceGenerator(),
+                new DescriptorAttributeGenerator().AsSourceGenerator(),
                 new ShortcutAttributeGenerator().AsSourceGenerator(),
                 new InternalExtensionsGenerator().AsSourceGenerator(),
                 new ClassGenerator().AsSourceGenerator(),

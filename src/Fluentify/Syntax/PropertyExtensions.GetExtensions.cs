@@ -113,6 +113,11 @@ namespace Fluentify.Syntax
             Scopes scope = GetScope(subject, property);
             method = method.Named(subject.GetExtensionDeclaration(shortcut.Name));
 
+            if (shortcut.Parameters.Count != 0)
+            {
+                return CreateCollectionShortcut(subject, property, method, shortcut, subjectGuard);
+            }
+
             if (shortcut.Configure is string name)
             {
                 Property target = subject.Properties.First(candidate => candidate.Name == name);

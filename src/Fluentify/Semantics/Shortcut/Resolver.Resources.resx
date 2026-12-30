@@ -11,6 +11,6 @@
     <value>Provide a valid shortcut</value>
   </data>
   <data name="ScalarRequired" xml:space="preserve">
-    <value>Shortcuts require a writable scalar property</value>
+    <value>Named value shortcuts require a writable scalar property. To append a collection element, use Parameters with the shortcut name</value>
   </data>
 </root>

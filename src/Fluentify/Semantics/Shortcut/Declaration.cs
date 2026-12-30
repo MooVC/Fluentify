@@ -14,23 +14,41 @@ namespace Fluentify.Semantics.Shortcut
     /// </summary>
     internal sealed class Declaration
     {
-        private Declaration(AttributeData attribute, string name, string configure, bool hasNamedValueMarker)
+        private Declaration(AttributeData attribute)
         {
             Attribute = attribute;
-            Configure = configure;
-            HasNamedValueMarker = hasNamedValueMarker;
-            Name = name;
+            IsCollection = attribute.ConstructorArguments.Length == 1;
+            Name = GetShortcutName(attribute);
+            Parameters = ImmutableArray<string>.Empty;
+
+            foreach (KeyValuePair<string, TypedConstant> argument in attribute.NamedArguments)
+            {
+                if (argument.Key == "Configure")
+                {
+                    // An explicit null is invalid. Only an omitted Configure requests the parameterless overload.
+                    Configure = argument.Value.Value as string ?? string.Empty;
+                }
+                else if (argument.Key == "Parameters")
+                {
+                    IsCollection = true;
+                    Parameters = GetParameters(argument.Value);
+                }
+            }
         }
 
         internal AttributeData Attribute { get; }
 
         internal string Configure { get; }
 
-        internal bool HasNamedValueMarker { get; }
+        internal bool HasNamedValueMarker { get; private set; }
+
+        internal bool IsCollection { get; }
 
         internal string Name { get; }
 
         internal string NameError => Name is null ? InvalidName : default;
+
+        internal ImmutableArray<string> Parameters { get; }
 
         internal static IEnumerable<Declaration> Find(
             INamedTypeSymbol subject,
@@ -83,18 +101,16 @@ namespace Fluentify.Semantics.Shortcut
             }
         }
 
-        private static string GetConfigurationName(AttributeData attribute)
+        private static ImmutableArray<string> GetParameters(TypedConstant argument)
         {
-            foreach (KeyValuePair<string, TypedConstant> argument in attribute.NamedArguments)
+            if (argument.IsNull || argument.Kind != TypedConstantKind.Array)
             {
-                if (argument.Key == "Configure")
-                {
-                    // An explicit null is invalid. Only an omitted Configure requests the parameterless overload.
-                    return argument.Value.Value as string ?? string.Empty;
-                }
+                return ImmutableArray<string>.Empty;
             }
 
-            return default;
+            return argument.Values
+                .Select(value => value.Value as string)
+                .ToImmutableArray();
         }
 
         private static string GetShortcutName(AttributeData attribute)
@@ -129,28 +145,27 @@ namespace Fluentify.Semantics.Shortcut
 
         private static Declaration Read(INamedTypeSymbol owner, AttributeData attribute, Compilation compilation)
         {
-            string name = GetShortcutName(attribute);
-            string configure = GetConfigurationName(attribute);
+            var declaration = new Declaration(attribute);
 
-            if (name is null || SymbolEqualityComparer.Default.Equals(owner.ContainingAssembly, compilation.Assembly))
+            if (declaration.Name is null || SymbolEqualityComparer.Default.Equals(owner.ContainingAssembly, compilation.Assembly))
             {
-                return new Declaration(attribute, name, configure, hasNamedValueMarker: false);
+                return declaration;
             }
 
             // Metadata loses both the original nameof syntax and the distinction between record constructors.
             // Match the generated overload to recover the marker and skip parameters that never produced a shortcut.
-            IMethodSymbol method = Members.FindExportedShortcut(owner, name, configure != default);
+            IMethodSymbol method = Members.FindExportedShortcut(owner, declaration);
 
             if (method is null)
             {
                 return default;
             }
 
-            bool hasNamedValueMarker = method
+            declaration.HasNamedValueMarker = method
                 .GetAttributes()
                 .Any(marker => marker.AttributeClass?.ToDisplayString() == "Fluentify.Internal.NamedValueAttribute");
 
-            return new Declaration(attribute, name, configure, hasNamedValueMarker);
+            return declaration;
         }
     }
 }

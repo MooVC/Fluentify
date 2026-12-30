@@ -6,6 +6,7 @@ namespace Fluentify.Semantics.Shortcut
     using Fluentify.Model;
     using Microsoft.CodeAnalysis;
     using Microsoft.CodeAnalysis.CSharp;
+    using Microsoft.CodeAnalysis.CSharp.Syntax;
     using static Fluentify.Semantics.Shortcut.Members_Resources;
 
     /// <summary>
@@ -16,6 +17,7 @@ namespace Fluentify.Semantics.Shortcut
         private const string ConflictId = "FLTFY19";
 
         private readonly Compilation _compilation;
+        private readonly Overloads _overloads;
         private readonly HashSet<(string Name, bool HasBuilder)> _signatures = new HashSet<(string Name, bool HasBuilder)>();
         private readonly INamedTypeSymbol _subject;
         private readonly Dictionary<string, IPropertySymbol> _targets = new Dictionary<string, IPropertySymbol>(StringComparer.Ordinal);
@@ -23,6 +25,7 @@ namespace Fluentify.Semantics.Shortcut
         internal Members(INamedTypeSymbol subject, Compilation compilation)
         {
             _compilation = compilation;
+            _overloads = new Overloads(compilation);
             _subject = subject;
         }
 
@@ -35,17 +38,31 @@ namespace Fluentify.Semantics.Shortcut
             isEnabledByDefault: true,
             helpLinkUri: $"https://github.com/MooVC/Fluentify/blob/master/docs/rules/{ConflictId}.md");
 
-        internal static IMethodSymbol FindExportedShortcut(INamedTypeSymbol owner, string name, bool hasBuilder)
+        internal static IMethodSymbol FindExportedShortcut(INamedTypeSymbol owner, Declaration declaration)
         {
             return owner.ContainingNamespace
                 .GetTypeMembers(GetExtensionClassName(owner))
-                .SelectMany(type => type.GetMembers(name))
+                .SelectMany(type => type.GetMembers(declaration.Name))
                 .OfType<IMethodSymbol>()
-                .FirstOrDefault(method => IsExportedShortcut(method, owner, hasBuilder));
+                .FirstOrDefault(method => IsExportedShortcut(method, owner, declaration));
+        }
+
+        internal static string GetExtensionClassName(INamedTypeSymbol subject)
+        {
+            var names = new Stack<string>();
+
+            for (INamedTypeSymbol type = subject; type != default; type = type.ContainingType)
+            {
+                names.Push(type.Name);
+            }
+
+            return string.Concat(names) + "Extensions";
         }
 
         internal void Register(IPropertySymbol symbol, Property property)
         {
+            _overloads.Register(symbol, property);
+
             if (property.Kind.Pattern != Pattern.Scalar)
             {
                 // A params collection update can be called without arguments.
@@ -94,7 +111,36 @@ namespace Fluentify.Semantics.Shortcut
 
         internal bool TryReserve(string name, ITypeSymbol target)
         {
-            return !Conflicts(name, target) && _signatures.Add((name, target != default));
+            (string Name, bool HasBuilder) signature = (name, target != default);
+
+            if (_signatures.Contains(signature) || Conflicts(name, target))
+            {
+                return false;
+            }
+
+            return _overloads.TryReserveBuilder(name, target) && _signatures.Add(signature);
+        }
+
+        internal bool TryReserveParameters(string name, ITypeSymbol[] types)
+        {
+            if (IsReserved(name))
+            {
+                return false;
+            }
+
+            IMethodSymbol[] candidates = GetCallableMethods(name).ToArray();
+
+            if (candidates.Length != 0)
+            {
+                IEnumerable<string> arguments = types.Select(type => $"default({type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)})");
+
+                if (BindsInvocation(name, string.Join(", ", arguments), candidates))
+                {
+                    return false;
+                }
+            }
+
+            return _overloads.TryReserve(name, types);
         }
 
         private static bool AcceptsNoArguments(IMethodSymbol method)
@@ -126,21 +172,15 @@ namespace Fluentify.Semantics.Shortcut
                 : first.Type;
         }
 
-        private static string GetExtensionClassName(INamedTypeSymbol subject)
+        private static bool IsExportedShortcut(IMethodSymbol method, INamedTypeSymbol owner, Declaration declaration)
         {
-            var names = new Stack<string>();
-
-            for (INamedTypeSymbol type = subject; type != default; type = type.ContainingType)
-            {
-                names.Push(type.Name);
-            }
-
-            return string.Concat(names) + "Extensions";
-        }
-
-        private static bool IsExportedShortcut(IMethodSymbol method, INamedTypeSymbol owner, bool hasBuilder)
-        {
+            bool hasBuilder = declaration.Configure != default;
             int parameterCount = hasBuilder ? 2 : 1;
+
+            if (!declaration.Parameters.IsDefaultOrEmpty)
+            {
+                parameterCount = declaration.Parameters.Length + 1;
+            }
 
             return method.IsExtensionMethod
                 && method.Parameters.Length == parameterCount
@@ -173,6 +213,14 @@ namespace Fluentify.Semantics.Shortcut
 
         private bool BindsGenericOverload(string name, ITypeSymbol target, IMethodSymbol[] candidates)
         {
+            string type = target.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+
+            return BindsInvocation(name, $"({type} item) => item", candidates)
+                || BindsInvocation(name, $"default(global::System.Func<{type}, {type}>)", candidates);
+        }
+
+        private bool BindsInvocation(string name, string arguments, IMethodSymbol[] candidates)
+        {
             SyntaxReference declaration = _subject.DeclaringSyntaxReferences.FirstOrDefault();
 
             if (declaration is null)
@@ -184,18 +232,11 @@ namespace Fluentify.Semantics.Shortcut
             int position = declaration.Span.End - 1;
             SemanticModel model = _compilation.GetSemanticModel(declaration.SyntaxTree);
             string receiver = _subject.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
-            string type = target.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+            ExpressionSyntax call = SyntaxFactory.ParseExpression($"default({receiver}).{name}({arguments})");
+            SymbolInfo binding = model.GetSpeculativeSymbolInfo(position, call, SpeculativeBindingOption.BindAsExpression);
 
-            return Binds($"({type} item) => item") || Binds($"default(global::System.Func<{type}, {type}>)");
-
-            bool Binds(string argument)
-            {
-                var call = SyntaxFactory.ParseExpression($"default({receiver}).{name}({argument})");
-                SymbolInfo binding = model.GetSpeculativeSymbolInfo(position, call, SpeculativeBindingOption.BindAsExpression);
-
-                return binding.Symbol is IMethodSymbol selected
-                    && candidates.Any(candidate => SymbolEqualityComparer.Default.Equals(candidate.OriginalDefinition, selected.OriginalDefinition));
-            }
+            return binding.Symbol is IMethodSymbol selected
+                && candidates.Any(candidate => SymbolEqualityComparer.Default.Equals(candidate.OriginalDefinition, selected.OriginalDefinition));
         }
 
         private bool CanConfigure(IPropertySymbol target)
@@ -226,11 +267,7 @@ namespace Fluentify.Semantics.Shortcut
 
         private bool Conflicts(string name, ITypeSymbol target)
         {
-            bool reserved = (name == "With" && !_subject.IsRecord)
-                || name == GetExtensionClassName(_subject)
-                || HasTypeParameter(name);
-
-            if (reserved)
+            if (IsReserved(name))
             {
                 return true;
             }
@@ -291,6 +328,13 @@ namespace Fluentify.Semantics.Shortcut
             }
 
             return false;
+        }
+
+        private bool IsReserved(string name)
+        {
+            return (name == "With" && !_subject.IsRecord)
+                || name == GetExtensionClassName(_subject)
+                || HasTypeParameter(name);
         }
     }
 }

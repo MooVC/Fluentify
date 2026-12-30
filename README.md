@@ -413,6 +413,43 @@ Name a different writable, scalar reference property that supports a builder. `[
 
 A configured shortcut generates only the builder overload. Add `[Shortcut("ForDelivery", true)]` to the same property if you also want `ForDelivery()`.
 
+## Collection shortcuts
+
+Use `Parameters` to append one element by supplying its property values directly. List the element's property names in the order you want them to appear in the generated method.
+
+```csharp
+using Fluentify;
+
+var original = new PropertyGroup();
+var updated = original
+    .WithProperty("TargetFramework", "net10.0")
+    .WithProperty("Nullable", "enable");
+
+[Fluentify]
+public sealed class PropertyGroup
+{
+    [Descriptor("Containing")]
+    [Shortcut("WithProperty", Parameters = new[] { nameof(Property.Name), nameof(Property.Value) })]
+    public Property[] Properties { get; init; } = [];
+}
+
+[Fluentify]
+public sealed class Property
+{
+    [Descriptor("Named")]
+    public string Name { get; init; } = string.Empty;
+
+    [Descriptor("Assigned")]
+    public string Value { get; init; } = string.Empty;
+}
+```
+
+Fluentify generates `WithProperty(string name, string value)`. Each call has the same effect as `group.Containing(item => item.Named(name).Assigned(value))`. The original group stays empty and the updated group contains both properties in order. Changing a descriptor leaves the `nameof` references and the shortcut's signature intact.
+
+The collection must support a builder that can create a new `[Fluentify]` element. Choose distinct, writable scalar properties on that element. Fluentify infers their types and null checks. Omitted properties keep their initial values. Use `Parameters` on its own, without a shortcut value or `Configure`.
+
+You can give the shortcut the same name as the collection update when their signatures are distinct. See [FLTFY18](docs/rules/FLTFY18.md) for invalid declarations and [FLTFY19](docs/rules/FLTFY19.md) for conflicts.
+
 ## Custom Descriptors
 
 By default, Fluentify will generate an extension method for each property using the `With{Property Name}` pattern for all types, with the exception of `bool`, which defaults to the declared name of the property.

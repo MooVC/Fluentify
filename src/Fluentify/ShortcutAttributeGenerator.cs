@@ -6,10 +6,14 @@ namespace Fluentify
     using Microsoft.CodeAnalysis;
     using Microsoft.CodeAnalysis.CSharp;
     using Microsoft.CodeAnalysis.Text;
+    using MooVC.Syntax;
+    using MooVC.Syntax.CSharp;
     using static Fluentify.ShortcutAttributeGenerator_Resources;
+    using SetterMode = MooVC.Syntax.CSharp.Property.Methods.Setter.Modes;
+    using Type = System.Type;
 
     /// <summary>
-    /// Generates the Shortcut attribute for naming an extension method that assigns a constant or a static member's value.
+    /// Generates the Shortcut attribute for named value updates and collection additions.
     /// </summary>
     [Generator(LanguageNames.CSharp)]
     public sealed class ShortcutAttributeGenerator
@@ -33,69 +37,81 @@ namespace Fluentify
             context.RegisterPostInitializationOutput(Generate);
         }
 
-        private static string CreateSource()
+        private static Constructor[] CreateConstructors()
         {
             string declaringTypeRequired = SymbolDisplay.FormatLiteral(ConstructorDeclaringTypeRequired, quote: true);
             string memberNameRequired = SymbolDisplay.FormatLiteral(ConstructorMemberNameRequired, quote: true);
             string nameRequired = SymbolDisplay.FormatLiteral(ConstructorNameRequired, quote: true);
             string valueRequired = SymbolDisplay.FormatLiteral(ConstructorValueRequired, quote: true);
 
-            return $@"namespace Fluentify
-{{
-    [global::System.AttributeUsageAttribute(
-        global::System.AttributeTargets.Parameter | global::System.AttributeTargets.Property,
-        Inherited = false,
-        AllowMultiple = true)]
-    internal sealed class {Name}Attribute
-        : global::System.Attribute
-    {{
-        public {Name}Attribute(string name, object value)
-        {{
-            Name = ValidateName(name, nameof(name), {nameRequired});
-            Value = value ?? throw new global::System.ArgumentNullException(nameof(value), {valueRequired});
-        }}
+            Constructor named = Constructor.Undefined.WithParameters((Name: "name", Type: typeof(string)));
+            Constructor chained = named
+                .WithInitializer(Constructor.Initializers.This)
+                .WithArguments("name");
 
-        public {Name}Attribute(string name, global::System.Type declaringType, string memberName)
-        {{
-            Name = ValidateName(name, nameof(name), {nameRequired});
-            DeclaringType = declaringType ?? throw new global::System.ArgumentNullException(nameof(declaringType), {declaringTypeRequired});
-            MemberName = ValidateName(memberName, nameof(memberName), {memberNameRequired});
-        }}
+            return new[]
+            {
+                named.WithBody($"Name = ValidateName(name, nameof(name), {nameRequired});"),
+                chained
+                    .WithParameters((Name: "value", Type: typeof(object)))
+                    .WithBody($"Value = value ?? throw new global::System.ArgumentNullException(nameof(value), {valueRequired});"),
+                chained
+                    .WithParameters((Name: "declaringType", Type: typeof(Type)), (Name: "memberName", Type: typeof(string)))
+                    .WithBody(Snippet.From(
+                        Configuration.Options,
+                        $"DeclaringType = declaringType ?? throw new global::System.ArgumentNullException(nameof(declaringType), {declaringTypeRequired});",
+                        $"MemberName = ValidateName(memberName, nameof(memberName), {memberNameRequired});")),
+            };
+        }
 
-        public string Configure {{ get; set; }}
+        private static Property CreateProperty(string name, Symbol type, SetterMode mode)
+        {
+            return Property.Undefined
+                .Named(name)
+                .OfType(type)
+                .WithBehaviours(accessors => accessors.WithSet(setter => setter.WithMode(mode)));
+        }
 
-        public global::System.Type DeclaringType {{ get; }}
+        private static string CreateSource()
+        {
+            Class shortcut = AttributeGenerator
+                .CreateDeclaration(Name, allowMultiple: true, AttributeTargets.Parameter, AttributeTargets.Property)
+                .WithConstructors(CreateConstructors())
+                .WithProperties(
+                    CreateProperty("Configure", typeof(string), SetterMode.Set),
+                    CreateProperty("DeclaringType", typeof(Type), SetterMode.ReadOnly),
+                    CreateProperty("MemberName", typeof(string), SetterMode.ReadOnly),
+                    CreateProperty("Name", typeof(string), SetterMode.ReadOnly),
+                    CreateProperty("Parameters", typeof(string[]), SetterMode.Set),
+                    CreateProperty("Value", typeof(object), SetterMode.ReadOnly))
+                .WithMethods(CreateValidationMethod());
+            Class marker = AttributeGenerator.CreateDeclaration("NamedValue", AttributeTargets.Method);
 
-        public string MemberName {{ get; }}
+            return Snippet.Blank.Combine(
+                Configuration.Options,
+                AttributeGenerator.CreateSource(shortcut),
+                AttributeGenerator.CreateSource(marker, "Fluentify.Internal"));
+        }
 
-        public string Name {{ get; }}
+        private static Method CreateValidationMethod()
+        {
+            Snippet nullCheck = Snippet
+                .From(Configuration.Options, "throw new global::System.ArgumentNullException(parameterName, message);")
+                .Block(Configuration.Options, "if (value == default)");
+            Snippet blankCheck = Snippet
+                .From(Configuration.Options, "throw new global::System.ArgumentException(message, parameterName);")
+                .Block(Configuration.Options, "if (string.IsNullOrWhiteSpace(value))");
 
-        public object Value {{ get; }}
-
-        private static string ValidateName(string value, string parameterName, string message)
-        {{
-            if (value == null)
-            {{
-                throw new global::System.ArgumentNullException(parameterName, message);
-            }}
-
-            if (string.IsNullOrWhiteSpace(value))
-            {{
-                throw new global::System.ArgumentException(message, parameterName);
-            }}
-
-            return value;
-        }}
-    }}
-}}
-
-namespace Fluentify.Internal
-{{
-    [global::System.AttributeUsageAttribute(global::System.AttributeTargets.Method, Inherited = false)]
-    internal sealed class NamedValueAttribute : global::System.Attribute
-    {{
-    }}
-}}";
+            return Method.Undefined
+                .Named("ValidateName")
+                .WithScope(Scopes.Private)
+                .WithExtensibility(Modifiers.Static)
+                .Accepts(
+                    (Name: "value", Type: typeof(string)),
+                    (Name: "parameterName", Type: typeof(string)),
+                    (Name: "message", Type: typeof(string)))
+                .Returns(Result.Void.OfType(typeof(string)))
+                .WithBody(Snippet.Blank.Combine(Configuration.Options, nullCheck, blankCheck, "return value;"));
         }
 
         private static void Generate(IncrementalGeneratorPostInitializationContext context)

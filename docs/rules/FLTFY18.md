@@ -25,9 +25,11 @@ Fluentify cannot generate the named update requested by a `[Shortcut]` attribute
 
 ## How to Fix Violations
 
-- Apply the attribute to a writable scalar property or a corresponding positional record parameter. Collection methods append items, so a shortcut cannot set a collection.
+- For a named value, apply the attribute to a writable scalar property or a corresponding positional record parameter.
+- To append one element to a writable collection, use the name-only constructor with `Parameters`, for example `[Shortcut("WithLine", Parameters = new[] { nameof(Line.Code), nameof(Line.Quantity) })]`. Omit the shortcut value and `Configure`.
+- Choose a `[Fluentify]` element type that supports automatic initialization and has generated update methods. List one or more distinct, accessible, writable scalar properties. Use their property names even when they have custom descriptors.
 - Begin the method name with an uppercase letter and use only ASCII letters and digits.
-- Supply a non-null primitive or enum constant that can be assigned to the property.
+- For a constant shortcut, supply a non-null primitive or enum constant that can be assigned to the property.
 - Use `nameof(...)` for an accessible static field or readable static property on the destination type. For nullable value types, Fluentify uses the underlying type. The member's value must convert implicitly to the property type.
 - If the member belongs to another type, include that type explicitly, as in `[Shortcut("UseNewLine", typeof(Environment), nameof(Environment.NewLine))]` on a string property. To assign literal text, use a quoted string or a string constant.
 - For `Configure`, name a different readable and writable scalar reference property with a nested builder, for example `[Shortcut("ForDelivery", true, Configure = nameof(ShippingAddress))]`. Use the property name even if it has a custom descriptor. The target may be hidden, but it cannot be ignored or marked with `[SkipAutoInitialization]`.

@@ -40,20 +40,11 @@ namespace Fluentify.Semantics
             ReadOnlyList,
         };
 
-        private static readonly IsMatch[] _strategies =
-        {
-            IsArray,
-            IsEnumerable,
-            IsCollection,
-        };
-
         private static readonly SymbolDisplayFormat _fullyQualifiedNonNullable = new SymbolDisplayFormat(
             globalNamespaceStyle: SymbolDisplayGlobalNamespaceStyle.Included,
             typeQualificationStyle: SymbolDisplayTypeQualificationStyle.NameAndContainingTypesAndNamespaces,
             genericsOptions: SymbolDisplayGenericsOptions.IncludeTypeParameters | SymbolDisplayGenericsOptions.IncludeVariance,
             miscellaneousOptions: SymbolDisplayMiscellaneousOptions.ExpandNullable | SymbolDisplayMiscellaneousOptions.UseSpecialTypes);
-
-        private delegate bool IsMatch(Compilation compilation, Kind kind, IPropertySymbol property, CancellationToken cancellationToken);
 
         /// <summary>
         /// Gets information relating to the data type captured by the property in the form of a <see cref="Kind"/>.
@@ -100,51 +91,45 @@ namespace Fluentify.Semantics
                 && !property.HasSkipAutoInitialization()
                 && isBuildable;
 
-            _ = Array.Exists(_strategies, strategy => strategy(compilation, kind, property, cancellationToken));
+            ITypeSymbol element = property.GetElementType(kind.Type.IsBuildable, out Pattern pattern);
+
+            if (element != default)
+            {
+                kind.Pattern = pattern;
+                kind.Member = GetType(compilation, element, cancellationToken);
+            }
 
             return kind;
         }
 
-        private static bool IsArray(Compilation compilation, Kind kind, IPropertySymbol property, CancellationToken cancellationToken)
+        internal static ITypeSymbol GetElementType(this IPropertySymbol property, bool isBuildable, out Pattern pattern)
         {
-            if (!(property.Type is IArrayTypeSymbol array))
+            if (property.Type is IArrayTypeSymbol array)
             {
-                return false;
+                pattern = Pattern.Array;
+
+                return array.ElementType;
             }
 
-            kind.Pattern = Pattern.Array;
-            kind.Member = GetType(compilation, array.ElementType, cancellationToken);
-
-            return true;
-        }
-
-        private static bool IsCollection(Compilation compilation, Kind kind, IPropertySymbol property, CancellationToken cancellationToken)
-        {
-            bool canBuildCollection = !property.HasImmutableCollectionContract()
-                && kind.Type.IsBuildable;
-
-            if (!canBuildCollection || !property.IsType(out ITypeSymbol type, Collection))
-            {
-                return false;
-            }
-
-            kind.Pattern = Pattern.Collection;
-            kind.Member = GetType(compilation, type, cancellationToken);
-
-            return true;
-        }
-
-        private static bool IsEnumerable(Compilation compilation, Kind kind, IPropertySymbol property, CancellationToken cancellationToken)
-        {
             if (GetSupportedCollectionType(property.Type) is INamedTypeSymbol type)
             {
-                kind.Pattern = Pattern.Enumerable;
-                kind.Member = GetType(compilation, type.TypeArguments[0], cancellationToken);
+                pattern = Pattern.Enumerable;
 
-                return true;
+                return type.TypeArguments[0];
             }
 
-            return false;
+            bool canBuildCollection = isBuildable && !property.HasImmutableCollectionContract();
+
+            if (canBuildCollection && property.IsType(out ITypeSymbol element, Collection))
+            {
+                pattern = Pattern.Collection;
+
+                return element;
+            }
+
+            pattern = Pattern.Scalar;
+
+            return default;
         }
 
         private static Type GetType(Compilation compilation, ITypeSymbol type, CancellationToken cancellationToken)

@@ -74,6 +74,7 @@ public sealed partial class WhenShortcutsAreGenerated
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
         GeneratorDriver driver = CSharpGeneratorDriver.Create(
             [
+                new DescriptorAttributeGenerator().AsSourceGenerator(),
                 new FluentifyAttributeGenerator().AsSourceGenerator(),
                 new ShortcutAttributeGenerator().AsSourceGenerator(),
                 new InternalExtensionsGenerator().AsSourceGenerator(),

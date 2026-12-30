@@ -77,7 +77,7 @@
             CancellationToken cancellationToken)
         {
             (IPropertySymbol Symbol, Property Property)[] mapped = symbols
-                .Select(symbol => (Symbol: symbol, Property: symbol.Map(compilation, cancellationToken)))
+                .Select(symbol => (Symbol: symbol, Property: symbol.ToProperty(compilation, cancellationToken)))
                 .ToArray();
 
             shortcuts.Resolve(mapped);
@@ -85,25 +85,6 @@
             return mapped
                 .Select(entry => entry.Property)
                 .ToArray();
-        }
-
-        private static Property Map(this IPropertySymbol property, Compilation compilation, CancellationToken cancellationToken)
-        {
-            Kind kind = property.GetKind(compilation, cancellationToken);
-            bool isIgnored = property.HasIgnore();
-            bool isHidden = !isIgnored && property.HasHide();
-            string descriptor = isIgnored ? default : property.GetDescriptor();
-
-            return new Property
-            {
-                Accessibility = property.DeclaredAccessibility,
-                Descriptor = descriptor ?? property.GetDefaultDescriptor(),
-                IsHidden = isHidden,
-                IsIgnored = isIgnored,
-                Kind = kind,
-                Name = property.Name,
-                ThrowsWhenValueIsNull = property.ThrowsWhenValueIsNull(),
-            };
         }
     }
 }

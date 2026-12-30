@@ -61,7 +61,7 @@
         public string Name { get; set; } = string.Empty;
 
         /// <summary>
-        /// Gets or sets the shortcuts that assign a named value to this property.
+        /// Gets or sets the shortcuts that update this property.
         /// </summary>
         public IReadOnlyList<Shortcut> Shortcuts { get; set; } = Array.Empty<Shortcut>();
 

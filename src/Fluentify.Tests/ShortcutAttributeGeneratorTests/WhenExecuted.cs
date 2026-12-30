@@ -38,6 +38,9 @@ public sealed class WhenExecuted
                     [Shortcut("Earliest", typeof(DateTime), nameof(DateTime.MinValue))]
                     [Shortcut("Today", typeof(DateTime), nameof(DateTime.Today))]
                     public DateTime Start { get; set; }
+
+                    [Shortcut("AddSchedule", Parameters = new[] { nameof(Schedule.Start), nameof(Schedule.Day) })]
+                    public Schedule[] Children { get; set; }
                 }
             }
             """;

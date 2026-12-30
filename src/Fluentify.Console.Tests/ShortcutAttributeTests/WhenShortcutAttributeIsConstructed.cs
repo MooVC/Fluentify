@@ -3,6 +3,38 @@ namespace Fluentify.Console.ShortcutAttributeTests;
 public sealed class WhenShortcutAttributeIsConstructed
 {
     [Test]
+    public void GivenCollectionParametersThenTheDeclaredOrderIsRetained()
+    {
+        // Arrange
+        string[] parameters = [nameof(DateTime.Month), nameof(DateTime.Day)];
+
+        // Act
+        var actual = new ShortcutAttribute("AddDate") { Parameters = parameters };
+
+        // Assert
+        actual.Name.ShouldBe("AddDate");
+        actual.Parameters.ShouldBe(parameters);
+        actual.Value.ShouldBeNull();
+        actual.Configure.ShouldBeNull();
+    }
+
+    [Test]
+    [Arguments(null)]
+    [Arguments("")]
+    [Arguments(" \t")]
+    public void GivenAnInvalidCollectionShortcutNameThenAnArgumentExceptionIsThrown(string? name)
+    {
+        // Arrange & Act
+        Func<ShortcutAttribute> act = () => new ShortcutAttribute(name!);
+
+        // Assert
+        ArgumentException exception = act.ShouldThrow<ArgumentException>();
+        exception.GetType().ShouldBe(name is null ? typeof(ArgumentNullException) : typeof(ArgumentException));
+        exception.ParamName.ShouldBe(nameof(name));
+        exception.Message.ShouldStartWith("A shortcut name is required.");
+    }
+
+    [Test]
     public void GivenAnEnumThenTheTypedValueIsRetained()
     {
         // Arrange

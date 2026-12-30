@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="CollectionRequired" xml:space="preserve">
+    <value>Use Parameters on a writable collection of Fluentify elements that support automatic initialization</value>
+  </data>
+  <data name="InvalidProperty" xml:space="preserve">
+    <value>Check that '{0}' is an accessible, writable scalar property on '{1}' with a generated update method</value>
+  </data>
+  <data name="ParametersRequired" xml:space="preserve">
+    <value>Supply a non-empty Parameters array with the shortcut name only. Omit the value, provider and Configure</value>
+  </data>
+  <data name="UniqueNamesRequired" xml:space="preserve">
+    <value>Each entry in Parameters must be a distinct, non-empty property name</value>
+  </data>
+</root>

@@ -6,6 +6,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 # [Unreleased]
 
+## Added
+
+- Collection shortcuts such as `[Shortcut("WithLine", Parameters = new[] { nameof(Line.Code), nameof(Line.Quantity) })]` append one element using typed arguments. They respect custom descriptors on the collection and its elements.
+
+## Changed
+
+- Update `MooVC.Syntax.CSharp` to `11.1.1` so generated shortcut constructors use fully qualified parameter types even when a consumer declares its own `Type`.
+
 # [4.1.0] - 2026-12-29
 
 ## Added

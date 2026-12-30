@@ -43,6 +43,7 @@
         internal static string CreateStringAttributeSource(string name, string property, string parameter, params AttributeTargets[] targets)
         {
             string message = SymbolDisplay.FormatLiteral(ConstructorArgumentRequired, quote: true);
+
             Class declaration = CreateDeclaration(name, targets)
                 .WithConstructors(constructor => constructor.WithBody($"{property} = string.Empty;"))
                 .WithConstructors(constructor => constructor
@@ -60,6 +61,11 @@
 
         internal static Class CreateDeclaration(string name, params AttributeTargets[] targets)
         {
+            return CreateDeclaration(name, allowMultiple: false, targets);
+        }
+
+        internal static Class CreateDeclaration(string name, bool allowMultiple, params AttributeTargets[] targets)
+        {
             Symbol targetType = typeof(AttributeTargets);
             string qualifiedTarget = targetType.ToSnippet(Configuration.Options.Types);
             string targetExpression = string.Join(" | ", targets.Select(target => $"{qualifiedTarget}.{target}"));
@@ -75,13 +81,13 @@
                     .WithArguments(
                         (Name: string.Empty, Value: targetExpression),
                         (Name: nameof(AttributeUsageAttribute.Inherited), Value: "false"),
-                        (Name: nameof(AttributeUsageAttribute.AllowMultiple), Value: "false")));
+                        (Name: nameof(AttributeUsageAttribute.AllowMultiple), Value: allowMultiple ? "true" : "false")));
         }
 
-        private static string CreateSource(Class declaration)
+        internal static Snippet CreateSource(Class declaration, Qualifier @namespace = default)
         {
             return Definition.Undefined
-                .From(typeof(AttributeGenerator))
+                .From(@namespace ?? typeof(AttributeGenerator))
                 .For<Class>(_ => declaration)
                 .ToSnippet(Configuration.Options);
         }
