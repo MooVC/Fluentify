@@ -53,7 +53,11 @@ public static class Attributes
 
                     public string Clear { get; set; }
 
+                    public string Remove { get; set; }
+
                     public string Replace { get; set; }
+
+                    public string Set { get; set; }
 
                     public string Value { get; }
                 }

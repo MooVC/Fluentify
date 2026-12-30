@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Added
 
+- `[Descriptor(Set = "WithHeader", Remove = "WithoutHeader")]` generates typed dictionary updates. Setting an equivalent key replaces its value. Both methods preserve the source dictionary and its comparers.
 - Roslyn code fixes and Fix All support for ignored update results, missing `[Fluentify]` annotations, partial records, descriptor capitalization and redundant or ineffective attributes.
 - Collection shortcuts such as `[Shortcut("WithLine", Parameters = new[] { nameof(Line.Code), nameof(Line.Quantity) })]` append one element using typed arguments. They respect custom descriptors on the collection and its elements.
 - `[Descriptor("Including", Replace = "ReplaceLines", Clear = "ClearLines")]` adds optional replacement and clearing methods alongside the existing append method. [FLTFY20](docs/rules/FLTFY20.md) reports invalid collection descriptors.

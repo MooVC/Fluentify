@@ -99,6 +99,8 @@ namespace Fluentify.Semantics
                 kind.Member = GetType(compilation, element, cancellationToken);
             }
 
+            property.ConfigureDictionary(compilation, kind, effectiveInitialization);
+
             return kind;
         }
 

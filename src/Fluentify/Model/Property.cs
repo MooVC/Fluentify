@@ -66,9 +66,19 @@
         public string Name { get; set; } = string.Empty;
 
         /// <summary>
+        /// Gets or sets the optional name of the method that removes a dictionary entry.
+        /// </summary>
+        public string RemoveDescriptor { get; set; }
+
+        /// <summary>
         /// Gets or sets the optional name of the method that replaces the collection.
         /// </summary>
         public string ReplaceDescriptor { get; set; }
+
+        /// <summary>
+        /// Gets or sets the optional name of the method that inserts or replaces a dictionary entry.
+        /// </summary>
+        public string SetDescriptor { get; set; }
 
         /// <summary>
         /// Gets or sets the shortcuts that update this property.

@@ -9,7 +9,7 @@
     {
         private static string GetCollectionExtensionMethodBody(this Property property, Func<Property, string> scalar)
         {
-            if (property.Kind.Pattern != Pattern.Collection)
+            if (property.Kind.Pattern != Pattern.Collection || property.Kind.Dictionary != default)
             {
                 return default;
             }

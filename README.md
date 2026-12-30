@@ -139,6 +139,7 @@ var order = new OrderDraft()
 - [Auto initialization](#auto-initialization)
 - [Collections](#collection-parameterization)
 - [Replacing and clearing collections](#replacing-and-clearing-collections)
+- [Dictionary updates](#dictionary-updates)
 - [Collection shortcuts](#collection-shortcuts)
 - [Named value shortcuts](#named-value-shortcuts)
 - [Nullable property shortcuts](#nullable-property-shortcuts)
@@ -363,6 +364,39 @@ Each call returns a copy. `ReplaceLines(params int[] values)` copies the supplie
 | `[Descriptor("Including", Replace = "ReplaceLines", Clear = "ClearLines")]` | `Including(...)` | `ReplaceLines(...)` | `ClearLines()` |
 
 The same options work on positional record parameters. `[Hide]` keeps all three methods internal and `[Ignore]` suppresses them. Mutable concrete collections need an accessible parameterless constructor so each call can create a fresh instance. See [FLTFY20](docs/rules/FLTFY20.md) for invalid names and unsupported properties.
+
+## Dictionary updates
+
+Use `Set` and `Remove` on `[Descriptor]` to name key-based updates. Choose either option or both. The first argument names the method that accepts the whole dictionary. Omitting it keeps the default name, such as `WithHeaders`.
+
+```csharp
+using System;
+using System.Collections.Immutable;
+using Fluentify;
+
+var original = new Request();
+var updated = original
+    .WithHeader("Accept", "text/plain")
+    .WithHeader("accept", "application/json")
+    .WithoutHeader("Authorization");
+
+[Fluentify]
+public sealed class Request
+{
+    [Descriptor("WithHeaders", Set = "WithHeader", Remove = "WithoutHeader")]
+    public ImmutableDictionary<string, string> Headers { get; init; }
+        = ImmutableDictionary.Create<string, string>(StringComparer.OrdinalIgnoreCase);
+}
+```
+
+Here, `updated.Headers` has one entry whose value is `"application/json"`. `original.Headers` stays empty.
+
+- `WithHeader(key, value)` inserts a new key or replaces the value for an equivalent key. `WithoutHeader(key)` leaves the entries unchanged if the key is absent.
+- Both operations preserve the dictionary's comparers. Mutable dictionaries are copied before editing. A null dictionary starts empty with the default comparer.
+- The key and value types come from the property. Passing a null key or passing null for a non-nullable value throws `ArgumentNullException`. A nullable value such as `string?` accepts null.
+- `Replace` accepts a `params` array of key/value pairs and `Clear` empties the dictionary. Both preserve its comparers.
+
+Supported types are `Dictionary<TKey, TValue>`, `SortedDictionary<TKey, TValue>`, `SortedList<TKey, TValue>`, `ImmutableDictionary<TKey, TValue>`, `ImmutableSortedDictionary<TKey, TValue>` and `IImmutableDictionary<TKey, TValue>`. The interfaces `IDictionary<TKey, TValue>` and `IReadOnlyDictionary<TKey, TValue>` lack a comparer-preserving copy operation. [FLTFY20](docs/rules/FLTFY20.md) reports unsupported targets and conflicting names.
 
 ## Named value shortcuts
 

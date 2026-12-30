@@ -10,6 +10,9 @@
   <data name="ConstructorRequired" xml:space="preserve">
     <value>Replace and Clear require an accessible parameterless constructor for a concrete mutable collection</value>
   </data>
+  <data name="DictionaryRequired" xml:space="preserve">
+    <value>Use Set and Remove on a writable Dictionary, SortedDictionary, SortedList, ImmutableDictionary, ImmutableSortedDictionary or IImmutableDictionary property</value>
+  </data>
   <data name="InvalidName" xml:space="preserve">
     <value>Give {0} a method name that starts with an uppercase letter and contains only letters and digits</value>
   </data>

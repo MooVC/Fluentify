@@ -1,0 +1,85 @@
+namespace Fluentify.Semantics
+{
+    using Fluentify.Model;
+    using Microsoft.CodeAnalysis;
+    using Microsoft.CodeAnalysis.CSharp;
+
+    internal static partial class IPropertySymbolExtensions
+    {
+        private static readonly SymbolDisplayFormat _dictionaryFormat = SymbolDisplayFormat.FullyQualifiedFormat
+            .WithMiscellaneousOptions(SymbolDisplayFormat.FullyQualifiedFormat.MiscellaneousOptions
+                | SymbolDisplayMiscellaneousOptions.IncludeNullableReferenceTypeModifier);
+
+        private static void ConfigureDictionary(this IPropertySymbol property, Compilation compilation, Kind kind, string initialization)
+        {
+            if (!(property.Type is INamedTypeSymbol type) || type.TypeArguments.Length != 2)
+            {
+                return;
+            }
+
+            if (!IsSupportedDictionary(type, out bool immutable))
+            {
+                return;
+            }
+
+            bool supportsNullability = compilation is CSharpCompilation csharp && csharp.LanguageVersion >= LanguageVersion.CSharp8;
+            SymbolDisplayFormat format = supportsNullability ? _dictionaryFormat : SymbolDisplayFormat.FullyQualifiedFormat;
+
+            kind.Type.Name = type
+                .WithNullableAnnotation(NullableAnnotation.NotAnnotated)
+                .ToDisplayString(format);
+            kind.Dictionary = GetDictionaryType(type, kind.Type.Name, format, immutable);
+
+            if (kind.Pattern == Pattern.Collection)
+            {
+                kind.Member.Name = kind.Dictionary.EntryType;
+            }
+
+            if (string.IsNullOrWhiteSpace(initialization))
+            {
+                kind.Type.Initialization = kind.Dictionary.EmptyExpression;
+            }
+        }
+
+        private static DictionaryType GetDictionaryType(INamedTypeSymbol type, string name, SymbolDisplayFormat format, bool immutable)
+        {
+            ITypeSymbol key = type.TypeArguments[0];
+            ITypeSymbol value = type.TypeArguments[1];
+            string keyType = key.ToDisplayString(format);
+            string valueType = value.ToDisplayString(format);
+
+            return new DictionaryType
+            {
+                ConcreteType = type.TypeKind == TypeKind.Interface
+                    ? $"global::System.Collections.Immutable.ImmutableDictionary<{keyType}, {valueType}>"
+                    : name,
+                IsImmutable = immutable,
+                KeyType = keyType,
+                RequiresKeyGuard = !key.IsValueType || key.IsNullable(),
+                RequiresValueGuard = !value.IsValueType && !value.IsNullable(),
+                ValueType = valueType,
+            };
+        }
+
+        private static bool IsSupportedDictionary(INamedTypeSymbol type, out bool immutable)
+        {
+            immutable = false;
+
+            switch (type.OriginalDefinition.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat))
+            {
+                case "global::System.Collections.Generic.Dictionary<TKey, TValue>":
+                case "global::System.Collections.Generic.SortedDictionary<TKey, TValue>":
+                case "global::System.Collections.Generic.SortedList<TKey, TValue>":
+                    return true;
+                case "global::System.Collections.Immutable.ImmutableDictionary<TKey, TValue>":
+                case "global::System.Collections.Immutable.ImmutableSortedDictionary<TKey, TValue>":
+                case "global::System.Collections.Immutable.IImmutableDictionary<TKey, TValue>":
+                    immutable = true;
+
+                    return true;
+                default:
+                    return false;
+            }
+        }
+    }
+}

@@ -23,7 +23,9 @@ namespace Fluentify.Semantics.Shortcut
         {
             return _properties.Any(entry => entry.Property.Descriptor == name
                 || entry.Property.ClearDescriptor == name
+                || entry.Property.RemoveDescriptor == name
                 || entry.Property.ReplaceDescriptor == name
+                || entry.Property.SetDescriptor == name
                 || entry.Property.Shortcuts.Any(shortcut => shortcut.Name == name));
         }
 
@@ -87,6 +89,11 @@ namespace Fluentify.Semantics.Shortcut
 
         private bool MatchesUpdate(IPropertySymbol symbol, Property property, ITypeSymbol[] types)
         {
+            if (property.Kind.Dictionary != default && Matches(types, symbol.Type))
+            {
+                return true;
+            }
+
             if (property.Kind.Pattern != Pattern.Scalar)
             {
                 return MatchesCollection(symbol, property.Kind, types);

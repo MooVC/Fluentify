@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Fluentify;
 
 var original = new Settings();
@@ -22,6 +23,21 @@ if (!configured.IsEnabled || configured.Policy.Delay != 5)
     throw new InvalidOperationException("The configured shortcut did not enable the settings and update the policy.");
 }
 
+Settings replaced = original
+    .WithHeader("Accept", "text/plain")
+    .WithHeader("accept", "application/json");
+Settings removed = replaced.WithoutHeader("ACCEPT");
+bool headersUpdated = original.Headers.Count == 0
+    && replaced.Headers.Count == 1
+    && replaced.Headers["Accept"] == "application/json"
+    && removed.Headers.Count == 0
+    && removed.Headers.KeyComparer == original.Headers.KeyComparer;
+
+if (!headersUpdated)
+{
+    throw new InvalidOperationException("Dictionary updates did not preserve the source and key comparer.");
+}
+
 bool wasChanged = original.RetryCount != 0
     || original.IsEnabled
     || original.Message != "Pending"
@@ -38,6 +54,9 @@ internal sealed record RetryPolicy(int Delay = 0);
 [Fluentify]
 internal sealed class Settings
 {
+    [Descriptor(Set = "WithHeader", Remove = "WithoutHeader")]
+    public ImmutableDictionary<string, string> Headers { get; set; } = ImmutableDictionary.Create<string, string>(StringComparer.OrdinalIgnoreCase);
+
     [Hide]
     public RetryPolicy Policy { get; set; } = new();
 

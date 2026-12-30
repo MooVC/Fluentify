@@ -60,7 +60,7 @@ namespace Fluentify.Semantics.Shortcut
             return string.Concat(names) + "Extensions";
         }
 
-        internal bool ConflictsWithCollectionUpdate(string name, bool replace)
+        internal bool ConflictsWithCollectionUpdate(string name, bool parameterless)
         {
             if (IsReservedName(name) || _overloads.HasUpdate(name))
             {
@@ -69,7 +69,7 @@ namespace Fluentify.Semantics.Shortcut
 
             IEnumerable<IMethodSymbol> methods = GetCallableMethods(name);
 
-            return replace ? methods.Any() : methods.Any(AcceptsNoArguments);
+            return parameterless ? methods.Any(AcceptsNoArguments) : methods.Any();
         }
 
         internal void RegisterProperty(IPropertySymbol symbol, Property property)

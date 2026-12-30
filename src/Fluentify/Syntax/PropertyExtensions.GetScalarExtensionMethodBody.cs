@@ -7,7 +7,7 @@
     {
         private static string GetScalarExtensionMethodBody(this Property property, Func<Property, string> scalar)
         {
-            if (property.Kind.Pattern == Pattern.Scalar)
+            if (property.Kind.Pattern == Pattern.Scalar || property.Kind.Dictionary != default)
             {
                 return scalar(property);
             }

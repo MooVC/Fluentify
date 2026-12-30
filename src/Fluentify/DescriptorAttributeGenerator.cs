@@ -27,9 +27,19 @@
         internal const string Name = "Descriptor";
 
         /// <summary>
+        /// The name of the property that specifies the dictionary removal method.
+        /// </summary>
+        internal const string Remove = "Remove";
+
+        /// <summary>
         /// The name of the property that specifies the collection replacement method.
         /// </summary>
         internal const string Replace = "Replace";
+
+        /// <summary>
+        /// The name of the property that specifies the dictionary assignment method.
+        /// </summary>
+        internal const string Set = "Set";
 
         /// <summary>
         /// The source code that will be output by the generator.
@@ -61,7 +71,7 @@
         {
             Class descriptor = AttributeGenerator
                 .CreateStringAttributeDeclaration(Name, "Value", "value", AttributeTargets.Parameter, AttributeTargets.Property)
-                .WithProperties(CreateProperty(Clear), CreateProperty(Replace));
+                .WithProperties(CreateProperty(Clear), CreateProperty(Remove), CreateProperty(Replace), CreateProperty(Set));
 
             return AttributeGenerator.CreateSource(descriptor);
         }

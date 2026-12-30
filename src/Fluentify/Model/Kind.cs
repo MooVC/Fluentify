@@ -14,6 +14,11 @@
         public static readonly Kind Unspecified = new Kind();
 
         /// <summary>
+        /// Gets or sets the key, value and copy semantics of a supported dictionary.
+        /// </summary>
+        public DictionaryType Dictionary { get; set; }
+
+        /// <summary>
         /// Gets or sets the data type associated with member of the <see cref="Type"/> when the <see cref="Pattern"/>
         /// is anything other than <see cref="Pattern.Scalar"/>.
         /// </summary>

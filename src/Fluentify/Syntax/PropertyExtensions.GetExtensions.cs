@@ -62,20 +62,11 @@ namespace Fluentify.Syntax
                     .Named("Value")
                     .OfType(value));
 
-            if (property.ReplaceDescriptor is string replace)
-            {
-                methods.Add(method
-                    .Named(subject.GetExtensionDeclaration(replace))
-                    .Accepts(values)
-                    .WithBody(property.GetCollectionUpdateBody(subject, scalar, subjectGuard, replace: true)));
-            }
+            IEnumerable<Method> updates = kind.Dictionary == default
+                ? property.GetCollectionUpdates(subject, scalar, method, values, subjectGuard)
+                : property.GetDictionaryExtensions(subject, method, values, subjectGuard);
 
-            if (property.ClearDescriptor is string clear)
-            {
-                methods.Add(method
-                    .Named(subject.GetExtensionDeclaration(clear))
-                    .WithBody(property.GetCollectionUpdateBody(subject, scalar, subjectGuard, replace: false)));
-            }
+            methods.AddRange(updates);
 
             foreach (Shortcut shortcut in property.Shortcuts)
             {
@@ -157,6 +148,30 @@ namespace Fluentify.Syntax
                 .OfType(function.WithArguments(member, member));
         }
 
+        private static IEnumerable<Method> GetCollectionUpdates(
+            this Property property,
+            Subject subject,
+            Func<Property, string> scalar,
+            Method method,
+            Parameter values,
+            Snippet subjectGuard)
+        {
+            if (property.ReplaceDescriptor is string replace)
+            {
+                yield return method
+                    .Named(subject.GetExtensionDeclaration(replace))
+                    .Accepts(values)
+                    .WithBody(property.GetCollectionUpdateBody(subject, scalar, subjectGuard, replace: true));
+            }
+
+            if (property.ClearDescriptor is string clear)
+            {
+                yield return method
+                    .Named(subject.GetExtensionDeclaration(clear))
+                    .WithBody(property.GetCollectionUpdateBody(subject, scalar, subjectGuard, replace: false));
+            }
+        }
+
         private static Scopes GetScope(Subject subject, Property property)
         {
             bool isPublic = subject.Accessibility >= Accessibility.Public && property.Accessibility >= Accessibility.Public;
@@ -166,9 +181,9 @@ namespace Fluentify.Syntax
 
         private static Parameter GetValuesParameter(Kind kind, bool supportsNullableReferenceTypes)
         {
-            Symbol array = kind.Pattern == Pattern.Scalar
-                ? Symbol.Undefined
-                : $"{kind.Member.ToString(supportsNullableReferenceTypes)}[]".ToTypeSymbol();
+            string entry = kind.Dictionary?.EntryType ?? kind.Member.ToString(supportsNullableReferenceTypes);
+            bool acceptsValues = kind.Pattern != Pattern.Scalar || kind.Dictionary != default;
+            Symbol array = acceptsValues ? $"{entry}[]".ToTypeSymbol() : Symbol.Undefined;
 
             return Parameter.Undefined
                 .Named("Values")

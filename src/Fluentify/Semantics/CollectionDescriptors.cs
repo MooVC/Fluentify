@@ -1,12 +1,14 @@
 namespace Fluentify.Semantics
 {
     using System.Collections.Generic;
+    using System.Linq;
     using System.Threading;
     using Fluentify.Model;
     using Fluentify.Semantics.Shortcut;
     using Microsoft.CodeAnalysis;
     using Microsoft.CodeAnalysis.CSharp;
     using static Fluentify.Semantics.CollectionDescriptors_Resources;
+    using Descriptor = Fluentify.DescriptorAttributeGenerator;
 
     /// <summary>
     /// Validates collection operations after the subject's append methods and shortcuts are known.
@@ -21,36 +23,18 @@ namespace Fluentify.Semantics
             Compilation compilation,
             CancellationToken cancellationToken)
         {
-            if (property == default || property.Kind.Pattern == Pattern.Scalar)
-            {
-                return CollectionRequired;
-            }
-
-            bool cannotConstructFreshCollection = property.Kind.Pattern == Pattern.Collection
-                && !symbol.Type.IsBuildable(compilation, cancellationToken);
-
-            if (cannotConstructFreshCollection)
-            {
-                return ConstructorRequired;
-            }
-
-            string clear = GetName(attribute, DescriptorAttributeGenerator.Clear);
-            string replace = GetName(attribute, DescriptorAttributeGenerator.Replace);
-            string error = Validate(clear, DescriptorAttributeGenerator.Clear, members)
-                ?? Validate(replace, DescriptorAttributeGenerator.Replace, members);
+            string error = ValidateTarget(attribute, symbol, property, compilation, cancellationToken)
+                ?? ValidateNames(attribute, members);
 
             if (error != default)
             {
                 return error;
             }
 
-            if (clear != default && clear == replace)
-            {
-                return string.Format(NameConflict, clear);
-            }
-
-            property.ClearDescriptor = clear;
-            property.ReplaceDescriptor = replace;
+            property.ClearDescriptor = GetName(attribute, Descriptor.Clear);
+            property.RemoveDescriptor = GetName(attribute, Descriptor.Remove);
+            property.ReplaceDescriptor = GetName(attribute, Descriptor.Replace);
+            property.SetDescriptor = GetName(attribute, Descriptor.Set);
 
             return default;
         }
@@ -61,7 +45,7 @@ namespace Fluentify.Semantics
             {
                 if (argument.Key == option)
                 {
-                    return argument.Value.Value as string ?? string.Empty;
+                    return argument.Value.Value as string;
                 }
             }
 
@@ -75,21 +59,59 @@ namespace Fluentify.Semantics
                 && DescriptorAttributeGenerator.Pattern.IsMatch(name);
         }
 
-        private static string Validate(string name, string option, Members members)
+        private static string ValidateNames(AttributeData attribute, Members members)
         {
-            if (name == default)
+            var names = new HashSet<string>();
+
+            foreach (KeyValuePair<string, TypedConstant> argument in attribute.NamedArguments)
+            {
+                string name = argument.Value.Value as string;
+
+                if (!IsValidName(name))
+                {
+                    return string.Format(InvalidName, argument.Key);
+                }
+
+                bool parameterless = argument.Key == Descriptor.Clear;
+
+                if (!names.Add(name) || members.ConflictsWithCollectionUpdate(name, parameterless))
+                {
+                    return string.Format(NameConflict, name);
+                }
+            }
+
+            return default;
+        }
+
+        private static string ValidateTarget(
+            AttributeData attribute,
+            IPropertySymbol symbol,
+            Property property,
+            Compilation compilation,
+            CancellationToken cancellationToken)
+        {
+            if (property?.Kind.Dictionary != default)
             {
                 return default;
             }
 
-            if (!IsValidName(name))
+            bool requiresDictionary = attribute.NamedArguments.Any(argument =>
+                argument.Key == Descriptor.Set || argument.Key == Descriptor.Remove);
+
+            if (requiresDictionary)
             {
-                return string.Format(InvalidName, option);
+                return DictionaryRequired;
             }
 
-            bool replace = option == DescriptorAttributeGenerator.Replace;
+            if (property == default || property.Kind.Pattern == Pattern.Scalar)
+            {
+                return CollectionRequired;
+            }
 
-            return members.ConflictsWithCollectionUpdate(name, replace) ? string.Format(NameConflict, name) : default;
+            bool cannotConstructFreshCollection = property.Kind.Pattern == Pattern.Collection
+                && !symbol.Type.IsBuildable(compilation, cancellationToken);
+
+            return cannotConstructFreshCollection ? ConstructorRequired : default;
         }
     }
 }
