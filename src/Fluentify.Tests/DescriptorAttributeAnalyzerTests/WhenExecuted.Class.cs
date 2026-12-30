@@ -14,6 +14,341 @@ public partial class WhenExecuted
         }
 
         [Test]
+        [Arguments("Clear = \"ClearLines\"")]
+        [Arguments("Replace = \"ReplaceLines\"")]
+        [Arguments("\"WithLines\", Clear = \"ClearLines\"")]
+        [Arguments("\"Including\", Replace = \"ReplaceLines\", Clear = \"ClearLines\"")]
+        public async Task GivenACollectionDescriptorThenNoRedundantOrInvalidNameDiagnosticIsRaised(string arguments)
+        {
+            // Arrange
+            TestCode = $$"""
+                using Fluentify;
+
+                [Fluentify]
+                public sealed class Order
+                {
+                    [Descriptor({{arguments}})]
+                    public int[] Lines { get; set; }
+                }
+                """;
+
+            // Act & Assert
+            await ActAndAssertAsync();
+        }
+
+        [Test]
+        public async Task GivenANamedClearOptionThenTheDefaultAppendNameIsCheckedForDuplicates()
+        {
+            // Arrange
+            ExpectedDiagnostics.Add(GetExpectedDuplicateDescriptorRule("WithLines", "Other", "Lines", "Order", new LinePosition(8, 5)));
+
+            TestCode = """
+                using Fluentify;
+
+                [Fluentify]
+                public sealed class Order
+                {
+                    [Descriptor(Clear = "ClearLines")]
+                    public int[] Lines { get; set; }
+
+                    [Descriptor("WithLines")]
+                    public int[] Other { get; set; }
+                }
+                """;
+
+            // Act & Assert
+            await ActAndAssertAsync();
+        }
+
+        [Test]
+        [Arguments("\"Pie\", Replace = \"Pie\"")]
+        [Arguments("\"Pie\", Clear = \"Pie\"")]
+        [Arguments("Clear = \"Pie\", Replace = \"Pie\"")]
+        [Arguments("Replace = \"Pie\", Clear = \"Pie\"")]
+        [Arguments("\"Pie\", Clear = \"Pie\", Replace = \"Pie\"")]
+        [Arguments("\"Pie\", Replace = \"Pie\", Clear = \"Pie\"")]
+        public async Task GivenOverlappingCollectionNamesThenOneConflictIsReportedOnTheDescriptor(string arguments)
+        {
+            // Arrange
+            ExpectedDiagnostics.Add(GetExpectedCollectionConflict("Lines", "Pie"));
+
+            TestCode = $$"""
+                using Fluentify;
+
+                [Fluentify]
+                public sealed class Order
+                {
+                    [{|#0:Descriptor({{arguments}})|}]
+                    public int[] Lines { get; set; }
+                }
+                """;
+
+            // Act & Assert
+            await ActAndAssertAsync();
+        }
+
+        [Test]
+        public async Task GivenAnInvalidInheritedDescriptorThenTheSameDeclarationIsReportedOnlyOnce()
+        {
+            // Arrange
+            ExpectedDiagnostics.Add(GetExpectedCollectionConflict("Lines", "Pie"));
+
+            TestCode = """
+                using Fluentify;
+
+                [Fluentify]
+                public class Order
+                {
+                    [{|#0:Descriptor("Pie", Replace = "Pie", Clear = "Pie")|}]
+                    public int[] Lines { get; set; }
+                }
+
+                [Fluentify]
+                public sealed class SpecialOrder : Order
+                {
+                }
+                """;
+
+            // Act & Assert
+            await ActAndAssertAsync();
+        }
+
+        [Test]
+        public async Task GivenAnInheritedDescriptorWhenADerivedPartialTypeAddsAConflictThenTheConflictIsReported()
+        {
+            // Arrange
+            ExpectedDiagnostics.Add(GetExpectedCollectionConflict("Lines", "Reset"));
+
+            TestCode = """
+                using Fluentify;
+
+                public class Order
+                {
+                    [{|#0:Descriptor(Clear = "Reset")|}]
+                    public int[] Lines { get; set; }
+                }
+
+                [Fluentify]
+                public sealed partial class SpecialOrder : Order
+                {
+                }
+
+                public partial class SpecialOrder
+                {
+                    [Descriptor("Reset")]
+                    public int[] Extras { get; set; }
+                }
+                """;
+
+            // Act & Assert
+            await ActAndAssertAsync();
+        }
+
+        [Test]
+        [Arguments("Clear", "WithOther", true)]
+        [Arguments("Clear", "WithOther", false)]
+        [Arguments("Replace", "WithOther", true)]
+        [Arguments("Replace", "WithOther", false)]
+        [Arguments("Clear", "Reset", true)]
+        [Arguments("Clear", "Reset", false)]
+        [Arguments("Replace", "Reset", true)]
+        [Arguments("Replace", "Reset", false)]
+        public async Task GivenAnotherPropertyUsesTheNameThenTheCollectionOptionIsReportedRegardlessOfOrder(
+            string operation,
+            string name,
+            bool collectionFirst)
+        {
+            // Arrange
+            ExpectedDiagnostics.Add(GetExpectedCollectionConflict("Lines", name));
+            string collection = $$"""[{|#0:Descriptor({{operation}} = "{{name}}")|}] public int[] Lines { get; set; }""";
+            string other = name == "Reset"
+                ? """[Descriptor("Reset")] public int[] Other { get; set; }"""
+                : "public int[] Other { get; set; }";
+
+            TestCode = $$"""
+                using Fluentify;
+
+                [Fluentify]
+                public sealed class Order
+                {
+                    {{(collectionFirst ? collection : other)}}
+                    {{(collectionFirst ? other : collection)}}
+                }
+                """;
+
+            // Act & Assert
+            await ActAndAssertAsync();
+        }
+
+        [Test]
+        [Arguments("Clear", "Clear")]
+        [Arguments("Clear", "Replace")]
+        [Arguments("Replace", "Clear")]
+        [Arguments("Replace", "Replace")]
+        public async Task GivenTwoCollectionsReuseAnOperationNameThenOnlyTheSecondDescriptorIsReported(string first, string second)
+        {
+            // Arrange
+            ExpectedDiagnostics.Add(GetExpectedCollectionConflict("Second", "Reset"));
+
+            TestCode = $$"""
+                using Fluentify;
+
+                [Fluentify]
+                public sealed class Order
+                {
+                    [Descriptor({{first}} = "Reset")]
+                    public int[] First { get; set; }
+
+                    [{|#0:Descriptor({{second}} = "Reset")|}]
+                    public int[] Second { get; set; }
+                }
+                """;
+
+            // Act & Assert
+            await ActAndAssertAsync();
+        }
+
+        [Test]
+        [Arguments("Clear", "With", "public int Value { get; set; }")]
+        [Arguments("Replace", "OrderExtensions", "public int Value { get; set; }")]
+        [Arguments("Clear", "Reset", "public void Reset() { }")]
+        [Arguments("Replace", "Reset", "public void Reset(params int[] items) { }")]
+        [Arguments("Clear", "Reset", "[Shortcut(\"Reset\", 0)] public int Value { get; set; }")]
+        [Arguments("Replace", "Reset", "[Shortcut(\"Reset\", 0)] public int Value { get; set; }")]
+        public async Task GivenAReservedOrCallableNameThenTheCollectionDescriptorIsReported(string operation, string name, string member)
+        {
+            // Arrange
+            ExpectedDiagnostics.Add(GetExpectedCollectionConflict("Lines", name));
+
+            TestCode = $$"""
+                using Fluentify;
+
+                [Fluentify]
+                public sealed class Order
+                {
+                    [{|#0:Descriptor({{operation}} = "{{name}}")|}]
+                    public int[] Lines { get; set; }
+
+                    {{member}}
+                }
+                """;
+
+            // Act & Assert
+            await ActAndAssertAsync();
+        }
+
+        [Test]
+        [Arguments("Clear", "null")]
+        [Arguments("Replace", "null")]
+        [Arguments("Clear", "\"\"")]
+        [Arguments("Replace", "\"   \"")]
+        [Arguments("Clear", "\"clearLines\"")]
+        [Arguments("Replace", "\"Replace_Lines\"")]
+        public async Task GivenAnInvalidCollectionNameThenTheDiagnosticIdentifiesTheOperation(string operation, string value)
+        {
+            // Arrange
+            ExpectedDiagnostics.Add(GetExpectedInvalidCollectionDescriptorRule(
+                "Lines",
+                $"Give {operation} a method name that starts with an uppercase letter and contains only letters and digits"));
+
+            TestCode = $$"""
+                using Fluentify;
+
+                [Fluentify]
+                public sealed class Order
+                {
+                    [{|#0:Descriptor({{operation}} = {{value}})|}]
+                    public int[] Lines { get; set; }
+                }
+                """;
+
+            // Act & Assert
+            await ActAndAssertAsync();
+        }
+
+        [Test]
+        [Arguments("int Lines { get; set; }")]
+        [Arguments("int[] Lines { get; }")]
+        [Arguments("int[] Lines { get; private set; }")]
+        public async Task GivenAnUnsupportedPropertyThenTheDiagnosticRequiresAWritableCollection(string property)
+        {
+            // Arrange
+            ExpectedDiagnostics.Add(GetExpectedInvalidCollectionDescriptorRule(
+                "Lines",
+                "Use Replace and Clear on a writable collection that supports appending elements"));
+
+            TestCode = $$"""
+                using Fluentify;
+
+                [Fluentify]
+                public sealed class Order
+                {
+                    [{|#0:Descriptor(Clear = "ClearLines")|}]
+                    public {{property}}
+                }
+                """;
+
+            // Act & Assert
+            await ActAndAssertAsync();
+        }
+
+        [Test]
+        public async Task GivenAFactoryOnlyCollectionThenTheDiagnosticRequiresAConstructor()
+        {
+            // Arrange
+            ExpectedDiagnostics.Add(GetExpectedInvalidCollectionDescriptorRule(
+                "Lines",
+                "Replace and Clear require an accessible parameterless constructor for a concrete mutable collection"));
+
+            TestCode = """
+                using System.Collections.Generic;
+                using Fluentify;
+
+                [AutoInitializeWith(nameof(Shared))]
+                public sealed class Lines : List<int>
+                {
+                    private Lines() { }
+
+                    public static Lines Shared { get; } = new Lines { 1 };
+                }
+
+                [Fluentify]
+                public sealed class Order
+                {
+                    [{|#0:Descriptor(Replace = "ReplaceLines")|}]
+                    public Lines Lines { get; set; }
+                }
+                """;
+
+            // Act & Assert
+            await ActAndAssertAsync();
+        }
+
+        [Test]
+        public async Task GivenAnIgnoredCollectionThenTheOptionsAreDisregardedWithoutReservingNames()
+        {
+            // Arrange
+            ExpectedDiagnostics.Add(GetExpectedDisregardedRule("History", new LinePosition(5, 5)));
+
+            TestCode = """
+                using Fluentify;
+
+                [Fluentify]
+                public sealed class Order
+                {
+                    [Descriptor(Clear = "Reset", Replace = "Reset"), Ignore]
+                    public int[] History { get; set; }
+
+                    [Descriptor(Replace = "Reset")]
+                    public int[] Lines { get; set; }
+                }
+                """;
+
+            // Act & Assert
+            await ActAndAssertAsync();
+        }
+
+        [Test]
         [Arguments("Valid")]
         [Arguments("inValid")]
         public async Task GivenADescriptorOnASealedClassWhenFluentifyIsNotAppliedThenMissingFluentifyRuleIsRaised(string descriptor)

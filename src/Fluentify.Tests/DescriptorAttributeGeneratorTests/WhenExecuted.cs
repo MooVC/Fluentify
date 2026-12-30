@@ -22,4 +22,37 @@ public sealed class WhenExecuted
         // Act & Assert
         await ActAndAssertAsync();
     }
+
+    [Test]
+    public async Task GivenCollectionMethodNamesThenPropertiesAndParametersAcceptEitherOrBothNames()
+    {
+        // Arrange
+        TestCode = """
+            namespace Demo
+            {
+                using Fluentify;
+
+                public sealed class Order
+                {
+                    public Order([Descriptor(Clear = "ClearTags")] string[] tags)
+                    {
+                        Tags = tags;
+                    }
+
+                    [Descriptor("Including", Replace = "ReplaceLines", Clear = "ClearLines")]
+                    public string[] Lines { get; set; }
+
+                    [Descriptor(Replace = "ReplaceNotes")]
+                    public string[] Notes { get; set; }
+
+                    public string[] Tags { get; }
+                }
+            }
+            """;
+
+        Attributes.Descriptor.IsExpectedIn(TestState);
+
+        // Act & Assert
+        await ActAndAssertAsync();
+    }
 }

@@ -30,6 +30,7 @@ namespace Fluentify.Semantics.Shortcut
         private readonly Members _members;
         private readonly ParameterBinder _parameters;
         private readonly Action<Diagnostic> _reportDiagnostic;
+        private readonly Action<Location, string, string> _reportInvalidCollectionDescriptor;
         private readonly INamedTypeSymbol _subject;
         private readonly ValueBinder _values;
 
@@ -37,13 +38,15 @@ namespace Fluentify.Semantics.Shortcut
             INamedTypeSymbol subject,
             Compilation compilation,
             Action<Diagnostic> reportDiagnostic,
-            CancellationToken cancellationToken)
+            CancellationToken cancellationToken,
+            Action<Location, string, string> reportInvalidCollectionDescriptor = default)
         {
             _cancellationToken = cancellationToken;
             _compilation = compilation;
             _members = new Members(subject, compilation);
             _parameters = new ParameterBinder(compilation, cancellationToken);
             _reportDiagnostic = reportDiagnostic;
+            _reportInvalidCollectionDescriptor = reportInvalidCollectionDescriptor;
             _subject = subject;
             _values = new ValueBinder(compilation, cancellationToken);
         }
@@ -51,6 +54,7 @@ namespace Fluentify.Semantics.Shortcut
         internal void ReportUnsupportedProperty(IPropertySymbol property)
         {
             _ = ResolveForProperty(property, default);
+            ResolveCollectionDescriptors(property, default);
         }
 
         internal void Resolve(IReadOnlyList<(IPropertySymbol Symbol, Property Property)> properties)
@@ -71,19 +75,31 @@ namespace Fluentify.Semantics.Shortcut
                     property.Shortcuts = ResolveForProperty(symbol, property);
                 }
             }
+
+            // A replacement accepts params, so even a parameterless shortcut can make a call ambiguous.
+            foreach ((IPropertySymbol symbol, Property property) in properties)
+            {
+                if (!property.IsIgnored)
+                {
+                    ResolveCollectionDescriptors(symbol, property);
+                }
+            }
         }
 
-        private void Report(AttributeData attribute, DiagnosticDescriptor rule, params object[] arguments)
+        private Location GetLocation(AttributeData attribute)
         {
             SyntaxReference reference = attribute.ApplicationSyntaxReference;
 
-            Location location = reference != default && _compilation.ContainsSyntaxTree(reference.SyntaxTree)
+            return reference != default && _compilation.ContainsSyntaxTree(reference.SyntaxTree)
                 ? reference
                     .GetSyntax(_cancellationToken)
                     .GetLocation()
                 : _subject.Locations.FirstOrDefault();
+        }
 
-            _reportDiagnostic?.Invoke(Diagnostic.Create(rule, location, arguments));
+        private void Report(AttributeData attribute, DiagnosticDescriptor rule, params object[] arguments)
+        {
+            _reportDiagnostic?.Invoke(Diagnostic.Create(rule, GetLocation(attribute), arguments));
         }
 
         private IReadOnlyList<ShortcutModel> ResolveForProperty(IPropertySymbol property, Property model)
@@ -130,6 +146,23 @@ namespace Fluentify.Semantics.Shortcut
             }
 
             return binding.Shortcut;
+        }
+
+        private void ResolveCollectionDescriptors(IPropertySymbol symbol, Property property)
+        {
+            AttributeData attribute = symbol.GetDescriptorAttribute();
+
+            if (attribute == default || attribute.NamedArguments.IsEmpty)
+            {
+                return;
+            }
+
+            string error = CollectionDescriptors.Bind(attribute, symbol, property, _members, _compilation, _cancellationToken);
+
+            if (error != default)
+            {
+                _reportInvalidCollectionDescriptor?.Invoke(GetLocation(attribute), symbol.Name, error);
+            }
         }
 
         private ShortcutModel ResolveShortcut(IPropertySymbol property, Declaration declaration, Property model)

@@ -14,6 +14,41 @@ public partial class WhenExecuted
         }
 
         [Test]
+        public async Task GivenCollectionOptionsOnAPositionalParameterThenTheDefaultAppendNameIsNotRedundant()
+        {
+            // Arrange
+            TestCode = """
+                using Fluentify;
+
+                [Fluentify]
+                public sealed record Order([Descriptor(Replace = "ReplaceLines", Clear = "ClearLines")] int[] Lines);
+                """;
+
+            // Act & Assert
+            await ActAndAssertAsync();
+        }
+
+        [Test]
+        [Arguments("\"Pie\", Clear = \"Pie\"")]
+        [Arguments("\"Pie\", Replace = \"Pie\"")]
+        [Arguments("Clear = \"Pie\", Replace = \"Pie\"")]
+        public async Task GivenConflictingNamesOnAPositionalParameterThenOneConflictIsReportedOnTheDescriptor(string arguments)
+        {
+            // Arrange
+            ExpectedDiagnostics.Add(GetExpectedCollectionConflict("Lines", "Pie"));
+
+            TestCode = $$"""
+                using Fluentify;
+
+                [Fluentify]
+                public sealed record Order([{|#0:Descriptor({{arguments}})|}] int[] Lines);
+                """;
+
+            // Act & Assert
+            await ActAndAssertAsync();
+        }
+
+        [Test]
         [Arguments("Valid")]
         [Arguments("inValid")]
         public async Task GivenADescriptorOnASealedRecordWhenFluentifyIsNotAppliedThenMissingFluentifyRuleIsRaised(string descriptor)

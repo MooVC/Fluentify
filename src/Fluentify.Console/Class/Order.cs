@@ -11,7 +11,7 @@ public sealed class Order
     /// <summary>
     /// Gets the lines in the order they were added.
     /// </summary>
-    [Descriptor("Including")]
+    [Descriptor("Including", Replace = "ReplaceLines", Clear = "ClearLines")]
     [Shortcut("Including", Parameters = new[] { nameof(OrderLine.ProductCode), nameof(OrderLine.Quantity) })]
     [Shortcut("WithLine", Parameters = new[] { nameof(OrderLine.ProductCode), nameof(OrderLine.Quantity), nameof(OrderLine.Description) })]
     public ImmutableArray<OrderLine> Lines { get; init; } = [];

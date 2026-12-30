@@ -24,43 +24,38 @@
         {
             _ = property.MustNotBeNull(message: GetDescriptorPropertyRequired);
 
-            AttributeData attribute = property.GetAttribute(Name)
-                ?? property.GetAttributeFromParameter();
+            AttributeData attribute = property.GetDescriptorAttribute();
 
             if (attribute is null)
             {
                 return default;
             }
 
-            if (attribute.HasDescriptorOnConstuctorArguments(out string descriptor) || attribute.HasDescriptorOnSyntax(out descriptor))
+            if (attribute.ConstructorArguments.IsEmpty && !attribute.NamedArguments.IsEmpty)
             {
-                if (Pattern.IsMatch(descriptor))
-                {
-                    return descriptor;
-                }
-
-                if (!string.IsNullOrEmpty(descriptor))
-                {
-                    return default;
-                }
+                return property.GetDefaultDescriptor();
             }
 
-            return property.Name;
+            bool hasName = attribute.HasDescriptorOnConstructorArguments(out string descriptor)
+                || attribute.HasDescriptorOnSyntax(out descriptor);
+
+            if (!hasName || string.IsNullOrEmpty(descriptor))
+            {
+                return property.Name;
+            }
+
+            return Pattern.IsMatch(descriptor) ? descriptor : default;
         }
 
-        private static AttributeData GetAttributeFromParameter(this IPropertySymbol property)
+        internal static AttributeData GetDescriptorAttribute(this IPropertySymbol property)
         {
-            IParameterSymbol parameter = property.GetParameter();
-
-            if (parameter is null)
-            {
-                return default;
-            }
-
-            return parameter.GetAttribute(Name);
+            return property.GetAttribute(Name)
+                ?? property
+                    .GetParameter()
+                    ?.GetAttribute(Name);
         }
 
-        private static bool HasDescriptorOnConstuctorArguments(this AttributeData attribute, out string value)
+        private static bool HasDescriptorOnConstructorArguments(this AttributeData attribute, out string value)
         {
             value = string.Empty;
 
@@ -85,7 +80,7 @@
         {
             var syntax = attribute.ApplicationSyntaxReference?.GetSyntax() as AttributeSyntax;
             SeparatedSyntaxList<AttributeArgumentSyntax> arguments = syntax?.ArgumentList?.Arguments ?? default;
-            bool hasSingleArgument = arguments.Count == 1;
+            bool hasSingleArgument = arguments.Count == 1 && arguments[0].NameEquals == default;
 
             if (hasSingleArgument)
             {

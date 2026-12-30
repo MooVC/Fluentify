@@ -1,6 +1,7 @@
 ﻿namespace Fluentify
 {
     using System;
+    using System.Collections.Concurrent;
     using System.Collections.Immutable;
     using System.Linq;
     using Fluentify.Semantics;
@@ -30,6 +31,7 @@
         public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } = ImmutableArray.Create(
             DisregardedRule,
             DuplicateDescriptorRule,
+            InvalidCollectionDescriptorRule,
             MissingFluentifyRule,
             RedundantRule,
             ValidNamingRule);
@@ -65,6 +67,19 @@
             isEnabledByDefault: true,
             description: GetResourceString(nameof(DuplicateDescriptorRuleDescription)),
             helpLinkUri: GetHelpLinkUri("FLTFY13"));
+
+        /// <summary>
+        /// Gets the diagnostic for invalid or conflicting collection descriptors (FLTFY20).
+        /// </summary>
+        internal static DiagnosticDescriptor InvalidCollectionDescriptorRule { get; } = new DiagnosticDescriptor(
+            "FLTFY20",
+            GetResourceString(nameof(InvalidCollectionDescriptorRuleTitle)),
+            GetResourceString(nameof(InvalidCollectionDescriptorRuleMessageFormat)),
+            "Usage",
+            DiagnosticSeverity.Error,
+            isEnabledByDefault: true,
+            description: GetResourceString(nameof(InvalidCollectionDescriptorRuleDescription)),
+            helpLinkUri: GetHelpLinkUri("FLTFY20"));
 
         /// <summary>
         /// Gets the descriptor associated with the missing fluentify rule (FLTFY03).
@@ -136,6 +151,49 @@
             else if (IsViolatingRedundantRule(property, syntax, ref descriptor, out location, out name))
             {
                 Raise(context, RedundantRule, location, descriptor, name);
+            }
+        }
+
+        /// <inheritdoc/>
+        private protected override void RegisterActions(AnalysisContext context)
+        {
+            base.RegisterActions(context);
+            context.RegisterCompilationStartAction(RegisterCollectionAnalysis);
+        }
+
+        private static void RegisterCollectionAnalysis(CompilationStartAnalysisContext context)
+        {
+            // The same descriptor can be inherited by several Fluentify subjects in this compilation.
+            var reported = new ConcurrentDictionary<(Location Location, string Property, string Error), byte>();
+
+            context.RegisterSymbolAction(symbol => AnalyzeCollectionDescriptors(symbol, reported), SymbolKind.NamedType);
+        }
+
+        private static void AnalyzeCollectionDescriptors(
+            SymbolAnalysisContext context,
+            ConcurrentDictionary<(Location Location, string Property, string Error), byte> reported)
+        {
+            var type = (INamedTypeSymbol)context.Symbol;
+            bool hasCollectionUpdates = type.TypeKind == TypeKind.Class
+                && type.HasFluentify()
+                && HasCollectionDescriptors(type);
+
+            if (!hasCollectionUpdates)
+            {
+                return;
+            }
+
+            // Resolve once per subject so partial declarations, inherited members and shortcuts share one set of names.
+            _ = type.GetAllProperties(context.Compilation, context.CancellationToken, reportInvalidCollectionDescriptor: Report);
+
+            void Report(Location location, string property, string error)
+            {
+                if (reported.TryAdd((location, property, error), 0))
+                {
+                    var diagnostic = Diagnostic.Create(InvalidCollectionDescriptorRule, location, property, error);
+
+                    context.ReportDiagnostic(diagnostic);
+                }
             }
         }
 
@@ -224,7 +282,9 @@
 
         private static bool IsViolatingRedundantRule(ISymbol property, AttributeSyntax syntax, ref string descriptor, out Location location, out string name)
         {
-            if (property != null && IsSelfDescribing(property, ref descriptor))
+            bool specifiesCollectionUpdates = syntax.ArgumentList?.Arguments.Any(argument => argument.NameEquals != default) == true;
+
+            if (!specifiesCollectionUpdates && property != default && IsSelfDescribing(property, ref descriptor))
             {
                 location = syntax.GetLocation();
                 name = property.Name;
@@ -241,6 +301,24 @@
         private static LocalizableResourceString GetResourceString(string name)
         {
             return new LocalizableResourceString(name, ResourceManager, typeof(DescriptorAttributeAnalyzer_Resources));
+        }
+
+        private static bool HasCollectionDescriptors(INamedTypeSymbol type)
+        {
+            for (INamedTypeSymbol current = type; current != default; current = current.BaseType)
+            {
+                bool hasOptions = current
+                    .GetMembers()
+                    .OfType<IPropertySymbol>()
+                    .Any(property => property.GetDescriptorAttribute()?.NamedArguments.IsEmpty == false);
+
+                if (hasOptions)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private static bool HasDescriptor(AttributeArgumentSyntax argument, SyntaxNodeAnalysisContext context, out string descriptor)
@@ -307,7 +385,7 @@
                 return false;
             }
 
-            AttributeArgumentSyntax argument = syntax.ArgumentList.Arguments.FirstOrDefault();
+            AttributeArgumentSyntax argument = syntax.ArgumentList.Arguments.FirstOrDefault(candidate => candidate.NameEquals == default);
 
             if (argument is null)
             {

@@ -42,9 +42,14 @@
 
         internal static string CreateStringAttributeSource(string name, string property, string parameter, params AttributeTargets[] targets)
         {
+            return CreateSource(CreateStringAttributeDeclaration(name, property, parameter, targets));
+        }
+
+        internal static Class CreateStringAttributeDeclaration(string name, string property, string parameter, params AttributeTargets[] targets)
+        {
             string message = SymbolDisplay.FormatLiteral(ConstructorArgumentRequired, quote: true);
 
-            Class declaration = CreateDeclaration(name, targets)
+            return CreateDeclaration(name, targets)
                 .WithConstructors(constructor => constructor.WithBody($"{property} = string.Empty;"))
                 .WithConstructors(constructor => constructor
                     .WithParameters(argument => argument
@@ -55,8 +60,6 @@
                     .Named(property)
                     .OfType(typeof(string))
                     .WithBehaviours(accessors => accessors.WithSet(setter => setter.WithMode(Property.Methods.Setter.Modes.ReadOnly))));
-
-            return CreateSource(declaration);
         }
 
         internal static Class CreateDeclaration(string name, params AttributeTargets[] targets)

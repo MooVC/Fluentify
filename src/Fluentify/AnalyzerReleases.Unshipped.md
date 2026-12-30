@@ -8,3 +8,4 @@ FLTFY16 | Usage    | Info     | FLTFY16_NullabilityAttributeAnalyzer, [Documenta
 FLTFY17 | Usage    | Warning  | FLTFY17_IgnoredReturnValueAnalyzer, [Documentation](https://github.com/MooVC/Fluentify/blob/master/docs/rules/FLTFY17.md)
 FLTFY18 | Usage    | Error    | FLTFY18_Resolver, [Documentation](https://github.com/MooVC/Fluentify/blob/master/docs/rules/FLTFY18.md)
 FLTFY19 | Usage    | Error    | FLTFY19_Members, [Documentation](https://github.com/MooVC/Fluentify/blob/master/docs/rules/FLTFY19.md)
+FLTFY20 | Usage    | Error    | FLTFY20_DescriptorAttributeAnalyzer, [Documentation](https://github.com/MooVC/Fluentify/blob/master/docs/rules/FLTFY20.md)

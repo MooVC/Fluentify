@@ -115,6 +115,33 @@ namespace Fluentify {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Collection updates require a writable collection and distinct method names that do not conflict with other members or generated methods..
+        /// </summary>
+        internal static string InvalidCollectionDescriptorRuleDescription {
+            get {
+                return ResourceManager.GetString("InvalidCollectionDescriptorRuleDescription", _resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Cannot generate a collection update for &apos;{0}&apos;. {1}.
+        /// </summary>
+        internal static string InvalidCollectionDescriptorRuleMessageFormat {
+            get {
+                return ResourceManager.GetString("InvalidCollectionDescriptorRuleMessageFormat", _resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Provide a valid collection descriptor.
+        /// </summary>
+        internal static string InvalidCollectionDescriptorRuleTitle {
+            get {
+                return ResourceManager.GetString("InvalidCollectionDescriptorRuleTitle", _resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to The Property and its Descriptor are not considered by Fluentify because the type has not been annotated with the Fluentify attribute..
         /// </summary>
         internal static string MissingFluentifyRuleDescription {

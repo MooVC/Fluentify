@@ -59,6 +59,13 @@ namespace Fluentify.Semantics.Shortcut
             return string.Concat(names) + "Extensions";
         }
 
+        internal bool ConflictsWithCollectionUpdate(string name, bool replace)
+        {
+            return IsReserved(name)
+                || _overloads.HasUpdate(name)
+                || GetCallableMethods(name).Any(method => replace || AcceptsNoArguments(method));
+        }
+
         internal void Register(IPropertySymbol symbol, Property property)
         {
             _overloads.Register(symbol, property);

@@ -19,6 +19,14 @@ namespace Fluentify.Semantics.Shortcut
             _compilation = compilation;
         }
 
+        internal bool HasUpdate(string name)
+        {
+            return _properties.Any(entry => entry.Property.Descriptor == name
+                || entry.Property.ClearDescriptor == name
+                || entry.Property.ReplaceDescriptor == name
+                || entry.Property.Shortcuts.Any(shortcut => shortcut.Name == name));
+        }
+
         internal void Register(IPropertySymbol symbol, Property property)
         {
             _properties.Add((symbol, property));

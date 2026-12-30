@@ -22,17 +22,19 @@
         /// <param name="compilation">The <see cref="Compilation"/> used to determine if the type associated with a property allows for internal construction.</param>
         /// <param name="cancellationToken">A <see cref="CancellationToken" /> that can be used to cancel the operation.</param>
         /// <param name="reportDiagnostic">Receives diagnostics for invalid shortcuts when generating source.</param>
+        /// <param name="reportInvalidCollectionDescriptor">Receives the location, property name and reason for an invalid collection descriptor during analysis.</param>
         /// <returns>The collection of <see cref="Property"/> for each property available within <paramref name="symbol"/>.</returns>
         public static IReadOnlyList<Property> GetAllProperties(
             this INamedTypeSymbol symbol,
             Compilation compilation,
             CancellationToken cancellationToken,
-            Action<Diagnostic> reportDiagnostic = default)
+            Action<Diagnostic> reportDiagnostic = default,
+            Action<Location, string, string> reportInvalidCollectionDescriptor = default)
         {
             _ = symbol.MustNotBeNull(message: GetAllPropertiesSymbolRequired);
             _ = compilation.MustNotBeNull(message: GetAllPropertiesCompilationRequired);
 
-            var shortcuts = new Resolver(symbol, compilation, reportDiagnostic, cancellationToken);
+            var shortcuts = new Resolver(symbol, compilation, reportDiagnostic, cancellationToken, reportInvalidCollectionDescriptor);
             INamedTypeSymbol current = symbol;
             var mutable = new List<IPropertySymbol>();
 

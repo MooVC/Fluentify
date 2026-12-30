@@ -125,7 +125,7 @@ var order = new OrderDraft()
 ## Behaviour at a glance
 
 - **Updates return a new instance.** Keep the returned value or continue the chain.
-- **Collection methods append elements.** They do not replace the existing collection.
+- **Collection methods append by default.** Use `Descriptor` to opt into replacement and clearing.
 - **Nullability influences assignment guards.** Non-nullable reference assignments reject null by default; supported nullability attributes can change that behaviour.
 - **Construction rules still matter.** Supported classes need an accessible parameterless constructor. Partial records can receive a generated parameterless constructor.
 - **Business rules remain yours.** For domain objects with invariants, use a separate builder and construct the valid object in your own `Build()` method.
@@ -138,6 +138,8 @@ var order = new OrderDraft()
 - [Null assignment behaviour](#null-assignment-behavior)
 - [Auto initialization](#auto-initialization)
 - [Collections](#collection-parameterization)
+- [Replacing and clearing collections](#replacing-and-clearing-collections)
+- [Collection shortcuts](#collection-shortcuts)
 - [Named value shortcuts](#named-value-shortcuts)
 - [Custom method names](#custom-descriptors)
 - [Excluding properties](#property-exclusion)
@@ -329,6 +331,38 @@ Console.WriteLine(original.Actors.Length); // Displays 1
 Console.WriteLine(@new.Actors.Length);     // Displays 2
 ```
 
+## Replacing and clearing collections
+
+Use `Replace` and `Clear` on `[Descriptor]` to name either operation or both. The first argument still names the append method.
+
+```csharp
+using Fluentify;
+
+var original = new Order { Lines = [1] };
+var appended = original.Including(2);        // [1, 2]
+var replaced = appended.ReplaceLines(3, 4);  // [3, 4]
+var cleared = replaced.ClearLines();         // []
+
+[Fluentify]
+public sealed class Order
+{
+    [Descriptor("Including", Replace = "ReplaceLines", Clear = "ClearLines")]
+    public int[] Lines { get; init; } = [];
+}
+```
+
+Each call returns a copy. `ReplaceLines(params int[] values)` copies the supplied elements in place of the old ones. Calling `ReplaceLines()` or `ClearLines()` produces an empty collection, even when the original was null. Passing a null array to `ReplaceLines` throws `ArgumentNullException`.
+
+| Declaration on `Lines` | Append | Replace | Clear |
+|---|---|---|---|
+| No attribute | `WithLines(...)` | — | — |
+| `[Descriptor]` | `Lines(...)` | — | — |
+| `[Descriptor(Clear = "ClearLines")]` | `WithLines(...)` | — | `ClearLines()` |
+| `[Descriptor("Including", Replace = "ReplaceLines")]` | `Including(...)` | `ReplaceLines(...)` | — |
+| `[Descriptor("Including", Replace = "ReplaceLines", Clear = "ClearLines")]` | `Including(...)` | `ReplaceLines(...)` | `ClearLines()` |
+
+The same options work on positional record parameters. `[Hide]` keeps all three methods internal and `[Ignore]` suppresses them. Mutable concrete collections need an accessible parameterless constructor so each call can create a fresh instance. See [FLTFY20](docs/rules/FLTFY20.md) for invalid names and unsupported properties.
+
 ## Named value shortcuts
 
 Use `[Shortcut]` to give a common value its own parameterless method. Apply it to a writable scalar property or a positional record parameter. Each shortcut calls the usual update method, so it follows the same copy and null-check rules.
@@ -454,7 +488,7 @@ You can give the shortcut the same name as the collection update when their sign
 
 By default, Fluentify will generate an extension method for each property using the `With{Property Name}` pattern for all types, with the exception of `bool`, which defaults to the declared name of the property.
 
-The name used can be customized via the `Descriptor` attribute. When a descriptor is provided that is deemed acceptable as a method name to the compiler, it is applied to the extension method. When `[Descriptor]` is applied without a name, the property name is used as the method name.
+The name used can be customized via the `Descriptor` attribute. When a descriptor is provided that is deemed acceptable as a method name to the compiler, it is applied to the extension method. A bare `[Descriptor]` uses the property name. Specifying only `Replace` or `Clear` keeps the default append name.
 
 ### Record Type Usage
 
@@ -599,6 +633,7 @@ Rule ID                          | Category | Severity | Notes
 [FLTFY17](docs/rules/FLTFY17.md) | Usage    | Warning  | Use the result of a fluent update
 [FLTFY18](docs/rules/FLTFY18.md) | Usage    | Error    | Provide a valid shortcut name and value for a scalar property
 [FLTFY19](docs/rules/FLTFY19.md) | Usage    | Error    | Choose a unique shortcut name
+[FLTFY20](docs/rules/FLTFY20.md) | Usage    | Error    | Provide a valid collection descriptor
 
 ## Building a Service
 

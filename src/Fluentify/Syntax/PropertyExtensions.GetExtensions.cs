@@ -40,33 +40,13 @@ namespace Fluentify.Syntax
             var member = type.ToSymbol(supportsNullableReferenceTypes);
             Parameter builder = GetBuilderParameter(member);
 
-            Symbol array = kind.Pattern == Pattern.Scalar
-                ? Symbol.Undefined
-                : $"{type.ToString(supportsNullableReferenceTypes)}[]".ToTypeSymbol();
-
-            Parameter values = Parameter.Undefined
-                .Named("Values")
-                .OfType(array)
-                .WithModifier(Parameter.Modes.Params);
+            Parameter values = GetValuesParameter(kind, supportsNullableReferenceTypes);
 
             Parameter instance = Parameter.Undefined
                 .Named("Instance")
                 .OfType(member);
 
-            Parameter subjectParameter = Parameter.Undefined
-                .Named("Subject")
-                .OfType(subject.Type.ToSymbol(supportsNullableReferenceTypes))
-                .WithModifier(Parameter.Modes.This);
-
-            Scopes scope = GetScope(subject, property);
-
-            Method method = Method.Undefined
-                .Named(subject.GetExtensionDeclaration(property.Descriptor))
-                .WithExtensibility(Modifiers.Static)
-                .WithScope(property.IsHidden ? Scopes.Internal : scope)
-                .Accepts(subjectParameter)
-                .Returns(Result.Void.OfType(subjectParameter.Type));
-
+            Method method = CreateUpdateMethod(subject, property);
             var subjectGuard = Snippet.From(Configuration.Options, GetParameterNullCheck("subject", "subject"));
             var methods = new List<Method>();
 
@@ -81,6 +61,21 @@ namespace Fluentify.Syntax
                 Parameter.Undefined
                     .Named("Value")
                     .OfType(value));
+
+            if (property.ReplaceDescriptor is string replace)
+            {
+                methods.Add(method
+                    .Named(subject.GetExtensionDeclaration(replace))
+                    .Accepts(values)
+                    .WithBody(property.GetCollectionUpdateBody(subject, scalar, subjectGuard, replace: true)));
+            }
+
+            if (property.ClearDescriptor is string clear)
+            {
+                methods.Add(method
+                    .Named(subject.GetExtensionDeclaration(clear))
+                    .WithBody(property.GetCollectionUpdateBody(subject, scalar, subjectGuard, replace: false)));
+            }
 
             foreach (Shortcut shortcut in property.Shortcuts)
             {
@@ -136,6 +131,23 @@ namespace Fluentify.Syntax
             return shortcut.IsNamedValue ? method.AttributedWith(_namedValue) : method;
         }
 
+        private static Method CreateUpdateMethod(Subject subject, Property property)
+        {
+            Parameter subjectParameter = Parameter.Undefined
+                .Named("Subject")
+                .OfType(subject.Type.ToSymbol(subject.SupportsNullableReferenceTypes))
+                .WithModifier(Parameter.Modes.This);
+
+            Scopes scope = GetScope(subject, property);
+
+            return Method.Undefined
+                .Named(subject.GetExtensionDeclaration(property.Descriptor))
+                .WithExtensibility(Modifiers.Static)
+                .WithScope(property.IsHidden ? Scopes.Internal : scope)
+                .Accepts(subjectParameter)
+                .Returns(Result.Void.OfType(subjectParameter.Type));
+        }
+
         private static Parameter GetBuilderParameter(Symbol member)
         {
             Symbol function = (Name: "Func", Qualifier: "System");
@@ -150,6 +162,18 @@ namespace Fluentify.Syntax
             bool isPublic = subject.Accessibility >= Accessibility.Public && property.Accessibility >= Accessibility.Public;
 
             return isPublic ? Scopes.Public : Scopes.Internal;
+        }
+
+        private static Parameter GetValuesParameter(Kind kind, bool supportsNullableReferenceTypes)
+        {
+            Symbol array = kind.Pattern == Pattern.Scalar
+                ? Symbol.Undefined
+                : $"{kind.Member.ToString(supportsNullableReferenceTypes)}[]".ToTypeSymbol();
+
+            return Parameter.Undefined
+                .Named("Values")
+                .OfType(array)
+                .WithModifier(Parameter.Modes.Params);
         }
 
         private static bool StartsWithParameterNullGuard(string body)

@@ -33,7 +33,7 @@
 
             context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
             context.EnableConcurrentExecution();
-            context.RegisterSyntaxNodeAction(AnalyzeNode, _kind);
+            RegisterActions(context);
         }
 
         /// <summary>
@@ -75,6 +75,15 @@
         /// The <typeparamref name="TSyntax"/> matched within the <paramref name="context"/> to which the analysis is to be applied.
         /// </param>
         protected abstract void AnalyzeNode(SyntaxNodeAnalysisContext context, TSyntax syntax);
+
+        /// <summary>
+        /// Registers the syntax action and allows analyzers to add checks that require a complete symbol.
+        /// </summary>
+        /// <param name="context">The analysis context for registering actions.</param>
+        private protected virtual void RegisterActions(AnalysisContext context)
+        {
+            context.RegisterSyntaxNodeAction(AnalyzeNode, _kind);
+        }
 
         private void AnalyzeNode(SyntaxNodeAnalysisContext context)
         {

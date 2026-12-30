@@ -11,15 +11,29 @@ public abstract partial class WhenExecuted
 {
     private static readonly Type[] _generators =
     [
+        typeof(AutoInitializeWithAttributeGenerator),
         typeof(DescriptorAttributeGenerator),
         typeof(FluentifyAttributeGenerator),
         typeof(IgnoreAttributeGenerator),
+        typeof(ShortcutAttributeGenerator),
         typeof(SkipAutoInitializationAttributeGenerator),
     ];
 
     protected WhenExecuted(ReferenceAssemblies assemblies, LanguageVersion languageVersion)
         : base(assemblies, languageVersion, _generators)
     {
+    }
+
+    protected static DiagnosticResult GetExpectedCollectionConflict(string member, string name)
+    {
+        return GetExpectedInvalidCollectionDescriptorRule(member, $"Choose a distinct name. '{name}' conflicts with another member or generated method");
+    }
+
+    protected static DiagnosticResult GetExpectedInvalidCollectionDescriptorRule(string member, string reason)
+    {
+        return new DiagnosticResult(DescriptorAttributeAnalyzer.InvalidCollectionDescriptorRule)
+            .WithArguments(member, reason)
+            .WithLocation(0);
     }
 
     protected static DiagnosticResult GetExpectedDisregardedRule(string member, LinePosition position)

@@ -97,6 +97,39 @@ namespace Fluentify.Syntax
                 return string.Format(EnumerableInitializationBody, kind, InitializationValue, propertyName, Merge);
             }
 
+            internal static string GetCollectionValue(Property property, string element, bool replace)
+            {
+                Initialization initialization = property.Kind.Pattern == Pattern.Array ? _default : GetInitialization(property.Kind.Type.Name);
+
+                return initialization.GetValue(property, element, replace);
+            }
+
+            private string GetValue(Property property, string element, bool replace)
+            {
+                string type = property.Kind.Type.Name;
+
+                switch (ImmutableTypeName)
+                {
+                    case ImmutableArray:
+                    case ImmutableList:
+                        return replace ? $"{ImmutableTypeName}.CreateRange(values)" : $"{type}.Empty";
+                    case ImmutableHashSet:
+                    case ImmutableSortedSet:
+                        return replace
+                            ? $"{ImmutableTypeName}.CreateRange(subject.{property.Name}?.KeyComparer, values)"
+                            : $"subject.{property.Name}?.Clear() ?? {type}.Empty";
+                    default:
+                        return replace ? $"global::System.Linq.Enumerable.{Merge}(values)" : GetEmptySequence(element);
+                }
+            }
+
+            private string GetEmptySequence(string element)
+            {
+                return Merge == "ToList"
+                    ? $"new global::System.Collections.Generic.List<{element}>()"
+                    : $"global::System.Array.Empty<{element}>()";
+            }
+
             private string GetSubjectCheck(string propertyName)
             {
                 if (UsesDefaultCheck)

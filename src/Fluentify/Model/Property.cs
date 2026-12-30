@@ -21,6 +21,11 @@
         public Accessibility Accessibility { get; set; } = Accessibility.Public;
 
         /// <summary>
+        /// Gets or sets the optional name of the method that empties the collection.
+        /// </summary>
+        public string ClearDescriptor { get; set; }
+
+        /// <summary>
         /// Gets or sets the descriptor to use for the extensions associated with the <see cref="Property"/>.
         /// </summary>
         /// <value>
@@ -59,6 +64,11 @@
         /// The name of the property as defined within the subject.
         /// </value>
         public string Name { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the optional name of the method that replaces the collection.
+        /// </summary>
+        public string ReplaceDescriptor { get; set; }
 
         /// <summary>
         /// Gets or sets the shortcuts that update this property.

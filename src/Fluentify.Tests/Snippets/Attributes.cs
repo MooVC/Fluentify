@@ -51,6 +51,10 @@ public static class Attributes
                         Value = value ?? throw new global::System.ArgumentNullException(nameof(value), "The attribute argument must not be null.");
                     }
 
+                    public string Clear { get; set; }
+
+                    public string Replace { get; set; }
+
                     public string Value { get; }
                 }
             }

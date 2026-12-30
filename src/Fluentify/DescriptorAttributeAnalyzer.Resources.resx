@@ -135,6 +135,15 @@
   <data name="DuplicateDescriptorRuleDescription" xml:space="preserve">
     <value>Descriptor values must be unique across properties on the same type to avoid extension method name collisions.</value>
   </data>
+  <data name="InvalidCollectionDescriptorRuleDescription" xml:space="preserve">
+    <value>Collection updates require a writable collection and distinct method names that do not conflict with other members or generated methods.</value>
+  </data>
+  <data name="InvalidCollectionDescriptorRuleMessageFormat" xml:space="preserve">
+    <value>Cannot generate a collection update for '{0}'. {1}</value>
+  </data>
+  <data name="InvalidCollectionDescriptorRuleTitle" xml:space="preserve">
+    <value>Provide a valid collection descriptor</value>
+  </data>
   <data name="MissingFluentifyRuleDescription" xml:space="preserve">
     <value>The Property and its Descriptor are not considered by Fluentify because the type has not been annotated with the Fluentify attribute.</value>
   </data>
