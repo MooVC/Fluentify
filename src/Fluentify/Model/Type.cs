@@ -74,6 +74,13 @@
         /// </remarks>
         public string Name { get; set; } = string.Empty;
 
+        /// <summary>
+        /// Gets or sets a value indicating whether the builder dispatches to an instance setter at run time.
+        /// </summary>
+        public bool UsesDynamicDispatch { get; set; }
+
+        internal string BuilderArgumentCast => UsesDynamicDispatch ? string.Empty : ArgumentCast;
+
         /// <inheritdoc/>
         public override string ToString()
         {

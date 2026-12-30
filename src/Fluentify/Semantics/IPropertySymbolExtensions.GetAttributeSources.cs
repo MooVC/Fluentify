@@ -218,6 +218,11 @@ namespace Fluentify.Semantics
 
         private static bool MatchesPositionalSignature(IMethodSymbol constructor, string signature)
         {
+            if (signature.StartsWith("M:", StringComparison.Ordinal))
+            {
+                return constructor.GetDocumentationCommentId() == signature;
+            }
+
             if (InternalExtensionsGenerator.GetPositionalSignature(constructor) == signature)
             {
                 return true;
@@ -229,15 +234,42 @@ namespace Fluentify.Semantics
 
         private static IMethodSymbol[] ResolveMarkedOverloads(INamedTypeSymbol owner, IMethodSymbol[] candidates)
         {
-            IMethodSymbol[] propertyMatches = candidates
+            IMethodSymbol[] declaredMatches = candidates
+                .Where(constructor => constructor.Parameters.All(parameter => MatchesDeclaredMember(owner, parameter)))
+                .ToArray();
+
+            if (declaredMatches.Length == 1)
+            {
+                return declaredMatches;
+            }
+
+            IMethodSymbol[] matches = MatchDeconstructors(owner, declaredMatches.Length == 0 ? candidates : declaredMatches);
+
+            if (matches.Length == 1)
+            {
+                return matches;
+            }
+
+            IMethodSymbol[] propertyMatches = matches
                 .Where(HasMatchingProperties)
                 .ToArray();
 
-            if (propertyMatches.Length == 1)
-            {
-                return propertyMatches;
-            }
+            return propertyMatches.Length == 1 ? propertyMatches : matches;
+        }
 
+        private static bool MatchesDeclaredMember(INamedTypeSymbol owner, IParameterSymbol parameter)
+        {
+            ISymbol member = owner
+                .GetMembers(parameter.Name)
+                .FirstOrDefault(candidate => !candidate.IsStatic && (candidate is IPropertySymbol || candidate is IFieldSymbol));
+
+            ITypeSymbol type = (member as IPropertySymbol)?.Type ?? (member as IFieldSymbol)?.Type;
+
+            return type == default || SymbolEqualityComparer.Default.Equals(type, parameter.Type);
+        }
+
+        private static IMethodSymbol[] MatchDeconstructors(INamedTypeSymbol owner, IMethodSymbol[] candidates)
+        {
             IMethodSymbol[] deconstructors = GetDeconstructors(owner);
             IMethodSymbol[] generated = deconstructors
                 .Where(IsCompilerGenerated)

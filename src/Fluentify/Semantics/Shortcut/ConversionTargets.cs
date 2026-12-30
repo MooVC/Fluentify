@@ -44,9 +44,9 @@ namespace Fluentify.Semantics.Shortcut
                 .Aggregate((left, right) => left.Intersect<INamedTypeSymbol>(right, SymbolEqualityComparer.Default));
         }
 
-        internal IEnumerable<INamedTypeSymbol> FindSubjects(INamedTypeSymbol owner, string descriptor, CancellationToken cancellationToken)
+        internal IEnumerable<INamedTypeSymbol> FindSubjects(INamedTypeSymbol owner, (string Name, int ParameterCount) shortcut, CancellationToken cancellationToken)
         {
-            return _subjects.Find(owner, descriptor, cancellationToken);
+            return _subjects.Find(owner, shortcut, cancellationToken);
         }
 
         private static bool DeclaresConversion(INamedTypeSymbol type)

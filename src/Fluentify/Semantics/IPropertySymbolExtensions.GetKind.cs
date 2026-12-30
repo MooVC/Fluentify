@@ -63,7 +63,7 @@ namespace Fluentify.Semantics
             _ = property.MustNotBeNull(message: GetKindPropertyRequired);
             _ = compilation.MustNotBeNull(message: GetKindCompilationRequired);
 
-            return property.GetKind(compilation, cancellationToken, property.HasSkipAutoInitialization());
+            return property.GetKind(compilation, cancellationToken, property.HasSkipAutoInitialization(), property.ContainingType);
         }
 
         internal static ITypeSymbol GetElementType(this IPropertySymbol property, bool isBuildable, out Pattern pattern)
@@ -118,7 +118,12 @@ namespace Fluentify.Semantics
             return supportsNullability ? _nullableArgumentFormat : SymbolDisplayFormat.FullyQualifiedFormat;
         }
 
-        private static Kind GetKind(this IPropertySymbol property, Compilation compilation, CancellationToken cancellationToken, bool skipsAutoInitialization)
+        private static Kind GetKind(
+            this IPropertySymbol property,
+            Compilation compilation,
+            CancellationToken cancellationToken,
+            bool skipsAutoInitialization,
+            INamedTypeSymbol subject)
         {
             string initialization = string.Empty;
             bool hasInitialization = !skipsAutoInitialization
@@ -151,7 +156,7 @@ namespace Fluentify.Semantics
                 kind.Member = GetType(compilation, element, cancellationToken);
             }
 
-            property.ConfigureDictionary(compilation, kind, initialization);
+            property.ConfigureDictionary(compilation, kind, initialization, subject);
 
             return kind;
         }

@@ -54,7 +54,17 @@ namespace Fluentify.Syntax
                 return default;
             }
 
-            return primary == default ? string.Empty : InternalExtensionsGenerator.GetPositionalSignature(primary);
+            return primary == default ? string.Empty : GetConstructorSignature(primary);
+        }
+
+        private static string GetConstructorSignature(IMethodSymbol primary)
+        {
+            string names = InternalExtensionsGenerator.GetPositionalSignature(primary);
+            bool ambiguous = primary.ContainingType.InstanceConstructors
+                .Where(candidate => !SymbolEqualityComparer.Default.Equals(candidate, primary))
+                .Any(candidate => InternalExtensionsGenerator.GetPositionalSignature(candidate) == names);
+
+            return ambiguous ? primary.GetDocumentationCommentId() ?? names : names;
         }
 
         private static string GetArgument(IParameterSymbol parameter, SymbolDisplayFormat format)

@@ -7,7 +7,7 @@ namespace Fluentify.Syntax
 
     internal static partial class PropertyExtensions
     {
-        private static HashSet<string> GetReservedNames(Subject subject)
+        internal static HashSet<string> GetReservedNames(Subject subject)
         {
             IEnumerable<string> parameters = subject.Nesting
                 .SelectMany(parent => parent.Generics)

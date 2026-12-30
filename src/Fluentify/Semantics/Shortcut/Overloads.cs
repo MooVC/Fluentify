@@ -309,7 +309,7 @@ namespace Fluentify.Semantics.Shortcut
 
             if (element is ITypeParameterSymbol parameter && parameter.HasValueTypeConstraint)
             {
-                return MatchesCommonValueType(types.Skip(start), parameter, descriptor);
+                return MatchesCommonValueType(types.Skip(start), parameter, (descriptor, types.Length));
             }
 
             return types
@@ -317,7 +317,7 @@ namespace Fluentify.Semantics.Shortcut
                 .All(type => MatchesElement(type, element, checkNull));
         }
 
-        private bool MatchesCommonValueType(IEnumerable<ITypeSymbol> types, ITypeParameterSymbol parameter, string descriptor)
+        private bool MatchesCommonValueType(IEnumerable<ITypeSymbol> types, ITypeParameterSymbol parameter, (string Name, int ParameterCount) shortcut)
         {
             ITypeSymbol[] values = types.ToArray();
 
@@ -329,13 +329,13 @@ namespace Fluentify.Semantics.Shortcut
                 || _numericTargets.Any(type => MatchesTarget(_compilation.GetSpecialType(type)))
                 || GetConversionTargets(values)
                     .Any(MatchesTarget)
-                || MatchesConversionTarget(values, parameter, descriptor, MatchesTarget);
+                || MatchesConversionTarget(values, parameter, shortcut, MatchesTarget);
         }
 
         private bool MatchesConversionTarget(
             ITypeSymbol[] values,
             ITypeParameterSymbol parameter,
-            string descriptor,
+            (string Name, int ParameterCount) shortcut,
             Func<ITypeSymbol, bool> matchesTarget)
         {
             var targets = ConversionTargets.For(_compilation, _cancellationToken);
@@ -344,7 +344,7 @@ namespace Fluentify.Semantics.Shortcut
                 .FindCommon(values, (value, candidate) => CanRedirectValue(value, candidate), _cancellationToken)
                 .Any(matchesTarget)
                 || targets
-                    .FindSubjects(parameter.ContainingType, descriptor, _cancellationToken)
+                    .FindSubjects(parameter.ContainingType, shortcut, _cancellationToken)
                     .Any(subject => MatchesConstructedSubject(subject, parameter, values));
         }
 
@@ -356,9 +356,14 @@ namespace Fluentify.Semantics.Shortcut
                 ? subject.TypeArguments[item.Ordinal]
                 : item;
 
-            return target.IsValueType
-                && !target.IsRefLikeType
-                && values.All(value => CanRedirectValue(Substitute(value, Resolve), target));
+            bool CanConvert(ITypeSymbol value)
+            {
+                ITypeSymbol argument = Substitute(value, Resolve);
+
+                return CanPass(argument, target) || CanRedirectLiteral(argument, target, includeNull: false);
+            }
+
+            return target.IsValueType && !target.IsRefLikeType && values.All(CanConvert);
         }
 
         private bool MatchesElement(ITypeSymbol argument, ITypeSymbol element, bool includeNull = false)

@@ -19,6 +19,32 @@ public sealed partial class WhenShortcutsAreGenerated
         """;
 
     [Test]
+    [Arguments("int", "long")]
+    [Arguments("long", "int")]
+    public async Task GivenIndistinguishableConstructorNamesThenTheExactPositionalSignatureIsInherited(string primary, string secondary)
+    {
+        // Arrange
+        string library = $$"""
+            using Fluentify;
+
+            [Fluentify]
+            public partial record Person([Descriptor("Named")] string Name, {{primary}} Code = default)
+            {
+                private {{primary}} Code { get; init; } = Code;
+
+                public Person([Ignore] string Name, {{secondary}} Code) : this(Name, ({{primary}})Code) { }
+
+                public void Deconstruct(out string name, out {{primary}} code) => (name, code) = (Name, Code);
+
+                public void Deconstruct(out string name, out {{secondary}} code) => (name, code) = (Name, ({{secondary}})Code);
+            }
+            """;
+
+        // Act & Assert
+        await AssertInheritedNameDescriptorAsync(library);
+    }
+
+    [Test]
     [Arguments("(int X, int Y)", "(int, int)")]
     [Arguments("(int X, int Y)", "(int A, int B)")]
     [Arguments("(int X, int Y)", "System.ValueTuple<int, int>")]
@@ -95,30 +121,71 @@ public sealed partial class WhenShortcutsAreGenerated
                 {{deconstructor}}
             }
             """;
-        const string Consumer = """
+
+        // Act & Assert
+        await AssertInheritedPositionalMemberAsync(library);
+    }
+
+    [Test]
+    [Arguments("private new int Code { get; init; } = Code;", "long", "public void Deconstruct(out string name) => name = Name;")]
+    [Arguments("protected new int Code { get; init; } = Code;", "long", "public void Deconstruct(out string name, out long code) => (name, code) = (Name, Code);")]
+    [Arguments("internal new int Code { get; init; } = Code;", "long", "public void Deconstruct(out string name, out int code) => (name, code) = (Name, Code);")]
+    [Arguments("private new readonly int Code = Code;", "in long", "public void Deconstruct(out string name) => name = Name;")]
+    public async Task GivenAHiddenBasePropertyMatchingASecondaryConstructorThenDeconstructionIdentifiesThePositionalMember(
+        string member,
+        string secondary,
+        string deconstructor)
+    {
+        // Arrange
+        string library = $$"""
+            using Fluentify;
+
+            public record Parent
+            {
+                public long Code { get; init; }
+            }
+
+            [Fluentify]
+            public partial record Person([Descriptor("Named")] string Name, int Code) : Parent
+            {
+                {{member}}
+
+                public Person([Ignore] string Name, {{secondary}} Code) : this(Name, (int)Code) { }
+
+                {{deconstructor}}
+            }
+            """;
+
+        // Act & Assert
+        await AssertInheritedPositionalMemberAsync(library);
+    }
+
+    [Test]
+    [Arguments("public readonly int Code = Code;")]
+    [Arguments("public int Code { get; init; } = Code;")]
+    public async Task GivenAnExtraDeconstructorMarkedCompilerGeneratedThenItCannotOverrideTheDeclaredMember(string member)
+    {
+        // Arrange
+        string library = $$"""
+            using System.Runtime.CompilerServices;
             using Fluentify;
 
             [Fluentify]
-            public sealed partial record User(string Name) : Person(Name, 1)
+            public partial record Person([Descriptor("Named")] string Name, int Code)
             {
-                public User Update() => this.Named("Jane");
+                {{member}}
+
+                public Person([Ignore] string Name, long Code) : this(Name, (int)Code) { }
+
+                public void Deconstruct(out string name, out int code) => (name, code) = (Name, Code);
+
+                [CompilerGenerated]
+                public void Deconstruct(out string Name, out long Code) => (Name, Code) = (this.Name, this.Code);
             }
             """;
-        ImmutableArray<MetadataReference> references = await GetRecordReferencesAsync(library, LanguageVersion.CSharp10);
 
-        // Act
-        Compilation compilation = Generate("PositionalMemberMetadata", Consumer, references);
-
-        // Assert
-        INamedTypeSymbol extensions = compilation.GlobalNamespace
-            .GetTypeMembers("UserExtensions")
-            .ShouldHaveSingleItem();
-        extensions
-            .GetMembers("Named")
-            .ShouldHaveSingleItem();
-        extensions
-            .GetMembers("WithName")
-            .ShouldBeEmpty();
+        // Act & Assert
+        await AssertInheritedPositionalMemberAsync(library);
     }
 
     [Test]
@@ -204,6 +271,38 @@ public sealed partial class WhenShortcutsAreGenerated
 
         // Act & Assert
         await AssertInheritedNameDescriptorAsync(library);
+    }
+
+    [Test]
+    [Arguments("private new int Code { get; init; } = Code;")]
+    [Arguments("public new readonly int Code = Code;")]
+    public async Task GivenALegacyNameOnlyMarkerThenAnInheritedMemberCannotSelectTheSecondaryConstructor(string member)
+    {
+        // Arrange
+        string library = $$"""
+            using Fluentify;
+
+            public record Parent
+            {
+                public long Code { get; init; }
+            }
+
+            public record Person([Descriptor("Named")] string Name, int Code) : Parent
+            {
+                {{member}}
+
+                public Person([Ignore] string Name, long Code) : this(Name, (int)Code) { }
+            }
+
+            public static class PersonExtensions
+            {
+                [Fluentify.Internal.FluentUpdateAttribute(PositionalParameters = "Name,Code")]
+                public static Person Named(this Person person, string value) => person with { Name = value };
+            }
+            """;
+
+        // Act & Assert
+        await AssertInheritedPositionalMemberAsync(library);
     }
 
     [Test]
@@ -543,6 +642,30 @@ public sealed partial class WhenShortcutsAreGenerated
             .ShouldHaveSingleItem()
             .GetMembers("Named")
             .ShouldHaveSingleItem();
+    }
+
+    private static async Task AssertInheritedPositionalMemberAsync(string library)
+    {
+        const string Consumer = """
+            using Fluentify;
+
+            [Fluentify]
+            public sealed partial record User(string Name) : Person(Name, 1)
+            {
+                public User Update() => this.Named("Jane");
+            }
+            """;
+        ImmutableArray<MetadataReference> references = await GetRecordReferencesAsync(library, LanguageVersion.CSharp10);
+        Compilation compilation = Generate("PositionalMemberMetadata", Consumer, references);
+        INamedTypeSymbol extensions = compilation.GlobalNamespace
+            .GetTypeMembers("UserExtensions")
+            .ShouldHaveSingleItem();
+        extensions
+            .GetMembers("Named")
+            .ShouldHaveSingleItem();
+        extensions
+            .GetMembers("WithName")
+            .ShouldBeEmpty();
     }
 
     private static void AssertInheritedSetter(Compilation compilation)

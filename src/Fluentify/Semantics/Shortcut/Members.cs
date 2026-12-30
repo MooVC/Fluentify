@@ -40,6 +40,21 @@ namespace Fluentify.Semantics.Shortcut
             isEnabledByDefault: true,
             helpLinkUri: $"https://github.com/MooVC/Fluentify/blob/master/docs/rules/{ConflictId}.md");
 
+        internal static bool AcceptsOneArgument(IMethodSymbol method)
+        {
+            if (method.Parameters.IsEmpty)
+            {
+                return false;
+            }
+
+            RefKind kind = method.Parameters[0].RefKind;
+
+            return (kind == RefKind.None || kind == RefKind.In)
+                && method.Parameters
+                    .Skip(1)
+                    .All(parameter => parameter.IsOptional || parameter.IsParams);
+        }
+
         internal static IMethodSymbol FindExportedShortcut(INamedTypeSymbol owner, Declaration declaration)
         {
             return FindExportedUpdates(owner, declaration.Name)
@@ -169,21 +184,6 @@ namespace Fluentify.Semantics.Shortcut
         private static bool AcceptsNoArguments(IMethodSymbol method)
         {
             return method.Arity == 0 && method.Parameters.All(parameter => parameter.IsOptional || parameter.IsParams);
-        }
-
-        private static bool AcceptsOneArgument(IMethodSymbol method)
-        {
-            if (method.Parameters.IsEmpty)
-            {
-                return false;
-            }
-
-            RefKind kind = method.Parameters[0].RefKind;
-
-            return (kind == RefKind.None || kind == RefKind.In)
-                && method.Parameters
-                    .Skip(1)
-                    .All(parameter => parameter.IsOptional || parameter.IsParams);
         }
 
         private static ITypeSymbol GetSingleArgumentType(IMethodSymbol method)

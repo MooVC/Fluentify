@@ -20,7 +20,7 @@
                 ? string.Format(ScalarDelegateInitializationBody, type.Initialization)
                 : string.Format(ScalarDelegateUnbuildableBody, SymbolDisplay.FormatLiteral(ScalarDelegateInstanceRequired, quote: true));
 
-            return string.Format(ScalarDelegateMethodBody, guard, property.Name, initializer, property.Descriptor, type.ArgumentCast);
+            return string.Format(ScalarDelegateMethodBody, guard, property.Name, initializer, property.Descriptor, type.BuilderArgumentCast);
         }
     }
 }

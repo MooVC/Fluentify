@@ -6,7 +6,12 @@ namespace Fluentify.Semantics
 
     internal static partial class IPropertySymbolExtensions
     {
-        private static void ConfigureDictionary(this IPropertySymbol property, Compilation compilation, Kind kind, string initialization)
+        private static void ConfigureDictionary(
+            this IPropertySymbol property,
+            Compilation compilation,
+            Kind kind,
+            string initialization,
+            INamedTypeSymbol subject)
         {
             if (!(property.Type is INamedTypeSymbol type) || type.TypeArguments.Length != 2)
             {
@@ -18,6 +23,7 @@ namespace Fluentify.Semantics
                 return;
             }
 
+            type = ResolveDictionaryArguments(type, subject, compilation);
             SymbolDisplayFormat format = GetArgumentFormat(compilation);
 
             kind.Type.Name = type
@@ -57,6 +63,21 @@ namespace Fluentify.Semantics
                 ValueArgumentCast = GetArgumentCast(value, compilation),
                 ValueType = valueType,
             };
+        }
+
+        private static INamedTypeSymbol ResolveDictionaryArguments(INamedTypeSymbol type, INamedTypeSymbol subject, Compilation compilation)
+        {
+            if (!type.TypeArguments.Any(argument => argument.TypeKind == TypeKind.Dynamic) || !ShadowsDynamic(subject, compilation))
+            {
+                return type;
+            }
+
+            INamedTypeSymbol runtimeType = compilation.GetSpecialType(SpecialType.System_Object);
+            ITypeSymbol[] arguments = type.TypeArguments
+                .Select(argument => argument.TypeKind == TypeKind.Dynamic ? runtimeType.WithNullableAnnotation(argument.NullableAnnotation) : argument)
+                .ToArray();
+
+            return type.ConstructedFrom.Construct(arguments);
         }
 
         private static bool RequiresDictionaryValueGuard(ITypeSymbol value)

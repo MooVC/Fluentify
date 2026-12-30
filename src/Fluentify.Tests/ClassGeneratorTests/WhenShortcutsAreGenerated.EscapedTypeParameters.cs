@@ -7,6 +7,85 @@ using Microsoft.CodeAnalysis.CSharp;
 public sealed partial class WhenShortcutsAreGenerated
 {
     [Test]
+    [Arguments("dynamic, string", 1)]
+    [Arguments("string, dynamic", 2)]
+    public async Task GivenAnInheritedDictionaryThenTheActualDynamicArgumentIsDistinctFromTheTypeParameter(string arguments, int position)
+    {
+        // Arrange
+        string source = $$"""
+            using System.Collections.Generic;
+            using Fluentify;
+
+            public class Parent
+            {
+                [Descriptor(Set = "SetData", Remove = "RemoveData")]
+                public Dictionary<{{arguments}}> Data { get; set; }
+            }
+
+            [Fluentify]
+            public sealed class Settings<@dynamic> : Parent
+            {
+                public @dynamic Tag { get; set; }
+
+                public Settings<int> Update(Settings<int> settings) => settings
+                    .SetData("code", "value")
+                    .RemoveData("code")
+                    .WithTag(42);
+            }
+            """;
+
+        // Act
+        (ImmutableArray<Diagnostic> diagnostics, INamedTypeSymbol extensions) = await GenerateAsync(source, language: LanguageVersion.CSharp7_3);
+
+        // Assert
+        diagnostics.ShouldBeEmpty();
+        IMethodSymbol setter = extensions
+            .GetMembers("SetData")
+            .OfType<IMethodSymbol>()
+            .ShouldHaveSingleItem();
+        setter.Parameters[position].Type.SpecialType.ShouldBe(SpecialType.System_Object);
+        setter.TypeParameters.ShouldHaveSingleItem().Name.ShouldBe("dynamic");
+    }
+
+    [Test]
+    [Arguments("@class", "Class", "class1")]
+    [Arguments("@int", "Int", "int1")]
+    [Arguments("T", "Int", "int")]
+    [Arguments("itemValue", "Item", "item1")]
+    public async Task GivenAConflictingWithParameterThenTheUpdateUsesAnAvailableIdentifier(
+        string parameter,
+        string property,
+        string expected)
+    {
+        // Arrange
+        string source = $$"""
+            using Fluentify;
+
+            [Fluentify]
+            public sealed class Settings<{{parameter}}>
+            {
+                public {{parameter}} {{property}} { get; set; }
+            }
+
+            public static class Consumer
+            {
+                public static Settings<int> Update(Settings<int> settings) => settings.With(() => 42);
+            }
+            """;
+
+        // Act
+        (ImmutableArray<Diagnostic> diagnostics, INamedTypeSymbol extensions) = await GenerateAsync(source, language: LanguageVersion.CSharp7_3);
+
+        // Assert
+        diagnostics.ShouldBeEmpty();
+        IMethodSymbol with = extensions
+            .GetMembers("With")
+            .OfType<IMethodSymbol>()
+            .ShouldHaveSingleItem();
+        with.Parameters[1].Name.ShouldBe(expected);
+    }
+
+    [Test]
     public async Task GivenATypeParameterNamedClassThenTheDeclarationAndConstraintCompile()
     {
         // Arrange

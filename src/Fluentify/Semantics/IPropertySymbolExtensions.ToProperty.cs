@@ -21,18 +21,24 @@ namespace Fluentify.Semantics
                 .ToArray();
             bool skipsAutoInitialization = sources.Any(source => source.HasAttribute(SkipAutoInitializationAttributeGenerator.Name))
                 || SkipsAutoInitialization(property.Type);
-            Kind kind = property.GetKind(compilation, cancellationToken, skipsAutoInitialization);
+            Kind kind = property.GetKind(compilation, cancellationToken, skipsAutoInitialization, subject);
             bool isIgnored = sources.Any(source => source.HasIgnore());
             bool isHidden = !isIgnored && sources.Any(source => source.HasAttribute(HideAttributeGenerator.Name));
             AttributeData attribute = sources
                 .Select(source => source.GetAttribute(DescriptorAttributeGenerator.Name))
                 .FirstOrDefault(candidate => candidate != default);
             string descriptor = isIgnored ? default : definition.GetDescriptor(attribute);
+            descriptor = descriptor ?? definition.GetDefaultDescriptor();
+
+            if (property.Type.TypeKind == TypeKind.Dynamic)
+            {
+                ConfigureDynamic(kind.Type, subject, descriptor, compilation);
+            }
 
             return new Property
             {
                 Accessibility = property.DeclaredAccessibility,
-                Descriptor = descriptor ?? definition.GetDefaultDescriptor(),
+                Descriptor = descriptor,
                 HasCollectionOptions = attribute?.NamedArguments.IsEmpty == false,
                 IsHidden = isHidden,
                 IsIgnored = isIgnored,

@@ -22,6 +22,7 @@ public sealed partial class WhenShortcutsAreGenerated
     [Arguments("new Derived<Cell<string>>()", true)]
     [Arguments("Factory.Create(default(Cell<string>))", false)]
     [Arguments("Factory.Create(default(Cell<string>))", true)]
+    [Arguments("Factory.Create(default(Cell<string>)).Append(1)", false)]
     [Arguments("new Wrapper<Cell<string>>().Settings", false)]
     [Arguments("new Wrapper<Cell<string>>().Settings", true)]
     public async Task GivenAnIndirectlyConstructedSubjectThenTheShortcutCannotRedirectExistingAppends(string receiver, bool external)
@@ -96,6 +97,73 @@ public sealed partial class WhenShortcutsAreGenerated
         // Assert
         AssertError(diagnostics, "FLTFY19", source, AppendCellValues);
         AssertOnlyParamsAppend(extensions);
+    }
+
+    [Test]
+    [Arguments("Settings<T> where T : struct", "Settings<Cell<T>>", false)]
+    [Arguments("Settings<T> where T : struct", "Settings<Cell<T>>", true)]
+    [Arguments("Settings<TTag, T> where T : struct", "Settings<T, Cell<string>>", false)]
+    [Arguments("Settings<TTag, T> where T : struct", "Settings<T, Cell<string>>", true)]
+    [Arguments("Settings<TKey, T> where T : struct, ICell<TKey>", "Settings<T, Cell<T>>", false)]
+    [Arguments("Settings<TKey, T> where T : struct, ICell<TKey>", "Settings<T, Cell<T>>", true)]
+    public async Task GivenAGenericCallerThenKnownConversionsStillProtectTheAppend(string subject, string receiver, bool external)
+    {
+        // Arrange
+        MetadataReference? dependency = external ? await CreateCellLibraryAsync(ConvertibleCell) : default;
+        string consumer = $$"""
+            public static class Consumer
+            {
+                public static {{receiver}} Update<T>({{receiver}} settings) => settings.Append(1, true);
+            }
+            """;
+        string source = CreateCellSubject(external ? string.Empty : ConvertibleCell, consumer, subject);
+
+        // Act
+        (ImmutableArray<Diagnostic> diagnostics, INamedTypeSymbol extensions) = await GenerateAsync(
+            source,
+            language: LanguageVersion.CSharp7_3,
+            dependency: dependency);
+
+        // Assert
+        AssertError(diagnostics, "FLTFY19", source, AppendCellValues);
+        AssertOnlyParamsAppend(extensions);
+    }
+
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task GivenAConversionFromOneOpenTypeThenDifferentArgumentsCannotEachChooseTheirOwnType(bool external)
+    {
+        // Arrange
+        const string Cell = """
+            public struct Cell<U> where U : struct
+            {
+                public static implicit operator Cell<U>(U value) => default;
+            }
+            """;
+        MetadataReference? dependency = external ? await CreateCellLibraryAsync(Cell) : default;
+        const string Consumer = """
+            public static class Consumer
+            {
+                public static Settings<Cell<U>> Update<U>(Settings<Cell<U>> settings, U first, U second)
+                    where U : struct => settings
+                        .Append(first, second)
+                        .Append(1, true);
+            }
+            """;
+        string source = CreateCellSubject(external ? string.Empty : Cell, Consumer);
+
+        // Act
+        (ImmutableArray<Diagnostic> diagnostics, INamedTypeSymbol extensions) = await GenerateAsync(
+            source,
+            language: LanguageVersion.CSharp7_3,
+            dependency: dependency);
+
+        // Assert
+        diagnostics.ShouldBeEmpty();
+        extensions
+            .GetMembers("Append")
+            .Length.ShouldBe(2);
     }
 
     [Test]

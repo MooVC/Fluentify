@@ -1,10 +1,10 @@
 namespace Fluentify.Syntax
 {
-    using System;
     using System.Collections.Generic;
     using System.Linq;
     using Fluentify.Model;
     using Light.GuardClauses;
+    using Microsoft.CodeAnalysis.CSharp;
     using MooVC.Syntax;
     using MooVC.Syntax.CSharp;
     using static Fluentify.Syntax.SubjectExtensions_Resources;
@@ -25,9 +25,10 @@ namespace Fluentify.Syntax
 
             var type = subject.Type.ToSymbol(subject.SupportsNullableReferenceTypes);
             Symbol function = (Name: "Func", Qualifier: "System");
+            HashSet<string> reserved = PropertyExtensions.GetReservedNames(subject);
             (Property Property, string Name)[] properties = subject.Properties
                 .OrderBy(property => property.Name)
-                .Select(property => (Property: property, Name: ToParameterName(property.Name)))
+                .Select(property => (Property: property, Name: ReserveParameterName(property.Name, reserved)))
                 .ToArray();
 
             Parameter receiver = Parameter.Undefined
@@ -76,21 +77,27 @@ namespace Fluentify.Syntax
                 result);
         }
 
-        private static string ToParameterName(string name)
+        private static string ReserveParameterName(string property, HashSet<string> reserved)
         {
-            if (string.IsNullOrEmpty(name))
+            if (string.IsNullOrEmpty(property))
             {
-                return name;
+                return property;
             }
 
-            name = string.Concat(char.ToLowerInvariant(name[0]), name.Substring(1));
+            string name = string.Concat(char.ToLowerInvariant(property[0]), property.Substring(1));
+            string candidate = name;
+            int suffix = 1;
 
-            if (string.Equals(name, "subject", StringComparison.Ordinal))
+            while (reserved.Contains(candidate) || reserved.Contains($"@{candidate}") || reserved.Contains($"{candidate}Value"))
             {
-                return "subject1";
+                candidate = $"{name}{suffix++}";
             }
 
-            return name.IsReserved() ? string.Concat("@", name) : name;
+            _ = reserved.Add(candidate);
+            _ = reserved.Add($"{candidate}Value");
+            bool escape = candidate.IsReserved() || SyntaxFacts.GetKeywordKind(candidate) != SyntaxKind.None;
+
+            return escape ? $"@{candidate}" : candidate;
         }
     }
 }
