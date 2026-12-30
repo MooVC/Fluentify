@@ -128,9 +128,9 @@ namespace Fluentify.Syntax {
         /// <summary>
         ///   Looks up a localized string similar to {0}
         ///
-        ///instance = builder(instance);
+        ///instance = builder({2}instance);
         ///
-        ///return subject.{1}(instance);.
+        ///return subject.{1}({2}instance);.
         /// </summary>
         internal static string DelegateAndInstanceMethodBody {
             get {
@@ -280,7 +280,7 @@ namespace Fluentify.Syntax {
         /// <summary>
         ///   Looks up a localized string similar to {0}
         ///
-        ///var instance = subject.{1};
+        ///var instance = {4}subject.{1};
         ///
         ///{2}
         ///

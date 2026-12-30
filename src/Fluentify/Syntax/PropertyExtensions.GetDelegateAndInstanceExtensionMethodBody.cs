@@ -18,7 +18,7 @@
                 return default;
             }
 
-            return string.Format(DelegateAndInstanceMethodBody, GetParameterNullCheck("builder", "builder"), property.Descriptor);
+            return string.Format(DelegateAndInstanceMethodBody, GetParameterNullCheck("builder", "builder"), property.Descriptor, type.ArgumentCast);
         }
     }
 }

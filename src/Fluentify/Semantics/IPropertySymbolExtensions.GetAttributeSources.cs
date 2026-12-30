@@ -142,18 +142,11 @@ namespace Fluentify.Semantics
             }
 
             var constructor = (IMethodSymbol)parameter.ContainingSymbol.OriginalDefinition;
-            IMethodSymbol[] deconstructors = constructor.ContainingType
-                .GetMembers("Deconstruct")
-                .OfType<IMethodSymbol>()
-                .Where(method => method.ReturnsVoid && !method.IsStatic && method.Arity == 0)
-                .Where(method => method.Parameters.All(output => output.RefKind == RefKind.Out))
-                .ToArray();
-
             string signature = GetExportedPositionalSignature(constructor.ContainingType);
 
             if (signature != default)
             {
-                IMethodSymbol primary = FindMarkedConstructor(constructor.ContainingType, signature, deconstructors);
+                IMethodSymbol primary = FindMarkedConstructor(constructor.ContainingType, signature);
 
                 return SymbolEqualityComparer.Default.Equals(primary, constructor);
             }
@@ -163,6 +156,7 @@ namespace Fluentify.Semantics
                 return false;
             }
 
+            IMethodSymbol[] deconstructors = GetDeconstructors(constructor.ContainingType);
             IMethodSymbol generated = deconstructors.FirstOrDefault(IsCompilerGenerated);
 
             if (generated != default)
@@ -173,6 +167,16 @@ namespace Fluentify.Semantics
             return HasMatchingProperties(constructor)
                 && deconstructors.Any(method => MatchesDeconstructor(constructor, method, matchNames: false))
                 && HasMatchingUpdates(parameter, property);
+        }
+
+        private static IMethodSymbol[] GetDeconstructors(INamedTypeSymbol owner)
+        {
+            return owner
+                .GetMembers("Deconstruct")
+                .OfType<IMethodSymbol>()
+                .Where(method => method.ReturnsVoid && !method.IsStatic && method.Arity == 0)
+                .Where(method => method.Parameters.All(output => output.RefKind == RefKind.Out))
+                .ToArray();
         }
 
         private static string GetExportedPositionalSignature(INamedTypeSymbol owner)
@@ -187,36 +191,70 @@ namespace Fluentify.Semantics
                 .FirstOrDefault();
         }
 
-        private static IMethodSymbol FindMarkedConstructor(INamedTypeSymbol owner, string signature, IMethodSymbol[] deconstructors)
+        private static IMethodSymbol FindMarkedConstructor(INamedTypeSymbol owner, string signature)
         {
-            IMethodSymbol generated = deconstructors.FirstOrDefault(IsCompilerGenerated);
+            IMethodSymbol[] matches = owner.InstanceConstructors
+                .Where(constructor => MatchesPositionalSignature(constructor, signature))
+                .ToArray();
 
-            IMethodSymbol[] candidates = owner.InstanceConstructors
-                .Where(constructor => generated == default
-                    ? deconstructors.Any(method => MatchesDeconstructor(constructor, method, matchNames: false))
-                    : MatchesDeconstructor(constructor, generated, matchNames: true))
+            if (matches.Length <= 1)
+            {
+                return matches.FirstOrDefault();
+            }
+
+            IMethodSymbol[] overloads = ResolveMarkedOverloads(owner, matches);
+
+            if (overloads.Length == 1)
+            {
+                return overloads[0];
+            }
+
+            IMethodSymbol[] exactMatches = overloads
+                .Where(constructor => InternalExtensionsGenerator.GetPositionalSignature(constructor) == signature)
+                .ToArray();
+
+            return exactMatches.Length == 1 ? exactMatches[0] : default;
+        }
+
+        private static bool MatchesPositionalSignature(IMethodSymbol constructor, string signature)
+        {
+            if (InternalExtensionsGenerator.GetPositionalSignature(constructor) == signature)
+            {
+                return true;
+            }
+
+            return constructor.Parameters.Any(input => input.RefKind == RefKind.In)
+                && InternalExtensionsGenerator.GetPositionalSignature(constructor, includeModifiers: false) == signature;
+        }
+
+        private static IMethodSymbol[] ResolveMarkedOverloads(INamedTypeSymbol owner, IMethodSymbol[] candidates)
+        {
+            IMethodSymbol[] propertyMatches = candidates
+                .Where(HasMatchingProperties)
+                .ToArray();
+
+            if (propertyMatches.Length == 1)
+            {
+                return propertyMatches;
+            }
+
+            IMethodSymbol[] deconstructors = GetDeconstructors(owner);
+            IMethodSymbol[] generated = deconstructors
+                .Where(IsCompilerGenerated)
                 .ToArray();
 
             IMethodSymbol[] matches = candidates
-                .Where(constructor => InternalExtensionsGenerator.GetPositionalSignature(constructor) == signature)
+                .Where(constructor => generated.Any(method => MatchesDeconstructor(constructor, method, matchNames: true)))
                 .ToArray();
 
             if (matches.Length == 0)
             {
                 matches = candidates
-                    .Where(constructor => constructor.Parameters.Any(input => input.RefKind == RefKind.In))
-                    .Where(constructor => InternalExtensionsGenerator.GetPositionalSignature(constructor, includeModifiers: false) == signature)
+                    .Where(constructor => deconstructors.Any(method => MatchesDeconstructor(constructor, method, matchNames: false)))
                     .ToArray();
             }
 
-            if (matches.Length > 1)
-            {
-                matches = matches
-                    .Where(HasMatchingProperties)
-                    .ToArray();
-            }
-
-            return matches.Length == 1 ? matches[0] : default;
+            return matches.Length == 0 ? candidates : matches;
         }
 
         private static bool MatchesDeconstructor(IMethodSymbol constructor, IMethodSymbol deconstructor, bool matchNames)

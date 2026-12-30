@@ -5,6 +5,7 @@
     using Fluentify.Model;
     using Light.GuardClauses;
     using Microsoft.CodeAnalysis;
+    using Microsoft.CodeAnalysis.CSharp;
     using static Fluentify.Semantics.INamedTypeSymbolExtensions_Resources;
 
     internal static partial class INamedTypeSymbolExtensions
@@ -23,7 +24,7 @@
                 .Select(parameter => new Generic
                 {
                     Constraints = parameter.GetConstraints(),
-                    Name = parameter.Name,
+                    Name = SyntaxFacts.GetKeywordKind(parameter.Name) == SyntaxKind.None ? parameter.Name : $"@{parameter.Name}",
                 })
                 .ToArray();
         }

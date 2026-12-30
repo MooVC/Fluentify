@@ -7,7 +7,6 @@ namespace Fluentify.Semantics.Shortcut
     using System.Runtime.CompilerServices;
     using System.Threading;
     using Microsoft.CodeAnalysis;
-    using Microsoft.CodeAnalysis.CSharp.Syntax;
 
     /// <summary>
     /// Finds structs that declare implicit conversions, including closed types used as generic arguments.
@@ -17,24 +16,17 @@ namespace Fluentify.Semantics.Shortcut
         private static readonly ConditionalWeakTable<Compilation, ConversionTargets> _cache = new ConditionalWeakTable<Compilation, ConversionTargets>();
 
         private readonly ConcurrentDictionary<ITypeSymbol, INamedTypeSymbol[]> _compatible = new ConcurrentDictionary<ITypeSymbol, INamedTypeSymbol[]>(SymbolEqualityComparer.Default);
-        private readonly Compilation _compilation;
-        private readonly ILookup<(string Name, int Arity), GenericNameSyntax> _genericNames;
         private readonly INamedTypeSymbol[] _source;
+        private readonly ConstructedSubjects _subjects;
 
         private ConversionTargets(Compilation compilation, CancellationToken cancellationToken)
         {
-            _compilation = compilation;
             _source = compilation
                 .GetSymbolsWithName(_ => true, SymbolFilter.Type, cancellationToken)
                 .OfType<INamedTypeSymbol>()
                 .Where(type => !type.IsGenericType && DeclaresConversion(type))
                 .ToArray();
-            _genericNames = compilation.SyntaxTrees
-                .SelectMany(tree => tree
-                    .GetRoot(cancellationToken)
-                    .DescendantNodes()
-                    .OfType<GenericNameSyntax>())
-                .ToLookup(name => (name.Identifier.ValueText, name.Arity));
+            _subjects = new ConstructedSubjects(compilation, cancellationToken);
         }
 
         internal static ConversionTargets For(Compilation compilation, CancellationToken cancellationToken)
@@ -42,17 +34,19 @@ namespace Fluentify.Semantics.Shortcut
             return _cache.GetValue(compilation, current => new ConversionTargets(current, cancellationToken));
         }
 
-        internal IEnumerable<INamedTypeSymbol> Find(
-            ITypeParameterSymbol parameter,
+        internal IEnumerable<INamedTypeSymbol> FindCommon(
             ITypeSymbol[] values,
             Func<ITypeSymbol, ITypeSymbol, bool> canRedirect,
             CancellationToken cancellationToken)
         {
-            IEnumerable<INamedTypeSymbol> shared = values
+            return values
                 .Select(value => GetCompatibleTargets(value, canRedirect, cancellationToken))
                 .Aggregate((left, right) => left.Intersect<INamedTypeSymbol>(right, SymbolEqualityComparer.Default));
+        }
 
-            return shared.Concat(GetTypeArguments(parameter, cancellationToken));
+        internal IEnumerable<INamedTypeSymbol> FindSubjects(INamedTypeSymbol owner, string descriptor, CancellationToken cancellationToken)
+        {
+            return _subjects.Find(owner, descriptor, cancellationToken);
         }
 
         private static bool DeclaresConversion(INamedTypeSymbol type)
@@ -75,27 +69,6 @@ namespace Fluentify.Semantics.Shortcut
                     return canRedirect(source, candidate);
                 })
                 .ToArray());
-        }
-
-        private IEnumerable<INamedTypeSymbol> GetTypeArguments(ITypeParameterSymbol parameter, CancellationToken cancellationToken)
-        {
-            INamedTypeSymbol owner = parameter.ContainingType;
-
-            foreach (GenericNameSyntax name in _genericNames[(owner.Name, owner.Arity)])
-            {
-                SemanticModel model = _compilation.GetSemanticModel(name.SyntaxTree);
-                var type = model.GetSymbolInfo(name, cancellationToken).Symbol as INamedTypeSymbol;
-
-                if (!SymbolEqualityComparer.Default.Equals(type?.OriginalDefinition, owner.OriginalDefinition))
-                {
-                    continue;
-                }
-
-                if (type.TypeArguments[parameter.Ordinal] is INamedTypeSymbol target && DeclaresConversion(target))
-                {
-                    yield return target;
-                }
-            }
         }
     }
 }

@@ -19,6 +19,11 @@
         public static readonly Type Unspecified = new Type();
 
         /// <summary>
+        /// Gets or sets the cast used to bind calls with a dynamic argument at compile time.
+        /// </summary>
+        public string ArgumentCast { get; set; } = string.Empty;
+
+        /// <summary>
         /// Gets or sets a value indicating whether or not the type adheres to the new() constraint.
         /// </summary>
         /// <value>

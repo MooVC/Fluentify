@@ -20,6 +20,30 @@ public sealed class WhenGetGenericsIsCalled
     }
 
     [Test]
+    [Arguments("class", "@class")]
+    [Arguments("int", "@int")]
+    [Arguments("dynamic", "dynamic")]
+    [Arguments("unmanaged", "unmanaged")]
+    [Arguments("value", "value")]
+    public void GivenAKeywordTypeParameterThenOnlyReservedKeywordsAreEscaped(string name, string expected)
+    {
+        // Arrange
+        ITypeParameterSymbol parameter = Substitute.For<ITypeParameterSymbol>();
+        _ = parameter.Name.Returns(name);
+        _ = parameter.ConstraintTypes.Returns([]);
+        INamedTypeSymbol symbol = Substitute.For<INamedTypeSymbol>();
+        _ = symbol.TypeParameters.Returns([parameter]);
+
+        // Act
+        IReadOnlyList<Generic> generics = symbol.GetGenerics();
+
+        // Assert
+        generics
+            .ShouldHaveSingleItem()
+            .Name.ShouldBe(expected);
+    }
+
+    [Test]
     public void GivenMultipleTypeParametersThenReturnsGenericsForAll()
     {
         // Arrange

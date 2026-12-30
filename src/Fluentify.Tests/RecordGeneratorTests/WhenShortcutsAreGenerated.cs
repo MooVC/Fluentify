@@ -9,6 +9,46 @@ using Microsoft.CodeAnalysis.Emit;
 public sealed partial class WhenShortcutsAreGenerated
 {
     [Test]
+    public async Task GivenADynamicPropertyThenAllBuilderOverloadsKeepTheirPublicParameterTypes()
+    {
+        // Arrange
+        const string Source = """
+            #nullable enable
+            using Fluentify;
+
+            [Fluentify]
+            public partial record Note(dynamic Content)
+            {
+                public static Note Update() => new Note()
+                    .WithContent("text")
+                    .WithContent(value => value)
+                    .WithContent("other", value => value);
+            }
+            """;
+        ImmutableArray<MetadataReference> references = await Records.ReferenceAssemblies.ResolveAsync(LanguageNames.CSharp, CancellationToken.None);
+
+        // Act
+        Compilation generated = Generate("DynamicNotes", Source, references);
+
+        // Assert
+        IMethodSymbol[] updates = generated.GlobalNamespace
+            .GetTypeMembers("NoteExtensions")
+            .ShouldHaveSingleItem()
+            .GetMembers("WithContent")
+            .OfType<IMethodSymbol>()
+            .ToArray();
+        updates.Length.ShouldBe(3);
+        updates
+            .Count(method => method.Parameters[1].Type.TypeKind == TypeKind.Dynamic)
+            .ShouldBe(2);
+        updates
+            .Select(method => method.Parameters[^1].Type)
+            .OfType<INamedTypeSymbol>()
+            .Count(builder => builder.TypeArguments.All(argument => argument.TypeKind == TypeKind.Dynamic))
+            .ShouldBe(2);
+    }
+
+    [Test]
     public async Task GivenANullablePositionalParameterThenClearingUsesItsCustomDescriptor()
     {
         // Arrange

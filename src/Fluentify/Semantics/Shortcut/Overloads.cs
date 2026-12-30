@@ -1,5 +1,6 @@
 namespace Fluentify.Semantics.Shortcut
 {
+    using System;
     using System.Collections.Generic;
     using System.Linq;
     using System.Threading;
@@ -114,25 +115,6 @@ namespace Fluentify.Semantics.Shortcut
                 default:
                     return false;
             }
-        }
-
-        private static ITypeSymbol Substitute(ITypeSymbol type, ITypeParameterSymbol parameter, ITypeSymbol argument)
-        {
-            if (SymbolEqualityComparer.Default.Equals(type, parameter))
-            {
-                return argument;
-            }
-
-            if (!(type is INamedTypeSymbol named) || named.TypeArguments.IsEmpty)
-            {
-                return type;
-            }
-
-            ITypeSymbol[] arguments = named.TypeArguments
-                .Select(item => Substitute(item, parameter, argument))
-                .ToArray();
-
-            return named.ConstructedFrom.Construct(arguments);
         }
 
         private static bool HasBuilderSignature(ITypeSymbol type, ITypeSymbol target)
@@ -265,19 +247,20 @@ namespace Fluentify.Semantics.Shortcut
                 ?.Construct(type, type);
         }
 
-        private bool MatchesCollection(IPropertySymbol symbol, Kind kind, ITypeSymbol[] types)
+        private bool MatchesCollection(IPropertySymbol symbol, Property property, ITypeSymbol[] types)
         {
+            Kind kind = property.Kind;
             ITypeSymbol element = symbol.GetElementType(kind.Type.IsBuildable, out _);
             bool supportsBuilder = kind.Member.IsBuildable && !kind.Member.IsFrameworkType;
             bool checkNull = !supportsBuilder && kind.Dictionary == default && element.TypeKind != TypeKind.TypeParameter;
 
-            if (MatchesValues(types, element, checkNull))
+            if (MatchesValues(types, element, property.Descriptor, checkNull))
             {
                 return true;
             }
 
             return supportsBuilder
-                && (MatchesInstanceBuilder(types, element) || (CanPassBuilder(types[0], element) && MatchesValues(types, element, checkNull, start: 1)));
+                && (MatchesInstanceBuilder(types, element) || (CanPassBuilder(types[0], element) && MatchesValues(types, element, property.Descriptor, checkNull, start: 1)));
         }
 
         private bool MatchesInstanceBuilder(ITypeSymbol[] types, ITypeSymbol target)
@@ -304,14 +287,14 @@ namespace Fluentify.Semantics.Shortcut
 
             if (property.Kind.Pattern != Pattern.Scalar)
             {
-                return MatchesCollection(symbol, property.Kind, types);
+                return MatchesCollection(symbol, property, types);
             }
 
             return !property.Kind.Type.IsFrameworkType
                 && (MatchesInstanceBuilder(types, symbol.Type) || (types.Length == 1 && CanPassBuilder(types[0], symbol.Type)));
         }
 
-        private bool MatchesValues(ITypeSymbol[] types, ITypeSymbol element, bool checkNull, int start = 0)
+        private bool MatchesValues(ITypeSymbol[] types, ITypeSymbol element, string descriptor, bool checkNull, int start = 0)
         {
             if (types.Length == start + 1)
             {
@@ -326,7 +309,7 @@ namespace Fluentify.Semantics.Shortcut
 
             if (element is ITypeParameterSymbol parameter && parameter.HasValueTypeConstraint)
             {
-                return MatchesCommonValueType(types.Skip(start), parameter);
+                return MatchesCommonValueType(types.Skip(start), parameter, descriptor);
             }
 
             return types
@@ -334,7 +317,7 @@ namespace Fluentify.Semantics.Shortcut
                 .All(type => MatchesElement(type, element, checkNull));
         }
 
-        private bool MatchesCommonValueType(IEnumerable<ITypeSymbol> types, ITypeParameterSymbol parameter)
+        private bool MatchesCommonValueType(IEnumerable<ITypeSymbol> types, ITypeParameterSymbol parameter, string descriptor)
         {
             ITypeSymbol[] values = types.ToArray();
 
@@ -346,16 +329,71 @@ namespace Fluentify.Semantics.Shortcut
                 || _numericTargets.Any(type => MatchesTarget(_compilation.GetSpecialType(type)))
                 || GetConversionTargets(values)
                     .Any(MatchesTarget)
-                || ConversionTargets
-                    .For(_compilation, _cancellationToken)
-                    .Find(parameter, values, (value, candidate) => CanRedirectValue(value, candidate), _cancellationToken)
-                    .Any(MatchesTarget);
+                || MatchesConversionTarget(values, parameter, descriptor, MatchesTarget);
+        }
+
+        private bool MatchesConversionTarget(
+            ITypeSymbol[] values,
+            ITypeParameterSymbol parameter,
+            string descriptor,
+            Func<ITypeSymbol, bool> matchesTarget)
+        {
+            var targets = ConversionTargets.For(_compilation, _cancellationToken);
+
+            return targets
+                .FindCommon(values, (value, candidate) => CanRedirectValue(value, candidate), _cancellationToken)
+                .Any(matchesTarget)
+                || targets
+                    .FindSubjects(parameter.ContainingType, descriptor, _cancellationToken)
+                    .Any(subject => MatchesConstructedSubject(subject, parameter, values));
+        }
+
+        private bool MatchesConstructedSubject(INamedTypeSymbol subject, ITypeParameterSymbol parameter, ITypeSymbol[] values)
+        {
+            ITypeSymbol target = subject.TypeArguments[parameter.Ordinal];
+
+            ITypeSymbol Resolve(ITypeParameterSymbol item) => SymbolEqualityComparer.Default.Equals(item.ContainingType, subject.OriginalDefinition)
+                ? subject.TypeArguments[item.Ordinal]
+                : item;
+
+            return target.IsValueType
+                && !target.IsRefLikeType
+                && values.All(value => CanRedirectValue(Substitute(value, Resolve), target));
         }
 
         private bool MatchesElement(ITypeSymbol argument, ITypeSymbol element, bool includeNull = false)
         {
             return CanRedirectValue(argument, element, includeNull)
                 || (argument is ITypeParameterSymbol parameter && CanCloseOver(parameter, element));
+        }
+
+        private ITypeSymbol Substitute(ITypeSymbol type, ITypeParameterSymbol parameter, ITypeSymbol argument)
+        {
+            return Substitute(type, item => SymbolEqualityComparer.Default.Equals(item, parameter) ? argument : item);
+        }
+
+        private ITypeSymbol Substitute(ITypeSymbol type, Func<ITypeParameterSymbol, ITypeSymbol> resolve)
+        {
+            if (type is ITypeParameterSymbol parameter)
+            {
+                return resolve(parameter);
+            }
+
+            if (type is IArrayTypeSymbol array)
+            {
+                return _compilation.CreateArrayTypeSymbol(Substitute(array.ElementType, resolve), array.Rank);
+            }
+
+            if (!(type is INamedTypeSymbol named) || named.TypeArguments.IsEmpty)
+            {
+                return type;
+            }
+
+            ITypeSymbol[] arguments = named.TypeArguments
+                .Select(item => Substitute(item, resolve))
+                .ToArray();
+
+            return named.ConstructedFrom.Construct(arguments);
         }
     }
 }

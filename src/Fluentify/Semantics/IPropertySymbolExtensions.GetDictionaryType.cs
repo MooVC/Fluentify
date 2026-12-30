@@ -3,14 +3,9 @@ namespace Fluentify.Semantics
     using System.Linq;
     using Fluentify.Model;
     using Microsoft.CodeAnalysis;
-    using Microsoft.CodeAnalysis.CSharp;
 
     internal static partial class IPropertySymbolExtensions
     {
-        private static readonly SymbolDisplayFormat _dictionaryFormat = SymbolDisplayFormat.FullyQualifiedFormat
-            .WithMiscellaneousOptions(SymbolDisplayFormat.FullyQualifiedFormat.MiscellaneousOptions
-                | SymbolDisplayMiscellaneousOptions.IncludeNullableReferenceTypeModifier);
-
         private static void ConfigureDictionary(this IPropertySymbol property, Compilation compilation, Kind kind, string initialization)
         {
             if (!(property.Type is INamedTypeSymbol type) || type.TypeArguments.Length != 2)
@@ -23,8 +18,7 @@ namespace Fluentify.Semantics
                 return;
             }
 
-            bool supportsNullability = compilation is CSharpCompilation csharp && csharp.LanguageVersion >= LanguageVersion.CSharp8;
-            SymbolDisplayFormat format = supportsNullability ? _dictionaryFormat : SymbolDisplayFormat.FullyQualifiedFormat;
+            SymbolDisplayFormat format = GetArgumentFormat(compilation);
 
             kind.Type.Name = type
                 .WithNullableAnnotation(NullableAnnotation.NotAnnotated)
@@ -43,21 +37,6 @@ namespace Fluentify.Semantics
             }
         }
 
-        private static string GetDictionaryArgumentCast(ITypeSymbol type, SymbolDisplayFormat format, Compilation compilation)
-        {
-            if (type.TypeKind != TypeKind.Dynamic)
-            {
-                return string.Empty;
-            }
-
-            string target = compilation
-                .GetSpecialType(SpecialType.System_Object)
-                .WithNullableAnnotation(type.NullableAnnotation)
-                .ToDisplayString(format);
-
-            return $"({target})";
-        }
-
         private static DictionaryType GetDictionaryType(INamedTypeSymbol type, string name, SymbolDisplayFormat format, bool immutable, Compilation compilation)
         {
             ITypeSymbol key = type.TypeArguments[0];
@@ -71,11 +50,11 @@ namespace Fluentify.Semantics
                     ? $"global::System.Collections.Immutable.ImmutableDictionary<{keyType}, {valueType}>"
                     : name,
                 IsImmutable = immutable,
-                KeyArgumentCast = GetDictionaryArgumentCast(key, format, compilation),
+                KeyArgumentCast = GetArgumentCast(key, compilation),
                 KeyType = keyType,
                 RequiresKeyGuard = !key.IsValueType || key.IsNullable(),
                 RequiresValueGuard = RequiresDictionaryValueGuard(value),
-                ValueArgumentCast = GetDictionaryArgumentCast(value, format, compilation),
+                ValueArgumentCast = GetArgumentCast(value, compilation),
                 ValueType = valueType,
             };
         }

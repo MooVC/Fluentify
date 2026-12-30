@@ -6,6 +6,7 @@ namespace Fluentify.Semantics
     using Fluentify.Model;
     using Light.GuardClauses;
     using Microsoft.CodeAnalysis;
+    using Microsoft.CodeAnalysis.CSharp;
     using static Fluentify.Semantics.IPropertySymbolExtensions_Resources;
     using static Fluentify.SkipAutoInitializationAttributeGenerator;
     using Type = Fluentify.Model.Type;
@@ -39,6 +40,10 @@ namespace Fluentify.Semantics
             ReadOnlyCollection,
             ReadOnlyList,
         };
+
+        private static readonly SymbolDisplayFormat _nullableArgumentFormat = SymbolDisplayFormat.FullyQualifiedFormat
+            .WithMiscellaneousOptions(SymbolDisplayFormat.FullyQualifiedFormat.MiscellaneousOptions
+                | SymbolDisplayMiscellaneousOptions.IncludeNullableReferenceTypeModifier);
 
         private static readonly SymbolDisplayFormat _fullyQualifiedNonNullable = new SymbolDisplayFormat(
             globalNamespaceStyle: SymbolDisplayGlobalNamespaceStyle.Included,
@@ -91,6 +96,28 @@ namespace Fluentify.Semantics
             return default;
         }
 
+        private static string GetArgumentCast(ITypeSymbol type, Compilation compilation)
+        {
+            if (type.TypeKind != TypeKind.Dynamic)
+            {
+                return string.Empty;
+            }
+
+            string target = compilation
+                .GetSpecialType(SpecialType.System_Object)
+                .WithNullableAnnotation(type.NullableAnnotation)
+                .ToDisplayString(GetArgumentFormat(compilation));
+
+            return $"({target})";
+        }
+
+        private static SymbolDisplayFormat GetArgumentFormat(Compilation compilation)
+        {
+            bool supportsNullability = compilation is CSharpCompilation csharp && csharp.LanguageVersion >= LanguageVersion.CSharp8;
+
+            return supportsNullability ? _nullableArgumentFormat : SymbolDisplayFormat.FullyQualifiedFormat;
+        }
+
         private static Kind GetKind(this IPropertySymbol property, Compilation compilation, CancellationToken cancellationToken, bool skipsAutoInitialization)
         {
             string initialization = string.Empty;
@@ -106,6 +133,7 @@ namespace Fluentify.Semantics
                 Pattern = Pattern.Scalar,
                 Type = new Type
                 {
+                    ArgumentCast = GetArgumentCast(property.Type, compilation),
                     Initialization = GetInitialization(initialization, property.Type),
                     IsBuildable = isBuildable,
                     IsFrameworkType = isOnlyNonGenericCollection || property.Type.IsFrameworkType(),

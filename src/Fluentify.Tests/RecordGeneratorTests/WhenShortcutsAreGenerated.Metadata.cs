@@ -19,6 +19,56 @@ public sealed partial class WhenShortcutsAreGenerated
         """;
 
     [Test]
+    [Arguments("(int X, int Y)", "(int, int)")]
+    [Arguments("(int X, int Y)", "(int A, int B)")]
+    [Arguments("(int X, int Y)", "System.ValueTuple<int, int>")]
+    [Arguments("(int X, int Y)[]", "(int, int)[]")]
+    [Arguments("object", "dynamic")]
+    [Arguments("dynamic", "object")]
+    public async Task GivenEquivalentDeconstructionTypesThenTheExportedSignatureIdentifiesThePositionalDescriptor(string input, string output)
+    {
+        // Arrange
+        string library = $$"""
+            using Fluentify;
+
+            [Fluentify]
+            public partial record Person([Descriptor("Named")] string Name, {{input}} Info = default)
+            {
+                public void Deconstruct(out string name, out {{output}} info)
+                {
+                    name = Name;
+                    info = Info;
+                }
+            }
+            """;
+
+        // Act & Assert
+        await AssertInheritedNameDescriptorAsync(library);
+    }
+
+    [Test]
+    [Arguments("public void Deconstruct(out string name) => name = Name;")]
+    [Arguments("public void Deconstruct(out string name, out int age) => (name, age) = (Name, 1);")]
+    public async Task GivenADeconstructorMarkedCompilerGeneratedThenItCannotOverrideTheExportedSignature(string deconstructor)
+    {
+        // Arrange
+        string library = $$"""
+            using System.Runtime.CompilerServices;
+            using Fluentify;
+
+            [Fluentify]
+            public partial record Person([Descriptor("Named")] string Name)
+            {
+                [CompilerGenerated]
+                {{deconstructor}}
+            }
+            """;
+
+        // Act & Assert
+        await AssertInheritedNameDescriptorAsync(library);
+    }
+
+    [Test]
     [Arguments("public readonly int Code = Code;", false)]
     [Arguments("private int Code { get; init; } = Code;", false)]
     [Arguments("protected int Code { get; init; } = Code;", false)]

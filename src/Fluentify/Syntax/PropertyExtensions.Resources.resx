@@ -161,9 +161,9 @@ foreach (var element in values)
   <data name="DelegateAndInstanceMethodBody" xml:space="preserve">
     <value>{0}
 
-instance = builder(instance);
+instance = builder({2}instance);
 
-return subject.{1}(instance);</value>
+return subject.{1}({2}instance);</value>
   </data>
   <data name="DelegateAndValuesMethodBody" xml:space="preserve">
     <value>{0}
@@ -235,7 +235,7 @@ if ({2})
   <data name="ScalarDelegateMethodBody" xml:space="preserve">
     <value>{0}
 
-var instance = subject.{1};
+var instance = {4}subject.{1};
 
 {2}
 

@@ -44,7 +44,7 @@ namespace Fluentify.Syntax
                 return string.Empty;
             }
 
-            return GetParameterNullCheck(expression, parameterName);
+            return GetParameterNullCheck(property.Kind.Type.ArgumentCast + expression, parameterName);
         }
 
         /// <summary>

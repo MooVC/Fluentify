@@ -59,7 +59,7 @@ namespace Fluentify.Syntax
 
         private static string GetArgument(IParameterSymbol parameter, SymbolDisplayFormat format)
         {
-            string type = parameter.Type.ToDisplayString(format);
+            string type = parameter.Type.TypeKind == TypeKind.Dynamic ? "object" : parameter.Type.ToDisplayString(format);
 
             if (!parameter.HasExplicitDefaultValue || parameter.ExplicitDefaultValue is null)
             {
