@@ -217,6 +217,41 @@ public sealed class WhenADescriptorIsInvalid
     }
 
     [Test]
+    [Arguments("Name", "public class Name<T> { }")]
+    [Arguments("get_Other", "public string Other { get; set; }")]
+    public async Task GivenANonHidingMemberThenTheInheritedSetterCallStillBlocksCapitalization(string property, string member)
+    {
+        // Arrange
+        string source = $$"""
+            using Fluentify;
+
+            [Fluentify]
+            public class Person
+            {
+                [Descriptor({|FLTFY04:"named"|})]
+                public string {{property}} { get; set; }
+            }
+
+            [Fluentify]
+            public class User : Person
+            {
+                {{member}}
+
+                public User Change() => this.With{{property}}("Sam");
+            }
+            """;
+        var test = new CodeFixTest<DescriptorAttributeAnalyzer>
+        {
+            TestCode = source,
+            FixedCode = source,
+            NumberOfIncrementalIterations = 0,
+        };
+
+        // Act & Assert
+        await test.RunAsync();
+    }
+
+    [Test]
     [Arguments("", "WithName")]
     [Arguments("[Descriptor(\"Named\")]", "Named")]
     public async Task GivenAHiddenBasePropertyThenTheDerivedSetterDoesNotBlockCapitalization(string attribute, string setter)

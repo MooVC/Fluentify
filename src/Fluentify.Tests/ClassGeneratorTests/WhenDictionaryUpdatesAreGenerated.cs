@@ -8,6 +8,81 @@ using static Fluentify.ClassGeneratorTests.CollectionUpdateTests;
 public sealed class WhenDictionaryUpdatesAreGenerated
 {
     [Test]
+    [Arguments("Generic.Dictionary", "@dynamic", "string", 1)]
+    [Arguments("Generic.Dictionary", "string", "@dynamic", 2)]
+    [Arguments("Immutable.IImmutableDictionary", "@dynamic", "string", 1)]
+    [Arguments("Immutable.IImmutableDictionary", "string", "@dynamic", 2)]
+    public async Task GivenATypeParameterNamedDynamicThenUpdatesPreserveItsType(string dictionary, string key, string value, int position)
+    {
+        // Arrange
+        string source = $$"""
+            using System.Collections.Generic;
+            using Fluentify;
+
+            [Fluentify]
+            public sealed class Settings<@dynamic>
+                where @dynamic : class
+            {
+                [Descriptor(Set = "Store", Remove = "Forget", Replace = "ReplaceHeaders")]
+                public System.Collections.{{dictionary}}<{{key}}, {{value}}> Headers { get; set; }
+            }
+
+            public static class Consumer
+            {
+                public static Settings<string> Update(Settings<string> settings) => settings
+                    .ReplaceHeaders(new KeyValuePair<string, string>("A", "one"))
+                    .Store("B", "two")
+                    .Forget("A");
+            }
+            """;
+
+        // Act
+        (ImmutableArray<Diagnostic> diagnostics, INamedTypeSymbol extensions) = await GenerateAsync(Records.ReferenceAssemblies, source);
+
+        // Assert
+        diagnostics.ShouldBeEmpty();
+        IMethodSymbol store = extensions
+            .GetMembers("Store")
+            .OfType<IMethodSymbol>()
+            .ShouldHaveSingleItem();
+        store.Parameters[position].Type.TypeKind.ShouldBe(TypeKind.TypeParameter);
+    }
+
+    [Test]
+    [Arguments("Generic.Dictionary")]
+    [Arguments("Immutable.IImmutableDictionary")]
+    public async Task GivenDynamicKeysAndValuesThenTheGuardsAreStaticallyBound(string dictionary)
+    {
+        // Arrange
+        string source = $$"""
+            using Fluentify;
+
+            [Fluentify]
+            public sealed class Settings
+            {
+                [Descriptor(Set = "Store", Remove = "Forget", Replace = "ReplaceHeaders")]
+                public System.Collections.{{dictionary}}<dynamic, dynamic> Headers { get; set; }
+            }
+            """;
+
+        // Act
+        (ImmutableArray<Diagnostic> diagnostics, INamedTypeSymbol extensions) = await GenerateAsync(Records.ReferenceAssemblies, source);
+
+        // Assert
+        diagnostics.ShouldBeEmpty();
+        IMethodSymbol store = extensions
+            .GetMembers("Store")
+            .OfType<IMethodSymbol>()
+            .ShouldHaveSingleItem();
+        string declaration = (await store.DeclaringSyntaxReferences
+            .Single()
+            .GetSyntaxAsync())
+            .ToString();
+        declaration.ShouldContain("ThrowIfNull((object)key, \"key\")");
+        declaration.ShouldContain("ThrowIfNull((object)value, \"value\")");
+    }
+
+    [Test]
     [Arguments("class")]
     [Arguments("System.IDisposable")]
     public async Task GivenANonNullableTypeConstraintThenTheDictionaryValueIsGuarded(string constraint)

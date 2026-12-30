@@ -1,6 +1,7 @@
 ﻿namespace Fluentify
 {
     using System;
+    using System.Linq;
     using System.Text;
     using Light.GuardClauses;
     using Microsoft.CodeAnalysis;
@@ -30,6 +31,12 @@
             _ = context.MustNotBeDefault(message: InitializeContextRequired);
 
             context.RegisterPostInitializationOutput(Generate);
+        }
+
+        internal static string GetPositionalSignature(IMethodSymbol constructor, bool includeModifiers = true)
+        {
+            return string.Join(",", constructor.Parameters.Select(parameter =>
+                includeModifiers && parameter.RefKind != RefKind.None ? $"{parameter.RefKind} {parameter.Name}" : parameter.Name));
         }
 
         private static string CreateSource()

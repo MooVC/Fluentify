@@ -27,7 +27,7 @@
 
 The specified descriptor matches the name Fluentify would generate if you removed the attribute. A derived record can intentionally use the default name to override a different inherited descriptor or clear inherited collection options. In that case the attribute is needed.
 
-Fluentify also keeps an explicit descriptor on an extensible generic type when a derived type could change the default setter name. For example, `Parent<T>.Value` normally generates `WithValue`, while `Child : Parent<bool>` would use `Value` without the explicit descriptor.
+Fluentify also keeps an explicit descriptor on an extensible generic type when a derived type could change the default setter name. For example, `Parent<T>.Value` normally generates `WithValue`, while `Child : Parent<bool>` would use `Value` without the explicit descriptor. If `T` must implement `System.IDisposable`, `bool` is excluded and the default name stays `WithValue`. In that case the descriptor can be removed.
 
 ## Rule Description
 

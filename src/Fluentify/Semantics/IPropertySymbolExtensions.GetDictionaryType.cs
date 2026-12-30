@@ -30,7 +30,7 @@ namespace Fluentify.Semantics
                 .WithNullableAnnotation(NullableAnnotation.NotAnnotated)
                 .ToDisplayString(format);
 
-            kind.Dictionary = GetDictionaryType(type, kind.Type.Name, format, immutable);
+            kind.Dictionary = GetDictionaryType(type, kind.Type.Name, format, immutable, compilation);
 
             if (kind.Pattern == Pattern.Collection)
             {
@@ -43,7 +43,22 @@ namespace Fluentify.Semantics
             }
         }
 
-        private static DictionaryType GetDictionaryType(INamedTypeSymbol type, string name, SymbolDisplayFormat format, bool immutable)
+        private static string GetDictionaryArgumentCast(ITypeSymbol type, SymbolDisplayFormat format, Compilation compilation)
+        {
+            if (type.TypeKind != TypeKind.Dynamic)
+            {
+                return string.Empty;
+            }
+
+            string target = compilation
+                .GetSpecialType(SpecialType.System_Object)
+                .WithNullableAnnotation(type.NullableAnnotation)
+                .ToDisplayString(format);
+
+            return $"({target})";
+        }
+
+        private static DictionaryType GetDictionaryType(INamedTypeSymbol type, string name, SymbolDisplayFormat format, bool immutable, Compilation compilation)
         {
             ITypeSymbol key = type.TypeArguments[0];
             ITypeSymbol value = type.TypeArguments[1];
@@ -56,9 +71,11 @@ namespace Fluentify.Semantics
                     ? $"global::System.Collections.Immutable.ImmutableDictionary<{keyType}, {valueType}>"
                     : name,
                 IsImmutable = immutable,
+                KeyArgumentCast = GetDictionaryArgumentCast(key, format, compilation),
                 KeyType = keyType,
                 RequiresKeyGuard = !key.IsValueType || key.IsNullable(),
                 RequiresValueGuard = RequiresDictionaryValueGuard(value),
+                ValueArgumentCast = GetDictionaryArgumentCast(value, format, compilation),
                 ValueType = valueType,
             };
         }

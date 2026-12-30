@@ -9,6 +9,7 @@ namespace Fluentify
     using Fluentify.Semantics;
     using Fluentify.Syntax;
     using Microsoft.CodeAnalysis;
+    using Microsoft.CodeAnalysis.CSharp;
     using Microsoft.CodeAnalysis.CSharp.Syntax;
     using Microsoft.CodeAnalysis.Diagnostics;
     using static Fluentify.DescriptorAttributeAnalyzer_Resources;
@@ -146,7 +147,7 @@ namespace Fluentify
             {
                 Raise(context, DisregardedRule, location, name);
             }
-            else if (IsViolatingRedundantRule(property, syntax, context.CancellationToken, ref descriptor))
+            else if (IsViolatingRedundantRule(context, property, syntax, ref descriptor))
             {
                 Raise(context, RedundantRule, syntax.GetLocation(), descriptor, property.Name);
             }
@@ -250,9 +251,9 @@ namespace Fluentify
         }
 
         private static bool IsViolatingRedundantRule(
+            SyntaxNodeAnalysisContext context,
             ISymbol member,
             AttributeSyntax syntax,
-            CancellationToken cancellationToken,
             ref string descriptor)
         {
             bool specifiesCollectionUpdates = syntax.ArgumentList?.Arguments.Any(argument => argument.NameEquals != default) == true;
@@ -262,30 +263,30 @@ namespace Fluentify
                 return false;
             }
 
-            return CanRemoveDescriptor(member, syntax, descriptor, cancellationToken);
+            return CanRemoveDescriptor(context, member, syntax, descriptor);
         }
 
-        private static bool CanRemoveDescriptor(ISymbol member, AttributeSyntax syntax, string descriptor, CancellationToken cancellationToken)
+        private static bool CanRemoveDescriptor(SyntaxNodeAnalysisContext context, ISymbol member, AttributeSyntax syntax, string descriptor)
         {
             INamedTypeSymbol subject = member.ContainingType;
             IPropertySymbol property = member as IPropertySymbol ?? subject
                 .GetVisibleProperties()
                 .FirstOrDefault(candidate => candidate.Name == member.Name);
 
-            if (property == default || (!subject.IsSealed && CanSpecializeAsBoolean(property.Type)))
+            if (property == default || (!subject.IsSealed && CanSpecializeAsBoolean(property.Type, context.Compilation)))
             {
                 return false;
             }
 
             AttributeData fallback = property
-                .GetAttributeSources(subject, cancellationToken)
+                .GetAttributeSources(subject, context.CancellationToken)
                 .Select(source => source.GetAttribute(Name))
                 .FirstOrDefault(attribute => attribute != default && !IsSameAttribute(attribute, syntax));
 
             return fallback == default || (fallback.NamedArguments.IsEmpty && property.GetDescriptor(fallback) == descriptor);
         }
 
-        private static bool CanSpecializeAsBoolean(ITypeSymbol type)
+        private static bool CanSpecializeAsBoolean(ITypeSymbol type, Compilation compilation)
         {
             var named = type as INamedTypeSymbol;
 
@@ -294,7 +295,33 @@ namespace Fluentify
                 type = named.TypeArguments[0];
             }
 
-            return type is ITypeParameterSymbol parameter && !parameter.IsReferenceType;
+            if (!(type is ITypeParameterSymbol parameter) || parameter.IsReferenceType)
+            {
+                return false;
+            }
+
+            INamedTypeSymbol boolean = compilation.GetSpecialType(SpecialType.System_Boolean);
+
+            return parameter.ConstraintTypes.All(constraint => AllowsBoolean(constraint, boolean, compilation));
+        }
+
+        private static bool AllowsBoolean(ITypeSymbol constraint, INamedTypeSymbol boolean, Compilation compilation)
+        {
+            if (constraint.TypeKind == TypeKind.TypeParameter || constraint.TypeKind == TypeKind.Error)
+            {
+                return true;
+            }
+
+            bool isOpenInterface = constraint is INamedTypeSymbol named
+                && named.TypeKind == TypeKind.Interface
+                && named.TypeArguments.Any(argument => argument.TypeKind == TypeKind.TypeParameter);
+
+            if (isOpenInterface)
+            {
+                return boolean.AllInterfaces.Any(contract => SymbolEqualityComparer.Default.Equals(contract.OriginalDefinition, constraint.OriginalDefinition));
+            }
+
+            return compilation.ClassifyConversion(boolean, constraint).IsImplicit;
         }
 
         private static bool IsSameAttribute(AttributeData attribute, AttributeSyntax syntax)

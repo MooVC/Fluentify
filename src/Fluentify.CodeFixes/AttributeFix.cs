@@ -228,6 +228,11 @@ internal static class AttributeFix
             && attribute.ConstructorArguments[0].Value as string == value;
     }
 
+    private static bool CanHideProperty(ISymbol member)
+    {
+        return member.CanBeReferencedByName && member is not INamedTypeSymbol { Arity: > 0 };
+    }
+
     private static bool IsAccessibleFromExtensions(ISymbol member, IAssemblySymbol assembly)
     {
         if (member.DeclaredAccessibility == Accessibility.Public)
@@ -254,6 +259,7 @@ internal static class AttributeFix
 
             hidden |= type
                 .GetMembers(memberName)
+                .Where(CanHideProperty)
                 .Any(member => IsAccessibleFromExtensions(member, derived.ContainingAssembly));
         }
 

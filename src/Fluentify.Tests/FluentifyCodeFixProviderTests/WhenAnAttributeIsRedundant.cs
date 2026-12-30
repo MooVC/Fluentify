@@ -149,6 +149,9 @@ public sealed class WhenAnAttributeIsRedundant
 
     [Test]
     [Arguments("T", "bool", "")]
+    [Arguments("T", "bool", "where T : System.IComparable<T>")]
+    [Arguments("T", "bool", "where T : System.IEquatable<bool>")]
+    [Arguments("T", "bool", "where T : struct, System.IConvertible")]
     [Arguments("T?", "bool?", "where T : struct")]
     public async Task GivenABooleanSpecializationThenTheInheritedDescriptorIsPreserved(string type, string specialized, string constraint)
     {
@@ -179,6 +182,10 @@ public sealed class WhenAnAttributeIsRedundant
     [Test]
     [Arguments("sealed", "")]
     [Arguments("", "where T : class")]
+    [Arguments("", "where T : System.IDisposable")]
+    [Arguments("", "where T : struct, System.Enum")]
+    [Arguments("", "where T : System.IComparable<int>")]
+    [Arguments("", "where T : System.Collections.Generic.IEnumerable<T>")]
     public async Task GivenAStableGenericDefaultThenTheRedundantDescriptorCanBeRemoved(string modifier, string constraint)
     {
         // Arrange

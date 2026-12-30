@@ -126,7 +126,44 @@ public sealed class WhenExtensionsAreGenerated
     }
 
     [Test]
+    [Arguments("Name", "public class Name<T> { }")]
+    [Arguments("get_Other", "public string Other { get; set; }")]
+    [Arguments("set_Other", "public string Other { get; set; }")]
+    public async Task GivenANestedGenericTypeOrAnAccessorThenTheInheritedSetterRemainsAvailable(string property, string member)
+    {
+        // Arrange
+        string source = $$"""
+            using Fluentify;
+
+            public class Person
+            {
+                [Descriptor("Named")]
+                public string {{property}} { get; set; }
+            }
+
+            [Fluentify]
+            public class Settings : Person
+            {
+                {{member}}
+
+                public Settings Update() => this.Named("Jane");
+            }
+            """;
+
+        // Act
+        (INamedTypeSymbol extensions, ImmutableArray<Diagnostic> diagnostics) = await GenerateAsync(source);
+
+        // Assert
+        diagnostics.ShouldBeEmpty();
+        extensions
+            .GetMembers("Named")
+            .ShouldHaveSingleItem();
+    }
+
+    [Test]
     [Arguments("public new string Name() => base.Name;")]
+    [Arguments("public new string Name<T>() => base.Name;")]
+    [Arguments("public new class Name { }")]
     [Arguments("public new string Name;")]
     [Arguments("internal new string Name => base.Name;")]
     public async Task GivenAnAccessibleMemberHidingAPropertyThenNoBaseSetterIsGenerated(string member)

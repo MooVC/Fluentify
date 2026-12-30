@@ -20,14 +20,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Fixed
 
-- Collection shortcuts report `FLTFY19` when they would redirect an existing call or make it ambiguous, including calls with generic types, integer literals and null.
-- Fluentify generates extensions once per partial type and skips writable base properties hidden by accessible members. Private and protected members no longer suppress accessible base setters.
+- Collection shortcuts report `FLTFY19` when they would redirect an existing call or make it ambiguous. The checks cover integer literals, null and multiple arguments that convert to a common generic element type.
+- Fluentify generates extensions once per partial type and skips writable base properties hidden by accessible members. Private and protected members, property accessors and nested generic types no longer suppress accessible base setters.
 - Inherited record parameters honor nullability and `[SkipAutoInitialization]`. A custom `Deconstruct` overload no longer causes Fluentify to inherit a secondary constructor's descriptor from a referenced record.
-- Dictionary append and replacement validate the keys and values of each entry. Immutable dictionary setters retain the supplied value even when it compares equal to the old one. Dictionary updates accept nullable generic values and bind dynamic keys and values without runtime overload resolution.
+- Dictionary append and replacement validate the keys and values of each entry. Immutable dictionary setters retain the supplied value even when it compares equal to the old one. Dictionary updates accept nullable generic values and distinguish `dynamic` keys and values from type parameters named `@dynamic`.
 - Appending to a `HashSet<T>` or `SortedSet<T>` preserves its comparer.
 - Derived records honor positional descriptors across assemblies. Descriptor checks now include inherited and default names, and preserve explicit overrides during code fixes.
 - Mutable dictionaries without collection options keep the existing append overload for calls with `default` or `null`. Dictionary updates and typed collection shortcuts avoid collisions between generated argument names and generic parameters.
-- Code fixes preserve existing record constructors, avoid conflicting descriptor names and produce a valid discard assignment in the IDE. The capitalization fix is withheld when renaming a generated setter would affect existing callers in the solution. Redundant descriptor checks preserve property overrides and names that depend on generic type arguments.
+- Code fixes preserve existing record constructors, avoid conflicting descriptor names and produce a valid discard assignment in the IDE. The capitalization fix is withheld when renaming a generated setter would affect existing callers in the solution. `FLTFY07` preserves property overrides and names that depend on generic type arguments. It still offers to remove redundant descriptors when constraints rule out `bool`.
 
 # [4.1.0] - 2026-12-29
 

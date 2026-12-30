@@ -37,19 +37,24 @@ namespace Fluentify.Syntax
 
         private static string GetPositionalParameters(INamedTypeSymbol type)
         {
-            bool hasCustomDeconstruction = type.IsRecord && type
-                .GetMembers("Deconstruct")
-                .OfType<IMethodSymbol>()
-                .Any(method => !method.IsImplicitlyDeclared);
-
-            if (!hasCustomDeconstruction)
+            if (!type.IsRecord)
             {
                 return default;
             }
 
             IMethodSymbol primary = GetPrimaryConstructor(type);
+            bool hasModifiers = primary != default && primary.Parameters.Any(parameter => parameter.RefKind != RefKind.None);
+            bool hasCustomDeconstruction = type
+                .GetMembers("Deconstruct")
+                .OfType<IMethodSymbol>()
+                .Any(method => !method.IsImplicitlyDeclared);
 
-            return primary == default ? string.Empty : string.Join(",", primary.Parameters.Select(parameter => parameter.Name));
+            if (!hasCustomDeconstruction && !hasModifiers)
+            {
+                return default;
+            }
+
+            return primary == default ? string.Empty : InternalExtensionsGenerator.GetPositionalSignature(primary);
         }
 
         private static string GetArgument(IParameterSymbol parameter, SymbolDisplayFormat format)

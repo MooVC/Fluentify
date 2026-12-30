@@ -57,6 +57,113 @@ public sealed partial class WhenShortcutsAreGenerated
     [Arguments("Descriptor(\"Rename\")")]
     [Arguments("Hide")]
     [Arguments("Ignore")]
+    public async Task GivenASecondaryInParameterWithThePositionalNameThenItsAttributesAreIgnored(string attribute)
+    {
+        // Arrange
+        string library = $$"""
+            using Fluentify;
+
+            [Fluentify]
+            public partial record Person(string Name)
+            {
+                public Person([{{attribute}}] in string Name) : this(Name) { }
+
+                public void Deconstruct(out string name) => name = Name;
+            }
+            """;
+        ImmutableArray<MetadataReference> references = await GetRecordReferencesAsync(library);
+
+        // Act
+        Compilation compilation = Generate("ByReferenceMetadata", InheritedConsumer, references);
+
+        // Assert
+        AssertInheritedSetter(compilation);
+    }
+
+    [Test]
+    [Arguments("")]
+    [Arguments("public void Deconstruct(out string name) => name = Name;")]
+    public async Task GivenAPositionalInParameterThenTheByValueOverloadDoesNotOverrideItsDescriptor(string deconstructor)
+    {
+        // Arrange
+        string library = $$"""
+            using Fluentify;
+
+            [Fluentify]
+            public partial record Person([Descriptor("Named")] in string Name)
+            {
+                public Person([Ignore] string Name) : this(in Name) { }
+
+                {{deconstructor}}
+            }
+            """;
+
+        // Act & Assert
+        await AssertInheritedNameDescriptorAsync(library);
+    }
+
+    [Test]
+    public async Task GivenALegacyNameOnlyMarkerThenAnUnambiguousInParameterStillSuppliesItsDescriptor()
+    {
+        // Arrange
+        const string Library = """
+            using Fluentify;
+
+            public record Person([Descriptor("Named")] in string Name)
+            {
+                public void Deconstruct(out string name) => name = Name;
+            }
+
+            public static class PersonExtensions
+            {
+                [Fluentify.Internal.FluentUpdateAttribute(PositionalParameters = "Name")]
+                public static Person Named(this Person person, string value) => person with { Name = value };
+            }
+            """;
+
+        // Act & Assert
+        await AssertInheritedNameDescriptorAsync(Library);
+    }
+
+    [Test]
+    [Arguments("")]
+    [Arguments("public void Deconstruct(out T name) => name = Name;")]
+    public async Task GivenConstructorTypesThatCoincideAfterSpecializationThenOnlyThePositionalAttributesAreInherited(string deconstructor)
+    {
+        // Arrange
+        string library = $$"""
+            using Fluentify;
+
+            [Fluentify]
+            public partial record Person<T>(T Name)
+            {
+                public Person([Ignore] string Name) : this((T)(object)Name) { }
+
+                {{deconstructor}}
+            }
+            """;
+        const string Consumer = """
+            using Fluentify;
+
+            [Fluentify]
+            public sealed partial record User(string Name) : Person<string>(Name)
+            {
+                public User Update() => this.WithName("Jane");
+            }
+            """;
+        ImmutableArray<MetadataReference> references = await GetRecordReferencesAsync(library);
+
+        // Act
+        Compilation compilation = Generate("SpecializedMetadata", Consumer, references);
+
+        // Assert
+        AssertInheritedSetter(compilation);
+    }
+
+    [Test]
+    [Arguments("Descriptor(\"Rename\")")]
+    [Arguments("Hide")]
+    [Arguments("Ignore")]
     public async Task GivenAReferencedNonPositionalRecordThenMatchingDeconstructionDoesNotMakeAConstructorPositional(string attribute)
     {
         // Arrange
@@ -265,26 +372,9 @@ public sealed partial class WhenShortcutsAreGenerated
                 {{deconstructor}}
             }
             """;
-        const string Consumer = """
-            using Fluentify;
 
-            [Fluentify]
-            public sealed partial record User(string Name) : Person(Name)
-            {
-                public User Update() => this.Named("Jane");
-            }
-            """;
-        ImmutableArray<MetadataReference> references = await GetRecordReferencesAsync(library);
-
-        // Act
-        Compilation compilation = Generate("PositionalMetadata", Consumer, references);
-
-        // Assert
-        compilation.GlobalNamespace
-            .GetTypeMembers("UserExtensions")
-            .ShouldHaveSingleItem()
-            .GetMembers("Named")
-            .ShouldHaveSingleItem();
+        // Act & Assert
+        await AssertInheritedNameDescriptorAsync(library);
     }
 
     [Test]
@@ -328,6 +418,27 @@ public sealed partial class WhenShortcutsAreGenerated
         declaration
             .ToString()
             .ShouldContain("Named(");
+    }
+
+    private static async Task AssertInheritedNameDescriptorAsync(string library)
+    {
+        const string Consumer = """
+            using Fluentify;
+
+            [Fluentify]
+            public sealed partial record User(string Name) : Person(Name)
+            {
+                public User Update() => this.Named("Jane");
+            }
+            """;
+        ImmutableArray<MetadataReference> references = await GetRecordReferencesAsync(library);
+        Compilation compilation = Generate("PositionalMetadata", Consumer, references);
+
+        compilation.GlobalNamespace
+            .GetTypeMembers("UserExtensions")
+            .ShouldHaveSingleItem()
+            .GetMembers("Named")
+            .ShouldHaveSingleItem();
     }
 
     private static void AssertInheritedSetter(Compilation compilation)

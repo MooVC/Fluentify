@@ -29,7 +29,9 @@ Avoid names used by generic type parameters, the generated extension class and t
 
 Collection shortcuts can share a method name when their ordered parameter types differ. Changing only the parameter names leaves the signature unchanged. Choose a separate name if an existing update already accepts those arguments, including through implicit conversions or a `params` parameter. For example, a shortcut accepting `string` could redirect a call that previously appended to `params object[]`.
 
-Check closed generic types and literal arguments as well. A shortcut taking `int` can intercept `Append(1)` when `Append` already accepts `params byte[]`. A shortcut taking `int?` can make `Append(null)` ambiguous when the existing setter accepts `string`.
+Consider the types callers can substitute for a generic parameter. For example, when `T` is `int`, `Append(params T[] items)` accepts a `short` and a `char` together. A shortcut named `Append(short quantity, char grade)` would take over that call. Give the shortcut a distinct name such as `AddLine`.
+
+Check literal arguments as well. A shortcut taking `int` can intercept `Append(1)` when `Append` already accepts `params byte[]`. A shortcut taking `int?` can make `Append(null)` ambiguous when the existing setter accepts `string`.
 
 A delegate with the same signature as a generated builder can make lambda calls ambiguous. Use a distinct shortcut name in this case and when multiple applicable instance overloads prevent C# from considering the extension method.
 

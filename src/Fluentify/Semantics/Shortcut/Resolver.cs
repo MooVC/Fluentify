@@ -43,7 +43,7 @@ namespace Fluentify.Semantics.Shortcut
         {
             _cancellationToken = cancellationToken;
             _compilation = compilation;
-            _members = new Members(subject, compilation);
+            _members = new Members(subject, compilation, cancellationToken);
             _parameters = new ParameterBinder(compilation, cancellationToken);
             _reportDiagnostic = reportDiagnostic;
             _reportInvalidCollectionDescriptor = reportInvalidCollectionDescriptor;

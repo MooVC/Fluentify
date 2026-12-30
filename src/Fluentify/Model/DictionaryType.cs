@@ -29,6 +29,11 @@ namespace Fluentify.Model
         public bool IsImmutable { get; set; }
 
         /// <summary>
+        /// Gets or sets the cast that keeps calls with a dynamic key statically bound.
+        /// </summary>
+        public string KeyArgumentCast { get; set; }
+
+        /// <summary>
         /// Gets or sets the type of the key parameter.
         /// </summary>
         public string KeyType { get; set; }
@@ -42,6 +47,11 @@ namespace Fluentify.Model
         /// Gets or sets a value indicating whether a value requires a runtime null check.
         /// </summary>
         public bool RequiresValueGuard { get; set; }
+
+        /// <summary>
+        /// Gets or sets the cast that keeps calls with a dynamic value statically bound.
+        /// </summary>
+        public string ValueArgumentCast { get; set; }
 
         /// <summary>
         /// Gets or sets the type of the value parameter.

@@ -3,6 +3,7 @@ namespace Fluentify.Semantics.Shortcut
     using System;
     using System.Collections.Generic;
     using System.Linq;
+    using System.Threading;
     using Fluentify.Model;
     using Microsoft.CodeAnalysis;
     using Microsoft.CodeAnalysis.CSharp;
@@ -23,10 +24,10 @@ namespace Fluentify.Semantics.Shortcut
         private readonly HashSet<string> _parameterlessCalls = new HashSet<string>(StringComparer.Ordinal);
         private readonly INamedTypeSymbol _subject;
 
-        internal Members(INamedTypeSymbol subject, Compilation compilation)
+        internal Members(INamedTypeSymbol subject, Compilation compilation, CancellationToken cancellationToken)
         {
             _compilation = compilation;
-            _overloads = new Overloads(compilation);
+            _overloads = new Overloads(compilation, cancellationToken);
             _subject = subject;
         }
 

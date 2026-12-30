@@ -141,9 +141,15 @@ namespace Fluentify.Semantics
                     (reference.GetSyntax(cancellationToken) as ParameterSyntax)?.Parent?.Parent is RecordDeclarationSyntax);
             }
 
-            var constructor = (IMethodSymbol)parameter.ContainingSymbol;
+            var constructor = (IMethodSymbol)parameter.ContainingSymbol.OriginalDefinition;
+            string signature = GetExportedPositionalSignature(constructor.ContainingType);
 
-            IMethodSymbol[] deconstructors = parameter.ContainingType
+            if (signature != default)
+            {
+                return MatchesPositionalSignature(constructor, signature);
+            }
+
+            IMethodSymbol[] deconstructors = constructor.ContainingType
                 .GetMembers("Deconstruct")
                 .OfType<IMethodSymbol>()
                 .Where(method => method.ReturnsVoid && !method.IsStatic && method.Arity == 0)
@@ -157,36 +163,40 @@ namespace Fluentify.Semantics
                 return MatchesDeconstructor(constructor, generated, matchNames: true);
             }
 
-            return MatchesCustomDeconstructor(constructor, deconstructors, parameter, property);
+            return HasMatchingProperties(constructor)
+                && deconstructors.Any(method => MatchesDeconstructor(constructor, method, matchNames: false))
+                && HasMatchingUpdates(parameter, property);
         }
 
-        private static bool MatchesCustomDeconstructor(
-            IMethodSymbol constructor,
-            IEnumerable<IMethodSymbol> deconstructors,
-            IParameterSymbol parameter,
-            IPropertySymbol property)
+        private static string GetExportedPositionalSignature(INamedTypeSymbol owner)
         {
-            if (!HasMatchingProperties(constructor))
-            {
-                return false;
-            }
-
-            string positionalParameters = Members
-                .FindExportedUpdates(parameter.ContainingType)
+            return Members
+                .FindExportedUpdates(owner)
                 .SelectMany(method => method.GetAttributes())
                 .Where(attribute => attribute.AttributeClass?.ToDisplayString() == "Fluentify.Internal.FluentUpdateAttribute")
                 .SelectMany(attribute => attribute.NamedArguments)
                 .Where(argument => argument.Key == InternalExtensionsGenerator.PositionalParameters)
                 .Select(argument => argument.Value.Value as string)
                 .FirstOrDefault();
+        }
 
-            if (positionalParameters != default)
+        private static bool MatchesPositionalSignature(IMethodSymbol constructor, string signature)
+        {
+            if (!HasMatchingProperties(constructor))
             {
-                return positionalParameters == string.Join(",", constructor.Parameters.Select(input => input.Name));
+                return false;
             }
 
-            return deconstructors.Any(method => MatchesDeconstructor(constructor, method, matchNames: false))
-                && HasMatchingUpdates(parameter, property);
+            if (InternalExtensionsGenerator.GetPositionalSignature(constructor) == signature)
+            {
+                return true;
+            }
+
+            bool matchesLegacyNames = constructor.Parameters.Any(input => input.RefKind == RefKind.In)
+                && InternalExtensionsGenerator.GetPositionalSignature(constructor, includeModifiers: false) == signature;
+
+            return matchesLegacyNames && !constructor.ContainingType.InstanceConstructors
+                .Any(other => InternalExtensionsGenerator.GetPositionalSignature(other) == signature && HasMatchingProperties(other));
         }
 
         private static bool MatchesDeconstructor(IMethodSymbol constructor, IMethodSymbol deconstructor, bool matchNames)

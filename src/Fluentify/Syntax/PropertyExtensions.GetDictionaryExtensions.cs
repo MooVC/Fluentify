@@ -203,15 +203,15 @@ namespace Fluentify.Syntax
                 Current = ParameterName.Available(reserved, "current");
                 Discard = reserved.Contains("_") ? string.Empty : "_ = ";
                 Entry = ParameterName.Available(reserved, "entry");
-                EntryKeyArgument = GetStaticArgument(dictionary.KeyType, $"{Entry}.Key");
-                EntryValueArgument = GetStaticArgument(dictionary.ValueType, $"{Entry}.Value");
+                EntryKeyArgument = $"{dictionary.KeyArgumentCast}{Entry}.Key";
+                EntryValueArgument = $"{dictionary.ValueArgumentCast}{Entry}.Value";
                 Key = ParameterName.Available(reserved, "key");
-                KeyArgument = GetStaticArgument(dictionary.KeyType, Key);
+                KeyArgument = $"{dictionary.KeyArgumentCast}{Key}";
                 StoredKey = ParameterName.Available(reserved, "storedKey");
-                StoredKeyArgument = GetStaticArgument(dictionary.KeyType, StoredKey);
+                StoredKeyArgument = $"{dictionary.KeyArgumentCast}{StoredKey}";
                 Updated = ParameterName.Available(reserved, "updated");
                 Value = value;
-                ValueArgument = GetStaticArgument(dictionary.ValueType, Value);
+                ValueArgument = $"{dictionary.ValueArgumentCast}{Value}";
                 Values = ParameterName.Available(reserved, "values");
             }
 
@@ -240,24 +240,6 @@ namespace Fluentify.Syntax
             internal string ValueArgument { get; }
 
             internal string Values { get; }
-
-            private static string GetStaticArgument(string type, string expression)
-            {
-                switch (type)
-                {
-                    case "dynamic":
-
-                        return $"(object){expression}";
-
-                    case "dynamic?":
-
-                        return $"(object?){expression}";
-
-                    default:
-
-                        return expression;
-                }
-            }
         }
     }
 }

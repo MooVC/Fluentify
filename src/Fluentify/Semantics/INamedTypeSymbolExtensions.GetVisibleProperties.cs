@@ -26,16 +26,21 @@ namespace Fluentify.Semantics
 
                 foreach (ISymbol member in members)
                 {
-                    if (!(member is IPropertySymbol property))
-                    {
-                        _ = hidden.Add(member.Name);
-                    }
-                    else
+                    if (member is IPropertySymbol property)
                     {
                         yield return property;
                     }
+                    else if (CanHideProperty(member))
+                    {
+                        _ = hidden.Add(member.Name);
+                    }
                 }
             }
+        }
+
+        private static bool CanHideProperty(ISymbol member)
+        {
+            return member.CanBeReferencedByName && (!(member is INamedTypeSymbol nested) || nested.Arity == 0);
         }
 
         private static bool IsAccessibleFromExtensions(ISymbol member, IAssemblySymbol assembly)
