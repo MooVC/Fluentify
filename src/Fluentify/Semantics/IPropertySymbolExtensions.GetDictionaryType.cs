@@ -28,6 +28,7 @@ namespace Fluentify.Semantics
             kind.Type.Name = type
                 .WithNullableAnnotation(NullableAnnotation.NotAnnotated)
                 .ToDisplayString(format);
+
             kind.Dictionary = GetDictionaryType(type, kind.Type.Name, format, immutable);
 
             if (kind.Pattern == Pattern.Collection)

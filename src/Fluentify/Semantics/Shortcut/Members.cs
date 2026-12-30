@@ -41,11 +41,21 @@ namespace Fluentify.Semantics.Shortcut
 
         internal static IMethodSymbol FindExportedShortcut(INamedTypeSymbol owner, Declaration declaration)
         {
+            return FindExportedUpdates(owner, declaration.Name)
+                .FirstOrDefault(method => IsExportedShortcut(method, declaration));
+        }
+
+        internal static IEnumerable<IMethodSymbol> FindExportedUpdates(INamedTypeSymbol owner, string name)
+        {
             return owner.ContainingNamespace
                 .GetTypeMembers(GetExtensionClassName(owner))
-                .SelectMany(type => type.GetMembers(declaration.Name))
+                .SelectMany(type => type.GetMembers(name))
                 .OfType<IMethodSymbol>()
-                .FirstOrDefault(method => IsExportedShortcut(method, owner, declaration));
+                .Where(method => method.IsExtensionMethod && !method.Parameters.IsEmpty)
+                .Where(method => SymbolEqualityComparer.Default.Equals(method.Parameters[0].Type.OriginalDefinition, owner.OriginalDefinition))
+                .Where(method => method
+                    .GetAttributes()
+                    .Any(attribute => attribute.AttributeClass?.ToDisplayString() == "Fluentify.Internal.FluentUpdateAttribute"));
         }
 
         internal static string GetExtensionClassName(INamedTypeSymbol subject)
@@ -92,7 +102,11 @@ namespace Fluentify.Semantics.Shortcut
             if (!property.Kind.Type.IsFrameworkType)
             {
                 _ = _builderCalls.Add(property.Descriptor);
-                _configurationTargets[property.Name] = symbol;
+
+                if (!property.SkipsAutoInitialization)
+                {
+                    _configurationTargets[property.Name] = symbol;
+                }
             }
         }
 
@@ -180,7 +194,7 @@ namespace Fluentify.Semantics.Shortcut
                 : first.Type;
         }
 
-        private static bool IsExportedShortcut(IMethodSymbol method, INamedTypeSymbol owner, Declaration declaration)
+        private static bool IsExportedShortcut(IMethodSymbol method, Declaration declaration)
         {
             bool hasBuilder = declaration.SpecifiesConfigure;
             int parameterCount = hasBuilder ? 2 : 1;
@@ -190,13 +204,8 @@ namespace Fluentify.Semantics.Shortcut
                 parameterCount = declaration.Parameters.Length + 1;
             }
 
-            return method.IsExtensionMethod
-                && method.Parameters.Length == parameterCount
-                && (!hasBuilder || method.Parameters[1].Name == "builder")
-                && SymbolEqualityComparer.Default.Equals(method.Parameters[0].Type.OriginalDefinition, owner.OriginalDefinition)
-                && method
-                    .GetAttributes()
-                    .Any(attribute => attribute.AttributeClass?.ToDisplayString() == "Fluentify.Internal.FluentUpdateAttribute");
+            return method.Parameters.Length == parameterCount
+                && (!hasBuilder || method.Parameters[1].Name == "builder");
         }
 
         private bool AcceptsBuilderLambda(ITypeSymbol target, ITypeSymbol parameter)
@@ -257,7 +266,6 @@ namespace Fluentify.Semantics.Shortcut
         private bool CanConfigure(IPropertySymbol target)
         {
             return !target.Type.IsValueType
-                && !target.HasSkipAutoInitialization()
                 && target.GetMethod is IMethodSymbol getter
                 && _compilation.IsSymbolAccessibleWithin(getter, _compilation.Assembly);
         }

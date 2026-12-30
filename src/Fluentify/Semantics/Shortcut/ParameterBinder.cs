@@ -103,7 +103,7 @@ namespace Fluentify.Semantics.Shortcut
                 && model.Kind.Pattern != Pattern.Scalar
                 && model.Kind.Member.IsBuildable
                 && !model.Kind.Member.IsFrameworkType
-                && !property.HasSkipAutoInitialization();
+                && !model.SkipsAutoInitialization;
 
             if (!supportsBuilder)
             {

@@ -1,5 +1,6 @@
 namespace Fluentify.Semantics
 {
+    using System.Collections.Generic;
     using System.Linq;
     using System.Threading;
     using Fluentify.Model;
@@ -15,10 +16,12 @@ namespace Fluentify.Semantics
             IPropertySymbol definition = default)
         {
             definition = definition ?? property;
-            Kind kind = property.GetKind(compilation, cancellationToken);
             ISymbol[] sources = definition
                 .GetAttributeSources(subject, cancellationToken)
                 .ToArray();
+            bool skipsAutoInitialization = sources.Any(source => source.HasAttribute(SkipAutoInitializationAttributeGenerator.Name))
+                || SkipsAutoInitialization(property.Type);
+            Kind kind = property.GetKind(compilation, cancellationToken, skipsAutoInitialization);
             bool isIgnored = sources.Any(source => source.HasIgnore());
             bool isHidden = !isIgnored && sources.Any(source => source.HasAttribute(HideAttributeGenerator.Name));
             AttributeData attribute = sources
@@ -35,8 +38,29 @@ namespace Fluentify.Semantics
                 IsIgnored = isIgnored,
                 Kind = kind,
                 Name = property.Name,
-                ThrowsWhenValueIsNull = property.ThrowsWhenValueIsNull(),
+                SkipsAutoInitialization = skipsAutoInitialization,
+                ThrowsWhenValueIsNull = property.ThrowsWhenValueIsNull(sources),
+                ValueParameter = GetValueParameter(subject, kind),
             };
+        }
+
+        private static string GetValueParameter(INamedTypeSymbol subject, Kind kind)
+        {
+            const string Value = "value";
+
+            if (kind.Dictionary == default || !subject.IsGenericType)
+            {
+                return Value;
+            }
+
+            var reserved = new HashSet<string>();
+
+            for (INamedTypeSymbol type = subject; type != default; type = type.ContainingType)
+            {
+                reserved.UnionWith(type.TypeParameters.Select(parameter => parameter.Name));
+            }
+
+            return ParameterName.Available(reserved, Value);
         }
     }
 }

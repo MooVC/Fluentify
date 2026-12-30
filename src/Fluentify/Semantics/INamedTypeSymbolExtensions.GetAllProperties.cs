@@ -35,41 +35,26 @@
             _ = compilation.MustNotBeNull(message: GetAllPropertiesCompilationRequired);
 
             var shortcuts = new Resolver(symbol, compilation, reportDiagnostic, cancellationToken, reportInvalidCollectionDescriptor);
-            INamedTypeSymbol current = symbol;
             var mutable = new List<IPropertySymbol>();
 
-            do
+            foreach (IPropertySymbol property in symbol.GetVisibleProperties())
             {
-                CollectProperties(current, symbol, mutable, shortcuts, cancellationToken);
-                current = current.BaseType;
-            }
-            while (current != default && !cancellationToken.IsCancellationRequested);
+                if (cancellationToken.IsCancellationRequested)
+                {
+                    break;
+                }
 
-            return Map(symbol, mutable.Distinct(PropertyNameEqualityComparer.Instance), compilation, shortcuts, cancellationToken);
-        }
-
-        private static void CollectProperties(
-            INamedTypeSymbol type,
-            INamedTypeSymbol subject,
-            List<IPropertySymbol> mutable,
-            Resolver shortcuts,
-            CancellationToken cancellationToken)
-        {
-            IEnumerable<IPropertySymbol> properties = type
-                .GetMembers()
-                .OfType<IPropertySymbol>();
-
-            foreach (IPropertySymbol property in properties)
-            {
                 if (property.IsMutable())
                 {
                     mutable.Add(property);
                 }
-                else if (IsDeclaredOnSubject(property, subject, cancellationToken))
+                else if (IsDeclaredOnSubject(property, symbol, cancellationToken))
                 {
                     shortcuts.ReportUnsupportedProperty(property);
                 }
             }
+
+            return Map(symbol, mutable, compilation, shortcuts, cancellationToken);
         }
 
         private static bool IsDeclaredOnSubject(IPropertySymbol property, INamedTypeSymbol subject, CancellationToken cancellationToken)

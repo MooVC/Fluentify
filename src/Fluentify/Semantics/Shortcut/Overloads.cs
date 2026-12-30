@@ -47,6 +47,47 @@ namespace Fluentify.Semantics.Shortcut
             return target is null || Add(name, new[] { GetBuilder(target) }, target);
         }
 
+        private static bool AcceptsNull(ITypeSymbol type)
+        {
+            return type.IsReferenceType || type.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T;
+        }
+
+        private static ITypeSymbol GetUnderlyingType(ITypeSymbol type)
+        {
+            return type.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T
+                ? ((INamedTypeSymbol)type).TypeArguments[0]
+                : type;
+        }
+
+        private static bool AcceptsIntegerConstant(ITypeSymbol source, ITypeSymbol destination)
+        {
+            switch (source.SpecialType)
+            {
+                case SpecialType.System_Int32:
+                    return destination.TypeKind == TypeKind.Enum || AcceptsNarrowedInt32(destination.SpecialType);
+                case SpecialType.System_Int64:
+                    return destination.SpecialType == SpecialType.System_UInt64;
+                default:
+                    return false;
+            }
+        }
+
+        private static bool AcceptsNarrowedInt32(SpecialType type)
+        {
+            switch (type)
+            {
+                case SpecialType.System_Byte:
+                case SpecialType.System_SByte:
+                case SpecialType.System_Int16:
+                case SpecialType.System_UInt16:
+                case SpecialType.System_UInt32:
+                case SpecialType.System_UInt64:
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
         private static bool HasBuilderSignature(ITypeSymbol type, ITypeSymbol target)
         {
             IMethodSymbol invoke = (type as INamedTypeSymbol)?.DelegateInvokeMethod;
@@ -79,6 +120,58 @@ namespace Fluentify.Semantics.Shortcut
             _reserved.Add((name, types, builderTarget));
 
             return true;
+        }
+
+        private bool CanAcceptIntegerLiteral(ITypeSymbol type)
+        {
+            ITypeSymbol integer = _compilation.GetSpecialType(SpecialType.System_Int32);
+
+            return AcceptsIntegerConstant(integer, type) || CanPass(integer, type);
+        }
+
+        private bool CanCloseOver(ITypeParameterSymbol parameter, ITypeSymbol argument)
+        {
+            if (parameter.HasValueTypeConstraint && argument.IsReferenceType)
+            {
+                return false;
+            }
+
+            return parameter.ConstraintTypes.All(constraint => CanPass(argument, constraint));
+        }
+
+        private bool CanRedirectValue(ITypeSymbol argument, ITypeSymbol parameter, bool includeNull = false)
+        {
+            if (CanPass(argument, parameter))
+            {
+                return true;
+            }
+
+            if (parameter is ITypeParameterSymbol generic)
+            {
+                return CanCloseOver(generic, argument);
+            }
+
+            return CanRedirectLiteral(argument, parameter, includeNull);
+        }
+
+        private bool CanRedirectLiteral(ITypeSymbol shortcut, ITypeSymbol existing, bool includeNull)
+        {
+            ITypeSymbol source = GetUnderlyingType(shortcut);
+            ITypeSymbol destination = GetUnderlyingType(existing);
+
+            if (AcceptsIntegerConstant(source, destination))
+            {
+                return true;
+            }
+
+            if (CanPass(existing, shortcut))
+            {
+                return false;
+            }
+
+            bool ambiguousNull = includeNull && AcceptsNull(shortcut) && AcceptsNull(existing);
+
+            return ambiguousNull || (CanAcceptIntegerLiteral(source) && CanAcceptIntegerLiteral(destination));
         }
 
         private bool CanPass(ITypeSymbol argument, ITypeSymbol parameter)
@@ -119,9 +212,19 @@ namespace Fluentify.Semantics.Shortcut
             return types.Length == 2 && CanPass(types[0], target) && CanPassBuilder(types[1], target);
         }
 
+        private bool MatchesSetter(IPropertySymbol symbol, Property property, ITypeSymbol argument)
+        {
+            if (property.SupportsValueUpdate)
+            {
+                return CanRedirectValue(argument, symbol.Type, includeNull: true);
+            }
+
+            return property.Kind.Dictionary != default && _compilation.ClassifyConversion(argument, symbol.Type).IsIdentity;
+        }
+
         private bool MatchesUpdate(IPropertySymbol symbol, Property property, ITypeSymbol[] types)
         {
-            if (property.SupportsValueUpdate && types.Length == 1 && CanPass(types[0], symbol.Type))
+            if (types.Length == 1 && MatchesSetter(symbol, property, types[0]))
             {
                 return true;
             }
@@ -141,7 +244,7 @@ namespace Fluentify.Semantics.Shortcut
 
             return passesArray || types
                 .Skip(start)
-                .All(type => CanPass(type, element));
+                .All(type => CanRedirectValue(type, element));
         }
     }
 }

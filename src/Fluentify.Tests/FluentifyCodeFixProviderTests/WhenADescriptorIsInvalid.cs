@@ -1,5 +1,7 @@
 namespace Fluentify.FluentifyCodeFixProviderTests;
 
+using Microsoft.CodeAnalysis.Testing;
+
 public sealed class WhenADescriptorIsInvalid
 {
     [Test]
@@ -59,6 +61,233 @@ public sealed class WhenADescriptorIsInvalid
             TestCode = source,
             FixedCode = source,
             NumberOfIncrementalIterations = 0,
+        };
+
+        // Act & Assert
+        await test.RunAsync();
+    }
+
+    [Test]
+    [Arguments("{|FLTFY04:\"update\"|}")]
+    [Arguments("\"Update\"")]
+    public async Task GivenACompetingDerivedDescriptorThenCapitalizationIsWithheld(string descriptor)
+    {
+        // Arrange
+        string source = $$"""
+            using Fluentify;
+
+            [Fluentify]
+            public partial record Person([Descriptor({|FLTFY04:"update"|})] int Age);
+
+            [Fluentify]
+            public sealed partial record User(int Age, [Descriptor({{descriptor}})] string Name) : Person(Age);
+            """;
+        var test = new CodeFixTest<DescriptorAttributeAnalyzer>
+        {
+            TestCode = source,
+            FixedCode = source,
+            NumberOfIncrementalIterations = 0,
+        };
+
+        // Act & Assert
+        await test.RunAsync();
+    }
+
+    [Test]
+    [Arguments("user.WithName(\"Sam\")")]
+    [Arguments("UserExtensions.WithName(user, \"Sam\")")]
+    public async Task GivenAnExistingSetterCallInAnotherFileThenCapitalizationIsWithheld(string call)
+    {
+        // Arrange
+        const string Declaration = """
+            using Fluentify;
+
+            [Fluentify]
+            public sealed partial record User([Descriptor({|FLTFY04:"named"|})] string Name);
+            """;
+        string caller = $$"""
+            public static class Caller
+            {
+                public static User Change(User user) => {{call}};
+            }
+            """;
+        var test = new CodeFixTest<DescriptorAttributeAnalyzer>
+        {
+            NumberOfIncrementalIterations = 0,
+            TestState = { Sources = { Declaration, caller } },
+            FixedState = { Sources = { Declaration, caller } },
+        };
+
+        // Act & Assert
+        await test.RunAsync();
+    }
+
+    [Test]
+    public async Task GivenAnAlternativeExtensionThenCapitalizationCannotSilentlyRedirectTheCall()
+    {
+        // Arrange
+        const string Source = """
+            using Fluentify;
+
+            [Fluentify]
+            public sealed class User
+            {
+                [Descriptor({|FLTFY04:"named"|})]
+                public string Name { get; set; }
+
+                public User Change() => this.WithName("Sam");
+            }
+
+            public static class Other
+            {
+                public static User WithName(this User user, object name) => user;
+            }
+            """;
+        var test = new CodeFixTest<DescriptorAttributeAnalyzer>
+        {
+            TestCode = Source,
+            FixedCode = Source,
+            NumberOfIncrementalIterations = 0,
+        };
+
+        // Act & Assert
+        await test.RunAsync();
+    }
+
+    [Test]
+    public async Task GivenACallOnADerivedRecordThenTheBaseDescriptorIsPreserved()
+    {
+        // Arrange
+        const string Source = """
+            using Fluentify;
+
+            [Fluentify]
+            public partial record Person([Descriptor({|FLTFY04:"named"|})] string Name);
+
+            [Fluentify]
+            public sealed partial record User(string Name) : Person(Name)
+            {
+                public User Change() => this.WithName("Sam");
+            }
+            """;
+        var test = new CodeFixTest<DescriptorAttributeAnalyzer>
+        {
+            TestCode = Source,
+            FixedCode = Source,
+            NumberOfIncrementalIterations = 0,
+        };
+
+        // Act & Assert
+        await test.RunAsync();
+    }
+
+    [Test]
+    public async Task GivenACallToANullableBooleanSetterThenCapitalizationIsWithheld()
+    {
+        // Arrange
+        const string Source = """
+            using Fluentify;
+
+            [Fluentify]
+            public sealed partial record User([Descriptor({|FLTFY04:"activate"|})] bool? Active)
+            {
+                public User Change() => UserExtensions.Active(this, true);
+            }
+            """;
+        var test = new CodeFixTest<DescriptorAttributeAnalyzer>
+        {
+            TestCode = Source,
+            FixedCode = Source,
+            NumberOfIncrementalIterations = 0,
+        };
+
+        // Act & Assert
+        await test.RunAsync();
+    }
+
+    [Test]
+    public async Task GivenOneReferencedSetterThenFixAllCapitalizesOnlyTheUnusedSetter()
+    {
+        // Arrange
+        var test = new CodeFixTest<DescriptorAttributeAnalyzer>
+        {
+            FixedState = { MarkupHandling = MarkupMode.Allow },
+            TestCode = """
+                using Fluentify;
+
+                [Fluentify]
+                public sealed partial record User(
+                    [Descriptor({|FLTFY04:"named"|})] string Name,
+                    [Descriptor({|FLTFY04:"aged"|})] int Age)
+                {
+                    public User Change() => this.WithName("Sam");
+                }
+                """,
+            FixedCode = """
+                using Fluentify;
+
+                [Fluentify]
+                public sealed partial record User(
+                    [Descriptor({|FLTFY04:"named"|})] string Name,
+                    [Descriptor("Aged")] int Age)
+                {
+                    public User Change() => this.WithName("Sam");
+                }
+                """,
+        };
+
+        // Act & Assert
+        await test.RunAsync();
+    }
+
+    [Test]
+    public async Task GivenOnlyGeneratedSetterCallsThenCapitalizationIsOffered()
+    {
+        // Arrange
+        var test = new CodeFixTest<DescriptorAttributeAnalyzer>
+        {
+            TestCode = """
+                using Fluentify;
+
+                [Fluentify]
+                public sealed partial record User([Descriptor({|FLTFY04:"named"|}), Shortcut("Anon", "Anonymous")] string Name);
+                """,
+            FixedCode = """
+                using Fluentify;
+
+                [Fluentify]
+                public sealed partial record User([Descriptor("Named"), Shortcut("Anon", "Anonymous")] string Name);
+                """,
+        };
+
+        // Act & Assert
+        await test.RunAsync();
+    }
+
+    [Test]
+    public async Task GivenDistinctInheritedDescriptorsThenFixAllCapitalizesBothNames()
+    {
+        // Arrange
+        var test = new CodeFixTest<DescriptorAttributeAnalyzer>
+        {
+            TestCode = """
+                using Fluentify;
+
+                [Fluentify]
+                public partial record Person([Descriptor({|FLTFY04:"aged"|})] int Age);
+
+                [Fluentify]
+                public sealed partial record User(int Age, [Descriptor({|FLTFY04:"named"|})] string Name) : Person(Age);
+                """,
+            FixedCode = """
+                using Fluentify;
+
+                [Fluentify]
+                public partial record Person([Descriptor("Aged")] int Age);
+
+                [Fluentify]
+                public sealed partial record User(int Age, [Descriptor("Named")] string Name) : Person(Age);
+                """,
         };
 
         // Act & Assert

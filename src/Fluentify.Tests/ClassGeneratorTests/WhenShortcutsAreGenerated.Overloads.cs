@@ -7,6 +7,125 @@ using Microsoft.CodeAnalysis.CSharp;
 public sealed partial class WhenShortcutsAreGenerated
 {
     [Test]
+    public async Task GivenGenericNamesMatchingTheShortcutParameterAndItemThenTheGeneratedNamesAreUnique()
+    {
+        // Arrange
+        const string Source = """
+            using Fluentify;
+
+            [Fluentify]
+            public sealed class Line
+            {
+                public string Name { get; set; }
+            }
+
+            [Fluentify]
+            public sealed class Settings<name, name1, item>
+            {
+                [Shortcut("Add", Parameters = new[] { nameof(Line.Name) })]
+                public Line[] Lines { get; set; }
+
+                public Settings<name, name1, item> Update() => this.Add(name2: "book");
+            }
+            """;
+
+        // Act
+        (ImmutableArray<Diagnostic> diagnostics, INamedTypeSymbol extensions) = await GenerateAsync(Source, language: LanguageVersion.CSharp7_3);
+
+        // Assert
+        diagnostics.ShouldBeEmpty();
+        IMethodSymbol shortcut = extensions
+            .GetMembers("Add")
+            .OfType<IMethodSymbol>()
+            .ShouldHaveSingleItem();
+        shortcut.Parameters[1].Name.ShouldBe("name2");
+    }
+
+    [Test]
+    [Arguments("Dictionary<string, string>", LanguageVersion.CSharp7_3)]
+    [Arguments("Dictionary<string, string?>?", LanguageVersion.CSharp9)]
+    public async Task GivenAParameterMatchingAPrivateDictionarySetterThenTheShortcutIsReportedAndOmitted(string type, LanguageVersion language)
+    {
+        // Arrange
+        const string Attribute = "Shortcut(\"WithData\", Parameters = new[] { nameof(Line.Data) })";
+        string nullable = language >= LanguageVersion.CSharp8 ? "#nullable enable" : string.Empty;
+        string source = $$"""
+            {{nullable}}
+            using System.Collections.Generic;
+            using Fluentify;
+
+            [Fluentify]
+            public sealed class Line
+            {
+                [SkipAutoInitialization]
+                public {{type}} Data { get; set; }
+            }
+
+            [Fluentify]
+            public sealed class Settings
+            {
+                public Dictionary<string, string> Data { get; set; }
+
+                [{{Attribute}}]
+                public Line[] Lines { get; set; }
+            }
+            """;
+
+        // Act
+        (ImmutableArray<Diagnostic> diagnostics, INamedTypeSymbol extensions) = await GenerateAsync(source, language: language);
+
+        // Assert
+        AssertError(diagnostics, "FLTFY19", source, Attribute);
+        IMethodSymbol append = extensions
+            .GetMembers("WithData")
+            .OfType<IMethodSymbol>()
+            .Where(method => method.DeclaredAccessibility == Accessibility.Public)
+            .ShouldHaveSingleItem();
+        append.Parameters[1].IsParams.ShouldBeTrue();
+    }
+
+    [Test]
+    public async Task GivenAParameterConvertibleToAPrivateDictionarySetterThenTheShortcutIsCallable()
+    {
+        // Arrange
+        const string Source = """
+            using System.Collections.Generic;
+            using Fluentify;
+
+            public sealed class DataMap : Dictionary<string, string> { }
+
+            [Fluentify]
+            public sealed class Line
+            {
+                [SkipAutoInitialization]
+                public DataMap Data { get; set; }
+            }
+
+            [Fluentify]
+            public sealed class Settings
+            {
+                public Dictionary<string, string> Data { get; set; }
+
+                [Shortcut("WithData", Parameters = new[] { nameof(Line.Data) })]
+                public Line[] Lines { get; set; }
+
+                public Settings Append(DataMap data) => this.WithData(data);
+            }
+            """;
+
+        // Act
+        (ImmutableArray<Diagnostic> diagnostics, INamedTypeSymbol extensions) = await GenerateAsync(Source);
+
+        // Assert
+        diagnostics.ShouldBeEmpty();
+        extensions
+            .GetMembers("WithData")
+            .OfType<IMethodSymbol>()
+            .Where(method => method.Parameters[1].Type.Name == "DataMap")
+            .ShouldHaveSingleItem();
+    }
+
+    [Test]
     [Arguments("object[]", "string")]
     [Arguments("long[]", "int")]
     [Arguments("object", "string")]

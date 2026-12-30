@@ -24,13 +24,17 @@ namespace Fluentify.Syntax
             return Snippet.Blank.Combine(Configuration.Options, guard, initialization, assignment);
         }
 
+        private static bool IsMutableSet(string type)
+        {
+            return type.StartsWith("global::System.Collections.Generic.HashSet<", StringComparison.Ordinal)
+                || type.StartsWith("global::System.Collections.Generic.SortedSet<", StringComparison.Ordinal);
+        }
+
         private static Snippet InitializeCollection(Property property, string element, bool replace)
         {
             string type = property.Kind.Type.Name;
-            bool isSet = type.StartsWith("global::System.Collections.Generic.HashSet<", StringComparison.Ordinal)
-                || type.StartsWith("global::System.Collections.Generic.SortedSet<", StringComparison.Ordinal);
 
-            if (isSet)
+            if (IsMutableSet(type))
             {
                 string comparer = $"subject.{property.Name}?.Comparer";
                 string arguments = replace ? $"values, {comparer}" : comparer;

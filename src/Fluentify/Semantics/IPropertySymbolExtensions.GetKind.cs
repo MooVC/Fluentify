@@ -58,50 +58,7 @@ namespace Fluentify.Semantics
             _ = property.MustNotBeNull(message: GetKindPropertyRequired);
             _ = compilation.MustNotBeNull(message: GetKindCompilationRequired);
 
-            bool hasSkipAutoInitialization = property.HasSkipAutoInitialization();
-            bool hasInitialization = property.TryGetInitialization(out string initialization);
-
-            string typeInitialization = initialization;
-            bool hasTypeInitialization = !hasInitialization && property.Type.TryGetInitialization(out typeInitialization);
-
-            bool isOnlyNonGenericCollection = property.IsOnlyNonGenericCollectionType();
-            bool isBuildable = !isOnlyNonGenericCollection
-                && (property.Type.IsBuildable(compilation, cancellationToken)
-                    || hasInitialization
-                    || hasTypeInitialization);
-
-            string effectiveInitialization = hasInitialization
-                ? initialization
-                : typeInitialization;
-
-            var kind = new Kind
-            {
-                Pattern = Pattern.Scalar,
-                Type = new Type
-                {
-                    Initialization = GetInitialization(effectiveInitialization, property.Type),
-                    IsFrameworkType = isOnlyNonGenericCollection || property.Type.IsFrameworkType(),
-                    IsNullable = property.Type.IsNullable(),
-                    IsValueType = property.Type.IsValueType(),
-                    Name = property.Type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
-                },
-            };
-
-            kind.Type.IsBuildable = !hasSkipAutoInitialization
-                && !property.HasSkipAutoInitialization()
-                && isBuildable;
-
-            ITypeSymbol element = property.GetElementType(kind.Type.IsBuildable, out Pattern pattern);
-
-            if (element != default)
-            {
-                kind.Pattern = pattern;
-                kind.Member = GetType(compilation, element, cancellationToken);
-            }
-
-            property.ConfigureDictionary(compilation, kind, effectiveInitialization);
-
-            return kind;
+            return property.GetKind(compilation, cancellationToken, property.HasSkipAutoInitialization());
         }
 
         internal static ITypeSymbol GetElementType(this IPropertySymbol property, bool isBuildable, out Pattern pattern)
@@ -132,6 +89,43 @@ namespace Fluentify.Semantics
             pattern = Pattern.Scalar;
 
             return default;
+        }
+
+        private static Kind GetKind(this IPropertySymbol property, Compilation compilation, CancellationToken cancellationToken, bool skipsAutoInitialization)
+        {
+            string initialization = string.Empty;
+            bool hasInitialization = !skipsAutoInitialization
+                && (property.TryGetInitialization(out initialization) || property.Type.TryGetInitialization(out initialization));
+            bool isOnlyNonGenericCollection = property.IsOnlyNonGenericCollectionType();
+            bool isBuildable = !skipsAutoInitialization
+                && !isOnlyNonGenericCollection
+                && (hasInitialization || property.Type.IsBuildable(compilation, cancellationToken));
+
+            var kind = new Kind
+            {
+                Pattern = Pattern.Scalar,
+                Type = new Type
+                {
+                    Initialization = GetInitialization(initialization, property.Type),
+                    IsBuildable = isBuildable,
+                    IsFrameworkType = isOnlyNonGenericCollection || property.Type.IsFrameworkType(),
+                    IsNullable = property.Type.IsNullable(),
+                    IsValueType = property.Type.IsValueType(),
+                    Name = property.Type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
+                },
+            };
+
+            ITypeSymbol element = property.GetElementType(kind.Type.IsBuildable, out Pattern pattern);
+
+            if (element != default)
+            {
+                kind.Pattern = pattern;
+                kind.Member = GetType(compilation, element, cancellationToken);
+            }
+
+            property.ConfigureDictionary(compilation, kind, initialization);
+
+            return kind;
         }
 
         private static Type GetType(Compilation compilation, ITypeSymbol type, CancellationToken cancellationToken)

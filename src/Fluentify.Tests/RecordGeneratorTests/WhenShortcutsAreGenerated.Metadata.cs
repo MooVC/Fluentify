@@ -1,0 +1,236 @@
+namespace Fluentify.RecordGeneratorTests;
+
+using System.Collections.Immutable;
+using Fluentify.Snippets;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.Emit;
+
+public sealed partial class WhenShortcutsAreGenerated
+{
+    private const string InheritedConsumer = """
+        using Fluentify;
+
+        [Fluentify]
+        public sealed partial record User(string Name) : Person(Name)
+        {
+            public User Update() => this.WithName("Jane");
+        }
+        """;
+
+    [Test]
+    [Arguments("Descriptor(\"Rename\")", "")]
+    [Arguments("Hide", "")]
+    [Arguments("Ignore", "")]
+    [Arguments("Descriptor(\"Rename\")", "public void Deconstruct(out string name) => name = Name;")]
+    [Arguments("Hide", "public void Deconstruct(out string name) => name = Name;")]
+    [Arguments("Ignore", "public void Deconstruct(out string name) => name = Name;")]
+    public async Task GivenAReferencedRecordThenSecondaryConstructorAttributesDoNotChangeInheritedUpdates(string attribute, string deconstructor)
+    {
+        // Arrange
+        string library = $$"""
+            using Fluentify;
+
+            [Fluentify]
+            public partial record Person(string Name)
+            {
+                public Person([{{attribute}}] string Name, bool marker) : this(Name) { }
+
+                {{deconstructor}}
+
+                public void Deconstruct(out string Name, out bool marker)
+                {
+                    Name = this.Name;
+                    marker = true;
+                }
+            }
+            """;
+        ImmutableArray<MetadataReference> references = await GetRecordReferencesAsync(library);
+
+        // Act
+        Compilation compilation = Generate("InheritedMetadata", InheritedConsumer, references);
+
+        // Assert
+        AssertInheritedSetter(compilation);
+    }
+
+    [Test]
+    [Arguments("Descriptor(\"Rename\")")]
+    [Arguments("Hide")]
+    [Arguments("Ignore")]
+    public async Task GivenAReferencedNonPositionalRecordThenMatchingDeconstructionDoesNotMakeAConstructorPositional(string attribute)
+    {
+        // Arrange
+        string library = $$"""
+            using Fluentify;
+
+            [Fluentify]
+            public partial record Person
+            {
+                public Person([{{attribute}}] string Name) => this.Name = Name;
+
+                public string Name { get; init; }
+
+                public void Deconstruct(out string name) => name = Name;
+            }
+            """;
+        ImmutableArray<MetadataReference> references = await GetRecordReferencesAsync(library);
+
+        // Act
+        Compilation compilation = Generate("NonPositionalMetadata", InheritedConsumer, references);
+
+        // Assert
+        AssertInheritedSetter(compilation);
+    }
+
+    [Test]
+    [Arguments(true)]
+    [Arguments(false)]
+    public async Task GivenTwoMatchingDeconstructorsThenOnlyPositionalCollectionOptionsAreInherited(bool positional)
+    {
+        // Arrange
+        const string Descriptor = "[Descriptor(Clear = \"ClearNames\")]";
+        string primary = positional ? Descriptor : string.Empty;
+        string secondary = positional ? string.Empty : Descriptor;
+        string library = $$"""
+            using Fluentify;
+
+            [Fluentify]
+            public partial record Person({{primary}} string[] Names)
+            {
+                public Person({{secondary}} string[] Names, bool Enabled) : this(Names) => this.Enabled = Enabled;
+
+                public bool Enabled { get; init; }
+
+                public void Deconstruct(out string[] names) => names = Names;
+
+                public void Deconstruct(out string[] names, out bool enabled)
+                {
+                    names = Names;
+                    enabled = Enabled;
+                }
+            }
+            """;
+        const string Consumer = """
+            using Fluentify;
+
+            [Fluentify]
+            public sealed partial record User(string[] Names) : Person(Names);
+            """;
+        ImmutableArray<MetadataReference> references = await GetRecordReferencesAsync(library);
+
+        // Act
+        Compilation compilation = Generate("CollectionOptionsMetadata", Consumer, references);
+
+        // Assert
+        compilation.GlobalNamespace
+            .GetTypeMembers("UserExtensions")
+            .ShouldHaveSingleItem()
+            .GetMembers("ClearNames")
+            .Length.ShouldBe(positional ? 1 : 0);
+    }
+
+    [Test]
+    [Arguments("")]
+    [Arguments("public void Deconstruct(out string text) => text = Name;")]
+    public async Task GivenAReferencedRecordThenThePositionalDescriptorSurvivesCustomDeconstruction(string deconstructor)
+    {
+        // Arrange
+        string library = $$"""
+            using Fluentify;
+
+            [Fluentify]
+            public partial record Person([Descriptor("Named")] string Name)
+            {
+                {{deconstructor}}
+            }
+            """;
+        const string Consumer = """
+            using Fluentify;
+
+            [Fluentify]
+            public sealed partial record User(string Name) : Person(Name)
+            {
+                public User Update() => this.Named("Jane");
+            }
+            """;
+        ImmutableArray<MetadataReference> references = await GetRecordReferencesAsync(library);
+
+        // Act
+        Compilation compilation = Generate("PositionalMetadata", Consumer, references);
+
+        // Assert
+        compilation.GlobalNamespace
+            .GetTypeMembers("UserExtensions")
+            .ShouldHaveSingleItem()
+            .GetMembers("Named")
+            .ShouldHaveSingleItem();
+    }
+
+    [Test]
+    public async Task GivenAReferencedCollectionElementThenTheShortcutUsesThePositionalDescriptor()
+    {
+        // Arrange
+        const string Library = """
+            using Fluentify;
+
+            public record Item(string Name);
+
+            [Fluentify]
+            public sealed partial record Line([Descriptor("Named")] string Name, int Count) : Item(Name)
+            {
+                public Line([Ignore] string Name, bool marker) : this(Name, 1) { }
+            }
+            """;
+        const string Consumer = """
+            using Fluentify;
+
+            [Fluentify]
+            public sealed record Order([Shortcut("AddLine", Parameters = new[] { nameof(Line.Name) })] Line[] Lines)
+            {
+                public Order Update() => this.AddLine("Test");
+            }
+            """;
+        ImmutableArray<MetadataReference> references = await GetRecordReferencesAsync(Library);
+
+        // Act
+        Compilation compilation = Generate("CollectionMetadata", Consumer, references);
+
+        // Assert
+        ISymbol shortcut = compilation.GlobalNamespace
+            .GetTypeMembers("OrderExtensions")
+            .ShouldHaveSingleItem()
+            .GetMembers("AddLine")
+            .ShouldHaveSingleItem();
+        SyntaxNode declaration = await shortcut.DeclaringSyntaxReferences
+            .Single()
+            .GetSyntaxAsync();
+        declaration
+            .ToString()
+            .ShouldContain("Named(");
+    }
+
+    private static void AssertInheritedSetter(Compilation compilation)
+    {
+        INamedTypeSymbol extensions = compilation.GlobalNamespace
+            .GetTypeMembers("UserExtensions")
+            .ShouldHaveSingleItem();
+        extensions
+            .GetMembers("WithName")
+            .ShouldHaveSingleItem()
+            .DeclaredAccessibility.ShouldBe(Accessibility.Public);
+        extensions
+            .GetMembers("Rename")
+            .ShouldBeEmpty();
+    }
+
+    private static async Task<ImmutableArray<MetadataReference>> GetRecordReferencesAsync(string source)
+    {
+        ImmutableArray<MetadataReference> references = await Records.ReferenceAssemblies.ResolveAsync(LanguageNames.CSharp, CancellationToken.None);
+        Compilation library = Generate("RecordsLibrary", source, references);
+        using var stream = new MemoryStream();
+        EmitResult result = library.Emit(stream);
+        result.Success.ShouldBeTrue(string.Join(Environment.NewLine, result.Diagnostics));
+
+        return references.Add(MetadataReference.CreateFromImage(stream.ToArray()));
+    }
+}

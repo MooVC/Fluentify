@@ -63,7 +63,7 @@ namespace Fluentify.Syntax
                 setter,
                 property.GetScalarExtensionMethodBody(scalar),
                 Parameter.Undefined
-                    .Named("Value")
+                    .Named(property.ValueParameter)
                     .OfType(value));
 
             IEnumerable<Method> updates = kind.Dictionary == default
@@ -99,7 +99,7 @@ namespace Fluentify.Syntax
 
         private static Method CreateShortcut(Subject subject, Property property, Method method, Shortcut shortcut, Snippet subjectGuard)
         {
-            string update = $"{property.Descriptor}(subject, value: {shortcut.Expression})";
+            string update = $"{property.Descriptor}(subject, {property.ValueParameter}: {shortcut.Expression})";
             Scopes scope = GetScope(subject, property);
             method = method.Named(subject.GetExtensionDeclaration(shortcut.Name));
 

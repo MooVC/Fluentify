@@ -146,13 +146,9 @@
             {
                 Raise(context, DisregardedRule, location, name);
             }
-            else if (IsViolatingDuplicateDescriptorRule(property, syntax, context.CancellationToken, ref descriptor, out location, out string duplicate, out name, out string typeName))
+            else if (IsViolatingRedundantRule(property, syntax, context.CancellationToken, ref descriptor))
             {
-                Raise(context, DuplicateDescriptorRule, location, descriptor, name, duplicate, typeName);
-            }
-            else if (IsViolatingRedundantRule(property, syntax, ref descriptor, out location, out name))
-            {
-                Raise(context, RedundantRule, location, descriptor, name);
+                Raise(context, RedundantRule, syntax.GetLocation(), descriptor, property.Name);
             }
         }
 
@@ -160,26 +156,30 @@
         private protected override void RegisterActions(AnalysisContext context)
         {
             base.RegisterActions(context);
-            context.RegisterCompilationStartAction(RegisterCollectionAnalysis);
+            context.RegisterCompilationStartAction(RegisterDescriptorAnalysis);
         }
 
-        private static void RegisterCollectionAnalysis(CompilationStartAnalysisContext context)
+        private static void RegisterDescriptorAnalysis(CompilationStartAnalysisContext context)
         {
             var reportedInCompilation = new ConcurrentDictionary<(Location Location, string Property, string Error), byte>();
 
-            context.RegisterSymbolAction(symbol => AnalyzeCollectionDescriptors(symbol, reportedInCompilation), SymbolKind.NamedType);
+            context.RegisterSymbolAction(symbol => AnalyzeDescriptors(symbol, reportedInCompilation), SymbolKind.NamedType);
         }
 
-        private static void AnalyzeCollectionDescriptors(
+        private static void AnalyzeDescriptors(
             SymbolAnalysisContext context,
             ConcurrentDictionary<(Location Location, string Property, string Error), byte> reportedInCompilation)
         {
             var subject = (INamedTypeSymbol)context.Symbol;
-            bool shouldAnalyzeDescriptors = subject.TypeKind == TypeKind.Class
-                && subject.HasFluentify()
-                && HasDeclaredOrInheritedCollectionDescriptors(subject, context.CancellationToken);
 
-            if (!shouldAnalyzeDescriptors)
+            if (subject.TypeKind != TypeKind.Class || !subject.HasFluentify())
+            {
+                return;
+            }
+
+            AnalyzeDuplicateDescriptors(subject, context);
+
+            if (!HasDeclaredOrInheritedCollectionDescriptors(subject, context.CancellationToken))
             {
                 return;
             }
@@ -200,125 +200,90 @@
             }
         }
 
-        private static IEnumerable<IPropertySymbol> GetProperties(INamedTypeSymbol subject)
+        private static void AnalyzeDuplicateDescriptors(INamedTypeSymbol subject, SymbolAnalysisContext context)
         {
-            var names = new HashSet<string>();
+            var names = new Dictionary<string, string>(StringComparer.Ordinal);
+            IEnumerable<DescriptorDeclaration> descriptors = GetDescriptors(subject, context.CancellationToken)
+                .OrderByDescending(entry => entry.IsInherited)
+                .ThenBy(entry => entry.IsExplicit)
+                .ThenBy(entry => entry.Location.SourceSpan.Start);
 
-            for (INamedTypeSymbol type = subject; type != default; type = type.BaseType)
+            foreach (DescriptorDeclaration entry in descriptors)
             {
-                IEnumerable<IPropertySymbol> properties = type
-                    .GetMembers()
-                    .OfType<IPropertySymbol>()
-                    .Where(property => names.Add(property.Name));
-
-                foreach (IPropertySymbol property in properties)
+                if (names.TryGetValue(entry.Descriptor, out string duplicate))
                 {
-                    yield return property;
+                    var diagnostic = Diagnostic.Create(DuplicateDescriptorRule, entry.Location, entry.Descriptor, entry.Property, duplicate, subject.Name);
+
+                    context.ReportDiagnostic(diagnostic);
+                }
+                else
+                {
+                    names.Add(entry.Descriptor, entry.Property);
                 }
             }
         }
 
-        private static bool IsEarlierDescriptor(
-            IPropertySymbol candidate,
+        private static IEnumerable<DescriptorDeclaration> GetDescriptors(
             INamedTypeSymbol subject,
-            AttributeSyntax syntax,
-            string descriptor,
             CancellationToken cancellationToken)
         {
-            ISymbol[] sources = candidate
-                .GetAttributeSources(subject, cancellationToken)
-                .ToArray();
+            IEnumerable<IPropertySymbol> mutable = subject
+                .GetVisibleProperties()
+                .Where(property => property.IsMutable());
 
-            if (sources.Any(source => source.HasIgnore()))
+            foreach (IPropertySymbol property in mutable)
             {
-                return false;
+                cancellationToken.ThrowIfCancellationRequested();
+                ISymbol[] sources = property
+                    .GetAttributeSources(subject, cancellationToken)
+                    .ToArray();
+
+                if (sources.Any(source => source.HasIgnore()))
+                {
+                    continue;
+                }
+
+                ISymbol owner = sources.FirstOrDefault(source => source.HasAttribute(Name)) ?? property;
+
+                yield return new DescriptorDeclaration(property, owner, subject, cancellationToken);
             }
-
-            ISymbol declaration = sources.FirstOrDefault(source => source.HasAttribute(Name));
-
-            if (declaration == default)
-            {
-                return candidate.GetDefaultDescriptor() == descriptor;
-            }
-
-            AttributeData attribute = declaration.GetAttribute(Name);
-            bool declaredEarlier = !SymbolEqualityComparer.Default.Equals(declaration.ContainingType, subject)
-                || attribute.ApplicationSyntaxReference?.Span.Start < syntax.SpanStart;
-
-            return declaredEarlier && candidate.GetDescriptor(attribute) == descriptor;
         }
 
-        private static bool IsViolatingDuplicateDescriptorRule(
+        private static bool IsViolatingRedundantRule(
             ISymbol member,
             AttributeSyntax syntax,
             CancellationToken cancellationToken,
-            ref string descriptor,
-            out Location location,
-            out string duplicate,
-            out string name,
-            out string @class)
+            ref string descriptor)
         {
-            location = Location.None;
-            duplicate = string.Empty;
-            name = string.Empty;
-            @class = string.Empty;
+            bool specifiesCollectionUpdates = syntax.ArgumentList?.Arguments.Any(argument => argument.NameEquals != default) == true;
 
-            if (!(member?.ContainingType is INamedTypeSymbol type))
+            if (member == default || specifiesCollectionUpdates || !IsSelfDescribing(member, ref descriptor))
             {
                 return false;
             }
 
-            IPropertySymbol[] properties = GetProperties(type)
-                .ToArray();
-            IPropertySymbol property = properties.FirstOrDefault(candidate => candidate.Name == member.Name);
+            return !(member is IParameterSymbol parameter) || CanRemoveParameterDescriptor(parameter, descriptor, cancellationToken);
+        }
+
+        private static bool CanRemoveParameterDescriptor(IParameterSymbol parameter, string descriptor, CancellationToken cancellationToken)
+        {
+            INamedTypeSymbol subject = parameter.ContainingType;
+            IPropertySymbol property = subject
+                .GetVisibleProperties()
+                .FirstOrDefault(candidate => candidate.Name == parameter.Name);
 
             if (property == default)
             {
                 return false;
             }
 
-            AttributeData attribute = property.GetDescriptorAttribute(type, cancellationToken);
+            AttributeData fallback = property
+                .GetAttributeSources(subject, cancellationToken)
+                .Where(source => !SymbolEqualityComparer.Default.Equals(source, parameter))
+                .Select(source => source.GetAttribute(Name))
+                .FirstOrDefault(attribute => attribute != default);
 
-            if (attribute?.ApplicationSyntaxReference?.Span != syntax.Span)
-            {
-                return false;
-            }
-
-            descriptor = property.GetDescriptor(attribute) ?? string.Empty;
-            string match = descriptor;
-            IPropertySymbol conflicting = properties
-                .Where(candidate => candidate.Name != property.Name && candidate.IsMutable())
-                .FirstOrDefault(candidate => IsEarlierDescriptor(candidate, type, syntax, match, cancellationToken));
-
-            if (conflicting == default)
-            {
-                return false;
-            }
-
-            location = syntax.GetLocation();
-            duplicate = conflicting.Name;
-            name = property.Name;
-            @class = type.Name;
-
-            return true;
-        }
-
-        private static bool IsViolatingRedundantRule(ISymbol property, AttributeSyntax syntax, ref string descriptor, out Location location, out string name)
-        {
-            bool specifiesCollectionUpdates = syntax.ArgumentList?.Arguments.Any(argument => argument.NameEquals != default) == true;
-
-            if (!specifiesCollectionUpdates && property != default && IsSelfDescribing(property, ref descriptor))
-            {
-                location = syntax.GetLocation();
-                name = property.Name;
-
-                return true;
-            }
-
-            location = Location.None;
-            name = string.Empty;
-
-            return false;
+            return fallback == default || (fallback.NamedArguments.IsEmpty && property.GetDescriptor(fallback) == descriptor);
         }
 
         private static LocalizableResourceString GetResourceString(string name)
@@ -328,7 +293,8 @@
 
         private static bool HasDeclaredOrInheritedCollectionDescriptors(INamedTypeSymbol type, CancellationToken cancellationToken)
         {
-            return GetProperties(type)
+            return type
+                .GetVisibleProperties()
                 .Any(property => property.GetDescriptorAttribute(type, cancellationToken)?.NamedArguments.IsEmpty == false);
         }
 
@@ -411,6 +377,33 @@
             location = argument.GetLocation();
 
             return true;
+        }
+
+        private sealed class DescriptorDeclaration
+        {
+            internal DescriptorDeclaration(IPropertySymbol property, ISymbol owner, INamedTypeSymbol subject, CancellationToken cancellationToken)
+            {
+                AttributeData attribute = owner.GetAttribute(Name);
+                Descriptor = property.GetDescriptor(attribute) ?? property.GetDefaultDescriptor();
+                IsExplicit = attribute != default;
+                IsInherited = !SymbolEqualityComparer.Default.Equals(owner.ContainingType, subject);
+                Location = IsInherited
+                    ? subject.Locations.First()
+                    : attribute?.ApplicationSyntaxReference
+                        ?.GetSyntax(cancellationToken)
+                        .GetLocation() ?? property.Locations.First();
+                Property = property.Name;
+            }
+
+            internal string Descriptor { get; }
+
+            internal bool IsExplicit { get; }
+
+            internal bool IsInherited { get; }
+
+            internal Location Location { get; }
+
+            internal string Property { get; }
         }
     }
 }

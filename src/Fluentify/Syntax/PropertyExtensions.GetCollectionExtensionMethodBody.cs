@@ -22,8 +22,11 @@
             }
 
             Kind kind = property.Kind;
+            string type = kind.Type.Name;
+            bool useSetComparer = IsMutableSet(type) && kind.Type.Initialization == $"new {type}()";
+            string initialization = useSetComparer ? $"new {type}(subject.{property.Name}?.Comparer)" : kind.Type.Initialization;
 
-            return string.Format(CollectionMethodBody, GetParameterNullCheck("values", "values"), kind, kind.Type.Initialization, property.Name, body);
+            return string.Format(CollectionMethodBody, GetParameterNullCheck("values", "values"), kind, initialization, property.Name, body);
         }
     }
 }

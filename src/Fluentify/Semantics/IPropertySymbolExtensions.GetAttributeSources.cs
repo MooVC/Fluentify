@@ -4,6 +4,7 @@ namespace Fluentify.Semantics
     using System.Collections.Generic;
     using System.Linq;
     using System.Threading;
+    using Fluentify.Semantics.Shortcut;
     using Microsoft.CodeAnalysis;
     using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -57,8 +58,110 @@ namespace Fluentify.Semantics
                 .SelectMany(constructor => constructor.Parameters)
                 .Where(parameter => parameter.Name == property.Name && !parameter.GetAttributes().IsEmpty)
                 .Where(parameter => SymbolEqualityComparer.Default.Equals(parameter.Type, property.Type))
-                .Where(parameter => parameter.DeclaringSyntaxReferences.IsEmpty || parameter.DeclaringSyntaxReferences.Any(reference =>
-                    (reference.GetSyntax(cancellationToken) as ParameterSyntax)?.Parent?.Parent is RecordDeclarationSyntax));
+                .Where(parameter => IsPositionalParameter(parameter, property, cancellationToken));
+        }
+
+        private static bool HasMatchingUpdates(IParameterSymbol parameter, IPropertySymbol property)
+        {
+            INamedTypeSymbol owner = parameter.ContainingType;
+
+            if (!owner.HasFluentify())
+            {
+                return true;
+            }
+
+            AttributeData attribute = parameter.GetAttribute(DescriptorAttributeGenerator.Name);
+            string descriptor = property.GetDescriptor(attribute) ?? property.GetDefaultDescriptor();
+            IEnumerable<IMethodSymbol> updates = Members.FindExportedUpdates(owner, descriptor);
+
+            if (parameter.HasIgnore() || parameter.HasAttribute(HideAttributeGenerator.Name))
+            {
+                return !updates.Any(method => method.DeclaredAccessibility == Accessibility.Public);
+            }
+
+            if (attribute == default)
+            {
+                return true;
+            }
+
+            IEnumerable<string> options = attribute.NamedArguments
+                .Select(argument => argument.Value.Value)
+                .OfType<string>();
+
+            return updates.Any() && options.All(name => Members
+                .FindExportedUpdates(owner, name)
+                .Any());
+        }
+
+        private static bool HasMatchingProperties(IMethodSymbol constructor)
+        {
+            IPropertySymbol[] properties = constructor.ContainingType
+                .GetVisibleProperties()
+                .ToArray();
+
+            return constructor.Parameters.All(parameter => properties.Any(property =>
+                !property.IsStatic && property.Name == parameter.Name && SymbolEqualityComparer.Default.Equals(property.Type, parameter.Type)));
+        }
+
+        private static bool IsCompilerGenerated(IMethodSymbol method)
+        {
+            return method
+                .GetAttributes()
+                .Any(attribute => attribute.AttributeClass?.ToDisplayString() == "System.Runtime.CompilerServices.CompilerGeneratedAttribute");
+        }
+
+        private static bool IsPositionalParameter(IParameterSymbol parameter, IPropertySymbol property, CancellationToken cancellationToken)
+        {
+            if (!parameter.DeclaringSyntaxReferences.IsEmpty)
+            {
+                return parameter.DeclaringSyntaxReferences.Any(reference =>
+                    (reference.GetSyntax(cancellationToken) as ParameterSyntax)?.Parent?.Parent is RecordDeclarationSyntax);
+            }
+
+            var constructor = (IMethodSymbol)parameter.ContainingSymbol;
+
+            IMethodSymbol[] deconstructors = parameter.ContainingType
+                .GetMembers("Deconstruct")
+                .OfType<IMethodSymbol>()
+                .Where(method => method.ReturnsVoid && !method.IsStatic && method.Arity == 0)
+                .Where(method => method.Parameters.All(output => output.RefKind == RefKind.Out))
+                .ToArray();
+
+            IMethodSymbol generated = deconstructors.FirstOrDefault(IsCompilerGenerated);
+
+            if (generated != default)
+            {
+                return MatchesDeconstructor(constructor, generated, matchNames: true);
+            }
+
+            return deconstructors.Any(method => MatchesDeconstructor(constructor, method, matchNames: false))
+                && HasMatchingProperties(constructor)
+                && HasMatchingUpdates(parameter, property);
+        }
+
+        private static bool MatchesDeconstructor(IMethodSymbol constructor, IMethodSymbol deconstructor, bool matchNames)
+        {
+            if (constructor.Parameters.Length != deconstructor.Parameters.Length)
+            {
+                return false;
+            }
+
+            for (int index = 0; index < constructor.Parameters.Length; index++)
+            {
+                IParameterSymbol input = constructor.Parameters[index];
+                IParameterSymbol output = deconstructor.Parameters[index];
+
+                bool mismatch = input.RefKind != RefKind.None
+                    || !SymbolEqualityComparer.Default.Equals(input.Type, output.Type)
+                    || (matchNames && input.Name != output.Name);
+
+                if (mismatch)
+                {
+                    return false;
+                }
+            }
+
+            return true;
         }
     }
 }

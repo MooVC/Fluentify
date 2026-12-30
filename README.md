@@ -391,10 +391,10 @@ public sealed class Request
 
 Here, `updated.Headers` has one entry whose value is `"application/json"`. `original.Headers` stays empty.
 
-- `WithHeader(key, value)` inserts a new key or replaces the value for an equivalent key. `WithoutHeader(key)` leaves the entries unchanged if the key is absent.
+- `WithHeader(key, value)` inserts a new key or replaces the value for an equivalent key. Immutable dictionaries store the supplied value even if their comparer considers both values equal. `WithoutHeader(key)` leaves the entries unchanged if the key is absent.
 - A mutable dictionary without any collection options keeps its existing `params` overload for appending entries. Specifying `Set`, `Remove`, `Replace` or `Clear` also makes the whole-dictionary setter available. Use `value:` for the dictionary or `values:` for the entries when passing `default` or `null`.
 - Both operations preserve the dictionary's comparers. Mutable dictionaries are copied before editing. A null dictionary starts empty with the default comparer.
-- The key and value types come from the property. Passing a null key or passing null for a non-nullable value throws `ArgumentNullException`. A nullable value such as `string?` accepts null.
+- The key and value types come from the property. Passing a null key or passing null for a non-nullable value throws `ArgumentNullException`. These checks apply to each entry passed to append or replace. A nullable value such as `string?` accepts null.
 - `Replace` accepts a `params` array of key/value pairs and `Clear` empties the dictionary. Both preserve its comparers.
 
 Supported types are `Dictionary<TKey, TValue>`, `SortedDictionary<TKey, TValue>`, `SortedList<TKey, TValue>`, `ImmutableDictionary<TKey, TValue>`, `ImmutableSortedDictionary<TKey, TValue>` and `IImmutableDictionary<TKey, TValue>`. The interfaces `IDictionary<TKey, TValue>` and `IReadOnlyDictionary<TKey, TValue>` lack a comparer-preserving copy operation. [FLTFY20](docs/rules/FLTFY20.md) reports unsupported targets and conflicting names.
@@ -547,7 +547,7 @@ Fluentify generates `WithProperty(string name, string value)`. Each call has the
 
 The collection must support a builder that can create a new `[Fluentify]` element. Choose distinct, writable scalar properties on that element. Fluentify infers their types and null checks. Omitted properties keep their initial values. Use `Parameters` on its own, without a shortcut value or `Configure`.
 
-You can give the shortcut the same name as the collection update when their signatures are distinct. See [FLTFY18](docs/rules/FLTFY18.md) for invalid declarations and [FLTFY19](docs/rules/FLTFY19.md) for conflicts.
+You can reuse the collection update's name when the overloads keep existing calls unambiguous and bound to the same method. For example, an `int` shortcut could intercept a call that appends the literal `1` to a `byte[]`. See [FLTFY18](docs/rules/FLTFY18.md) for invalid declarations and [FLTFY19](docs/rules/FLTFY19.md) for conflicts.
 
 ## Custom Descriptors
 
@@ -684,7 +684,7 @@ The Fluentify NuGet package includes code fixes for C# editors that support Rosl
 | [FLTFY17](docs/rules/FLTFY17.md) | Assign the returned instance back to a writable local or parameter, or explicitly discard it. |
 | [FLTFY08](docs/rules/FLTFY08.md) | Make the record and any enclosing types that need it `partial`. |
 | FLTFY03, FLTFY05, FLTFY11 | Add `[Fluentify]` to the containing class or record, or remove the unused attribute. |
-| [FLTFY04](docs/rules/FLTFY04.md) | Capitalize the initial letter of a literal descriptor while keeping its collection options. |
+| [FLTFY04](docs/rules/FLTFY04.md) | Capitalize the initial letter of a literal descriptor when the change preserves existing calls in the solution. Collection options are retained. |
 | FLTFY02, FLTFY06, FLTFY07, FLTFY09, FLTFY10, FLTFY12, FLTFY14–16 | Remove the reported attribute and keep other attributes in the same list. |
 
 For example, the assignment action changes `settings.WithRetryCount(3);` to `settings = settings.WithRetryCount(3);`. A property or a factory call can have side effects, so Fluentify offers no automatic assignment for those receivers. The discard action is available when `_` is unbound and the language version supports discards.

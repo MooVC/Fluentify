@@ -1,6 +1,5 @@
 namespace Fluentify.Syntax
 {
-    using System;
     using System.Collections.Generic;
     using System.Linq;
     using Fluentify.Model;
@@ -16,7 +15,7 @@ namespace Fluentify.Syntax
                 ? Scopes.Internal
                 : GetScope(subject, property);
 
-            var names = new HashSet<string>(StringComparer.Ordinal) { "subject" };
+            HashSet<string> names = GetReservedNames(subject);
 
             Parameter[] parameters = shortcut.Parameters
                 .Select(member => CreateParameter(member, subject.SupportsNullableReferenceTypes, names))
@@ -34,7 +33,7 @@ namespace Fluentify.Syntax
             var checks = Snippet.From(Configuration.Options, statements);
             Snippet guard = Snippet.Empty.Combine(Configuration.Options, subjectGuard, checks);
             bool nullable = subject.SupportsNullableReferenceTypes && property.Kind.Member.IsNullable;
-            Snippet append = CreateAppend(property, shortcut, arguments, GetItemName(names), nullable);
+            Snippet append = CreateAppend(property, shortcut, arguments, ParameterName.Available(names, "item"), nullable);
 
             return method
                 .WithScope(scope)
@@ -52,7 +51,9 @@ namespace Fluentify.Syntax
                 string descriptor = shortcut.Parameters[index].Descriptor;
                 string prefix = index == arguments.Length - 1 ? "return" : $"{item} =";
 
-                updates[index] = $"{prefix} {shortcut.ElementExtensions}.{descriptor}({receiver}, value: {arguments[index]});";
+                string parameter = shortcut.Parameters[index].ValueParameter;
+
+                updates[index] = $"{prefix} {shortcut.ElementExtensions}.{descriptor}({receiver}, {parameter}: {arguments[index]});";
                 receiver = item;
             }
 
@@ -78,19 +79,6 @@ namespace Fluentify.Syntax
             }
 
             return parameter;
-        }
-
-        private static string GetItemName(HashSet<string> names)
-        {
-            string name = "item";
-            int suffix = 1;
-
-            while (names.Contains(name))
-            {
-                name = $"item{suffix++}";
-            }
-
-            return name;
         }
     }
 }

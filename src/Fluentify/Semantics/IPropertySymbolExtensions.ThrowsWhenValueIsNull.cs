@@ -1,6 +1,7 @@
 namespace Fluentify.Semantics
 {
     using System;
+    using System.Collections.Generic;
     using System.Linq;
     using Light.GuardClauses;
     using Microsoft.CodeAnalysis;
@@ -24,11 +25,14 @@ namespace Fluentify.Semantics
         {
             _ = property.MustNotBeNull(message: ThrowsWhenValueIsNullPropertyRequired);
 
-            bool isNullable = property.Type.IsNullable();
+            return property.ThrowsWhenValueIsNull(property.GetAttributeSources(property.ContainingType, default));
+        }
 
-            if (isNullable)
+        private static bool ThrowsWhenValueIsNull(this IPropertySymbol property, IEnumerable<ISymbol> sources)
+        {
+            if (property.Type.IsNullable())
             {
-                return property.HasCodeAnalysisAttribute(DisallowNullAttribute);
+                return sources.Any(source => source.HasCodeAnalysisAttribute(DisallowNullAttribute));
             }
 
             if (property.Type.IsNonNullableValueType())
@@ -36,20 +40,7 @@ namespace Fluentify.Semantics
                 return false;
             }
 
-            return !property.HasCodeAnalysisAttribute(AllowNullAttribute)
-                && !property.HasCodeAnalysisAttribute(MaybeNullAttribute);
-        }
-
-        private static bool HasCodeAnalysisAttribute(this IPropertySymbol property, string name)
-        {
-            if (((ISymbol)property).HasCodeAnalysisAttribute(name))
-            {
-                return true;
-            }
-
-            IParameterSymbol parameter = property.GetParameter();
-
-            return parameter != default && parameter.HasCodeAnalysisAttribute(name);
+            return !sources.Any(source => source.HasCodeAnalysisAttribute(AllowNullAttribute) || source.HasCodeAnalysisAttribute(MaybeNullAttribute));
         }
 
         private static bool HasCodeAnalysisAttribute(this ISymbol symbol, string name)

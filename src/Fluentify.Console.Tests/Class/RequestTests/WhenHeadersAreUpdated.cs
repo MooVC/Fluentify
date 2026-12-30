@@ -85,6 +85,34 @@ public sealed class WhenHeadersAreUpdated
     }
 
     [Test]
+    [Arguments(true)]
+    [Arguments(false)]
+    public void GivenANullKeyOrValueThenBothBulkOperationsRejectTheInvalidEntry(bool nullKey)
+    {
+        // Arrange
+        var request = new Request();
+        KeyValuePair<string, string> invalid = nullKey
+            ? new KeyValuePair<string, string>(default!, Json)
+            : new KeyValuePair<string, string>(Accept, default!);
+        KeyValuePair<string, string>[] values = [new("Language", "en"), invalid];
+
+        // Act
+        Func<Request> append = () => request.WithHeaders(values);
+        Func<Request> replace = () => request.ReplaceHeaders(values);
+
+        // Assert
+        append
+            .ShouldThrow<ArgumentNullException>()
+            .ParamName
+            .ShouldBe(nameof(values));
+        replace
+            .ShouldThrow<ArgumentNullException>()
+            .ParamName
+            .ShouldBe(nameof(values));
+        request.Headers.ShouldBeEmpty();
+    }
+
+    [Test]
     public void GivenANullArrayThenBothBulkOperationsIdentifyTheValues()
     {
         // Arrange

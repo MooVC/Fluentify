@@ -91,12 +91,22 @@
         public IReadOnlyList<Shortcut> Shortcuts { get; set; } = Array.Empty<Shortcut>();
 
         /// <summary>
+        /// Gets or sets a value indicating whether the property or its elements opt out of automatic initialization.
+        /// </summary>
+        public bool SkipsAutoInitialization { get; set; }
+
+        /// <summary>
         /// Gets or sets a value indicating whether a value assigned to the property should throw when it is null.
         /// </summary>
         /// <value>
         /// A value indicating whether a value assigned to the property should throw when it is null.
         /// </value>
         public bool ThrowsWhenValueIsNull { get; set; }
+
+        /// <summary>
+        /// Gets or sets the argument name used by the setter and shortcuts that call it.
+        /// </summary>
+        public string ValueParameter { get; set; } = "value";
 
         internal bool SupportsValueUpdate => Kind.Pattern == Pattern.Scalar || (Kind.Dictionary != default && HasCollectionOptions);
     }

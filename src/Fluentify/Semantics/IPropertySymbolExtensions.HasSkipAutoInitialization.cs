@@ -17,29 +17,29 @@ namespace Fluentify.Semantics
         {
             _ = property.MustNotBeNull(message: HasSkipAutoInitializationPropertyRequired);
 
-            if (property.HasAttribute(Name))
-            {
-                return true;
-            }
+            return property.HasAttribute(Name) || SkipsAutoInitialization(property.Type);
+        }
 
-            if (property.Type is null)
+        private static bool SkipsAutoInitialization(ITypeSymbol type)
+        {
+            if (type is null)
             {
                 return false;
             }
 
-            if (property.Type.HasAttribute(Name))
+            if (type.HasAttribute(Name))
             {
                 return true;
             }
 
-            if (property.Type is IArrayTypeSymbol arrayType)
+            if (type is IArrayTypeSymbol arrayType)
             {
                 return arrayType.ElementType.HasAttribute(Name);
             }
 
-            if (property.Type is INamedTypeSymbol namedType)
+            if (type is INamedTypeSymbol namedType)
             {
-                return namedType.TypeArguments.Any(type => type.HasAttribute(Name));
+                return namedType.TypeArguments.Any(argument => argument.HasAttribute(Name));
             }
 
             return false;

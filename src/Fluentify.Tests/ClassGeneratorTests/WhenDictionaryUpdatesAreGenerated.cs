@@ -8,6 +8,36 @@ using static Fluentify.ClassGeneratorTests.CollectionUpdateTests;
 public sealed class WhenDictionaryUpdatesAreGenerated
 {
     [Test]
+    [Arguments("Generic.Dictionary")]
+    [Arguments("Immutable.ImmutableDictionary")]
+    public async Task GivenReservedValueNamesThenTheSetterAndDictionaryUpdatesAgreeOnTheAvailableNames(string type)
+    {
+        // Arrange
+        string source = $$"""
+            using System.Collections.Generic;
+            using Fluentify;
+
+            [Fluentify]
+            public sealed class Settings<value, value1, values>
+            {
+                [Descriptor(Set = "Put", Replace = "ReplaceHeaders")]
+                public System.Collections.{{type}}<string, value> Headers { get; set; }
+
+                public Settings<value, value1, values> Update(value text) => this
+                    .WithHeaders(value2: Headers)
+                    .ReplaceHeaders(values1: new[] { new KeyValuePair<string, value>("A", text) })
+                    .Put(key: "B", value2: text);
+            }
+            """;
+
+        // Act
+        (ImmutableArray<Diagnostic> diagnostics, _) = await GenerateAsync(Records.ReferenceAssemblies, source);
+
+        // Assert
+        diagnostics.ShouldBeEmpty();
+    }
+
+    [Test]
     [Arguments("Dictionary", "", "WithHeaders")]
     [Arguments("SortedDictionary", "[Descriptor(\"HeadersFrom\")]", "HeadersFrom")]
     [Arguments("SortedList", "", "WithHeaders")]
@@ -158,14 +188,14 @@ public sealed class WhenDictionaryUpdatesAreGenerated
             using Fluentify;
 
             [Fluentify]
-            public sealed class Settings<key, key1, entry, current, updated, _>
+            public sealed class Settings<key, key1, entry, current, storedKey, updated, _>
                 where key : class
                 where entry : class
             {
                 [Descriptor(Set = "Store", Remove = "Forget", Clear = "ClearHeaders", Replace = "ReplaceHeaders")]
                 public System.Collections.{{type}}<key, entry> Headers { get; set; }
 
-                public Settings<key, key1, entry, current, updated, _> Update(key name, entry text) => this
+                public Settings<key, key1, entry, current, storedKey, updated, _> Update(key name, entry text) => this
                     .WithHeaders(value: Headers)
                     .ReplaceHeaders(values: new[] { new KeyValuePair<key, entry>(name, text) })
                     .Store(key2: name, value: text)

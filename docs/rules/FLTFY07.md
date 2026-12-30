@@ -25,7 +25,7 @@
 
 ## Cause
 
-The specified descriptor is already the default used by Fluentify, so its usage is redundant.
+The specified descriptor matches the name Fluentify would generate if you removed the attribute. A derived record can intentionally use the default name to override a different inherited descriptor or clear inherited collection options. In that case the attribute is needed.
 
 ## Rule Description
 

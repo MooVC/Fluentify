@@ -44,6 +44,8 @@ In this example, the value `Assign Value` is not suitable for use as an extensio
 
 Provide a value for the `Descriptor` attribute that adheres to the standard C# .NET naming conventions for methods.
 
+The IDE can capitalize the first letter of a literal descriptor. If code in the solution already uses the generated fallback setter, Fluentify withholds this fix, including during Fix All. Rename the descriptor and update those callers together so that each call still updates the intended property.
+
 For example:
 
 ```csharp

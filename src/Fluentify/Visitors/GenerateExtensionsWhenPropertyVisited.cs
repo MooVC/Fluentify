@@ -46,19 +46,19 @@ namespace Fluentify.Visitors
         {
             Snippet body = subject.IsRecord
                 ? Snippet
-                    .From(Configuration.Options, $"{property.Name} = value,")
+                    .From(Configuration.Options, $"{property.Name} = {property.ValueParameter},")
                     .Block(Configuration.Options, "return subject with")
                     .Append(';')
                 : GetClassInitializer(property, subject);
 
-            return property.AddValueNullCheck(body, "value", "value");
+            return property.AddValueNullCheck(body, property.ValueParameter, property.ValueParameter);
         }
 
         private static Snippet GetClassInitializer(Property property, Subject subject)
         {
             string[] initializers = subject.Properties
                 .OrderBy(member => member.Name)
-                .Select(member => member == property ? $"{member.Name} = value," : $"{member.Name} = subject.{member.Name},")
+                .Select(member => member == property ? $"{member.Name} = {property.ValueParameter}," : $"{member.Name} = subject.{member.Name},")
                 .ToArray();
             var type = subject.Type.ToSymbol(subject.SupportsNullableReferenceTypes);
 

@@ -5,6 +5,7 @@ using Microsoft.CodeAnalysis.CodeActions;
 using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.FindSymbols;
 using Microsoft.CodeAnalysis.Formatting;
 using Microsoft.CodeAnalysis.Text;
 using static Fluentify.CodeFixes.AttributeFix_Resources;
@@ -115,7 +116,7 @@ internal static class AttributeFix
         return TextSpan.FromBounds(list.SpanStart, end);
     }
 
-    private static bool HasCompetingDescriptor(INamedTypeSymbol subject, string value)
+    private static IEnumerable<ISymbol> GetDescriptorTargets(INamedTypeSymbol subject)
     {
         IEnumerable<ISymbol> properties = subject
             .GetMembers()
@@ -124,13 +125,107 @@ internal static class AttributeFix
         IEnumerable<IParameterSymbol> parameters = subject.InstanceConstructors
             .SelectMany(constructor => constructor.Parameters);
 
-        return properties
-            .Concat(parameters)
-            .SelectMany(member => member.GetAttributes())
-            .Where(attribute => attribute.AttributeClass?.ToDisplayString() == "Fluentify.DescriptorAttribute")
-            .Where(attribute => attribute.ConstructorArguments.Length == 1 && attribute.ConstructorArguments[0].Value as string == value)
+        return properties.Concat(parameters);
+    }
+
+    private static IEnumerable<IMethodSymbol> GetFallbackMethods(INamedTypeSymbol subject, string memberName)
+    {
+        IPropertySymbol? property = GetHierarchy(subject)
+            .SelectMany(type => type.GetMembers(memberName))
+            .OfType<IPropertySymbol>()
+            .FirstOrDefault();
+
+        if (property == default)
+        {
+            return [];
+        }
+
+        ITypeSymbol type = property.Type is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } nullable
+            ? nullable.TypeArguments[0]
+            : property.Type;
+        string fallback = type.SpecialType == SpecialType.System_Boolean ? memberName : $"With{memberName}";
+
+        return subject.ContainingNamespace
+            .GetTypeMembers(GetExtensionClassName(subject))
+            .SelectMany(extensions => extensions.GetMembers(fallback))
+            .OfType<IMethodSymbol>()
+            .Where(method => method.IsExtensionMethod && method
+                .GetAttributes()
+                .Any(attribute => attribute.AttributeClass?.ToDisplayString() == "Fluentify.Internal.FluentUpdateAttribute"));
+    }
+
+    private static IEnumerable<INamedTypeSymbol> GetHierarchy(INamedTypeSymbol subject)
+    {
+        for (INamedTypeSymbol? type = subject; type != default; type = type.BaseType)
+        {
+            yield return type;
+        }
+    }
+
+    private static bool HasCompetingDescriptor(INamedTypeSymbol subject, string value)
+    {
+        return GetHierarchy(subject)
+            .SelectMany(GetDescriptorTargets)
+            .Where(member => member
+                .GetAttributes()
+                .Any(attribute => IsDescriptor(attribute, value)))
+            .Select(member => member.Name)
+            .Distinct()
             .Skip(1)
             .Any();
+    }
+
+    private static bool HasDerivedConflict(INamedTypeSymbol derived, string value, string name)
+    {
+        bool isFluent = derived
+            .GetAttributes()
+            .Any(attribute => attribute.AttributeClass?.ToDisplayString() == "Fluentify.FluentifyAttribute");
+
+        if (!isFluent)
+        {
+            return false;
+        }
+
+        string extensions = GetExtensionClassName(derived);
+
+        bool hasGeneratedMethod = derived.ContainingNamespace
+            .GetTypeMembers(extensions)
+            .Any(type => !type.GetMembers(name).IsEmpty);
+
+        return hasGeneratedMethod || name == extensions || HasCompetingDescriptor(derived, value);
+    }
+
+    private static async Task<bool> HasFallbackReferencesAsync(
+        CodeFixContext context,
+        IEnumerable<INamedTypeSymbol> subjects,
+        string memberName)
+    {
+        Solution solution = context.Document.Project.Solution;
+        IEnumerable<IMethodSymbol> methods = subjects.SelectMany(type => GetFallbackMethods(type, memberName));
+
+        foreach (IMethodSymbol method in methods)
+        {
+            IEnumerable<ReferencedSymbol> references = await SymbolFinder
+                .FindReferencesAsync(method, solution, context.CancellationToken)
+                .ConfigureAwait(false);
+            bool used = references
+                .SelectMany(reference => reference.Locations)
+                .Any(location => location.Document is not SourceGeneratedDocument);
+
+            if (used)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool IsDescriptor(AttributeData attribute, string value)
+    {
+        return attribute.AttributeClass?.ToDisplayString() == "Fluentify.DescriptorAttribute"
+            && attribute.ConstructorArguments.Length == 1
+            && attribute.ConstructorArguments[0].Value as string == value;
     }
 
     private static bool IsLowercaseDescriptor(string value)
@@ -159,9 +254,46 @@ internal static class AttributeFix
             return false;
         }
 
-        return model
+        bool isAvailable = model
             .LookupSymbols(node.SpanStart, subject, name, includeReducedExtensionMethods: true)
             .IsEmpty;
+
+        if (!isAvailable)
+        {
+            return false;
+        }
+
+        return await CanRenameAsync(context, node, subject, value, name)
+            .ConfigureAwait(false);
+    }
+
+    private static async Task<bool> CanRenameAsync(CodeFixContext context, SyntaxNode node, INamedTypeSymbol subject, string value, string name)
+    {
+        string? memberName = node.FirstAncestorOrSelf<AttributeListSyntax>()?.Parent switch
+        {
+            PropertyDeclarationSyntax property => property.Identifier.ValueText,
+            ParameterSyntax parameter => parameter.Identifier.ValueText,
+            _ => default,
+        };
+
+        if (memberName == default)
+        {
+            return false;
+        }
+
+        IEnumerable<INamedTypeSymbol> derived = subject.IsSealed
+            ? []
+            : await SymbolFinder
+                .FindDerivedClassesAsync(subject, context.Document.Project.Solution, cancellationToken: context.CancellationToken)
+                .ConfigureAwait(false);
+
+        if (derived.Any(type => HasDerivedConflict(type, value, name)))
+        {
+            return false;
+        }
+
+        return !await HasFallbackReferencesAsync(context, derived.Prepend(subject), memberName)
+            .ConfigureAwait(false);
     }
 
     private static async Task RegisterCapitalizationAsync(CodeFixContext context, SyntaxNode root, Diagnostic diagnostic, SyntaxNode node)

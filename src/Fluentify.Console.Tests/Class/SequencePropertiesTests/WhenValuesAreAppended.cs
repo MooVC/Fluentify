@@ -62,6 +62,28 @@ public sealed class WhenValuesAreAppended
     }
 
     [Test]
+    public void GivenMutableSetsThenAppendingRespectsTheOriginalComparers()
+    {
+        // Arrange
+        var original = new SequenceProperties();
+        _ = original.Labels.Add("Name");
+        _ = original.Names.Add("Name");
+
+        // Act
+        SequenceProperties updated = original
+            .WithLabels("NAME", "Other")
+            .WithNames("NAME", "Other");
+
+        // Assert
+        updated.Labels.Count.ShouldBe(2);
+        updated.Names.Count.ShouldBe(2);
+        updated.Labels.Comparer.ShouldBeSameAs(original.Labels.Comparer);
+        updated.Names.Comparer.ShouldBeSameAs(original.Names.Comparer);
+        original.Labels.ShouldHaveSingleItem();
+        original.Names.ShouldHaveSingleItem();
+    }
+
+    [Test]
     public void GivenImmutableSetsThenOnlyDistinctValuesAreKept()
     {
         // Arrange

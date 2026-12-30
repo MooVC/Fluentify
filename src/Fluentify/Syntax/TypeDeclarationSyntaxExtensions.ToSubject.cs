@@ -47,8 +47,10 @@
 
             SemanticModel model = compilation.GetSemanticModel(syntax.SyntaxTree);
             var type = model.GetDeclaredSymbol(syntax, cancellationToken: cancellationToken) as INamedTypeSymbol;
+            SyntaxReference annotation = type?.GetAttribute(FluentifyAttributeGenerator.Name)?.ApplicationSyntaxReference;
+            bool declaresFluentify = annotation != default && annotation.SyntaxTree == syntax.SyntaxTree && syntax.Span.Contains(annotation.Span);
 
-            if (type is null || !type.HasFluentify())
+            if (!declaresFluentify)
             {
                 return default;
             }

@@ -39,6 +39,31 @@ public sealed class WhenMetadataIsUpdated
     }
 
     [Test]
+    public void GivenEquivalentValuesThenTheSuppliedValueAndOriginalKeyAreRetained()
+    {
+        // Arrange
+        const string Original = "Sam";
+        const string Replacement = "SAM";
+        ImmutableSortedDictionary<string, string?> metadata = ImmutableSortedDictionary
+            .Create<string, string?>(StringComparer.OrdinalIgnoreCase, StringComparer.OrdinalIgnoreCase)
+            .Add(Author, Original);
+        var document = new Document(Name, metadata);
+
+        // Act
+        Document updated = document.WithEntry("author", Replacement);
+
+        // Assert
+        ImmutableSortedDictionary<string, string?> result = updated.Metadata.ShouldNotBeNull();
+        result.Keys
+            .ShouldHaveSingleItem()
+            .ShouldBeSameAs(Author);
+        result[Author].ShouldBeSameAs(Replacement);
+        result.KeyComparer.ShouldBeSameAs(metadata.KeyComparer);
+        result.ValueComparer.ShouldBeSameAs(metadata.ValueComparer);
+        metadata[Author].ShouldBe(Original);
+    }
+
+    [Test]
     public void GivenBulkUpdatesThenBothComparersAreRetained()
     {
         // Arrange

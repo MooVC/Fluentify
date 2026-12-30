@@ -25,7 +25,7 @@
 
 ## Cause
 
-This diagnostic is raised when two properties on the same type are annotated with `Descriptor` and resolve to the same descriptor value.
+Two writable properties on a Fluentify type would generate the same update name. The check includes default names, inherited properties and declarations across partial types. It excludes read-only and ignored properties.
 
 ## Rule Description
 
