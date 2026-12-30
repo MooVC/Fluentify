@@ -14,6 +14,7 @@
     <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);PackAnalyzerDependencies</TargetsForTfmSpecificContentInPackage>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="..\Fluentify.CodeFixes\Fluentify.CodeFixes.csproj" OutputItemType="_CodeFixAssembly" ReferenceOutputAssembly="false" PrivateAssets="all" />
     <PackageDownload Include="Graphify" Version="[$(GraphifyBootstrapVersion)]" />
     <Analyzer Include="$(NuGetPackageRoot)/graphify/$(GraphifyBootstrapVersion)/analyzers/dotnet/cs/Graphify.dll" />
     <PackageReference Include="Light.GuardClauses" PrivateAssets="all" />
@@ -205,7 +206,7 @@
   <Target Name="GetAnalyzerDependencyTargetPaths" DependsOnTargets="ResolveAnalyzerDependencies" Returns="@(_AnalyzerDependency)" />
   <Target Name="PackAnalyzerDependencies" DependsOnTargets="ResolveAnalyzerDependencies">
     <ItemGroup>
-      <TfmSpecificPackageFile Include="@(_AnalyzerDependency)" PackagePath="analyzers/dotnet/cs" />
+      <TfmSpecificPackageFile Include="@(_AnalyzerDependency);@(_CodeFixAssembly)" PackagePath="analyzers/dotnet/cs" />
     </ItemGroup>
   </Target>
 </Project>

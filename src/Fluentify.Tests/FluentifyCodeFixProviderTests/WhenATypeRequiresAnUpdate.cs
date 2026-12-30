@@ -1,0 +1,148 @@
+namespace Fluentify.FluentifyCodeFixProviderTests;
+
+public sealed class WhenATypeRequiresAnUpdate
+{
+    [Test]
+    public async Task GivenANestedRecordThenTheRecordAndEnclosingTypeBecomePartial()
+    {
+        // Arrange
+        var test = new CodeFixTest<RecordAnalyzer>
+        {
+            TestCode = """
+                using Fluentify;
+
+                public static class Container
+                {
+                    [Fluentify]
+                    public sealed record {|FLTFY08:Actor|}(string Name);
+                }
+                """,
+            FixedCode = """
+                using Fluentify;
+
+                public static partial class Container
+                {
+                    [Fluentify]
+                    public sealed partial record Actor(string Name);
+                }
+                """,
+        };
+
+        // Act & Assert
+        await test.RunAsync();
+    }
+
+    [Test]
+    public async Task GivenARecordWithoutModifiersThenTheAttributeStaysAbovePartial()
+    {
+        // Arrange
+        var test = new CodeFixTest<RecordAnalyzer>
+        {
+            TestCode = """
+                using Fluentify;
+
+                [Fluentify]
+                record {|FLTFY08:Actor|}(string Name);
+                """,
+            FixedCode = """
+                using Fluentify;
+
+                [Fluentify]
+                partial record Actor(string Name);
+                """,
+        };
+
+        // Act & Assert
+        await test.RunAsync();
+    }
+
+    [Test]
+    public async Task GivenMultipleMissingDescriptorsThenFixAllAddsFluentifyOnce()
+    {
+        // Arrange
+        var test = new CodeFixTest<DescriptorAttributeAnalyzer>
+        {
+            CodeActionEquivalenceKey = "AddFluentifyAttribute",
+            TestCode = """
+                using Fluentify;
+
+                public sealed class Actor
+                {
+                    [{|FLTFY03:Descriptor("Named")|}]
+                    public string Name { get; set; }
+
+                    [{|FLTFY03:Descriptor("Aged")|}]
+                    public int Age { get; set; }
+                }
+                """,
+            FixedCode = """
+                using Fluentify;
+
+                [Fluentify]
+                public sealed class Actor
+                {
+                    [Descriptor("Named")]
+                    public string Name { get; set; }
+
+                    [Descriptor("Aged")]
+                    public int Age { get; set; }
+                }
+                """,
+        };
+
+        // Act & Assert
+        await test.RunAsync();
+    }
+
+    [Test]
+    public async Task GivenARecordParameterWithIgnoreThenTheContainingRecordIsAnnotated()
+    {
+        // Arrange
+        var test = new CodeFixTest<IgnoreAttributeAnalyzer>
+        {
+            CodeActionEquivalenceKey = "AddFluentifyAttribute",
+            TestCode = """
+                using Fluentify;
+
+                public sealed partial record Actor([{|FLTFY05:Ignore|}] string Name, int Age);
+                """,
+            FixedCode = """
+                using Fluentify;
+
+                [Fluentify]
+                public sealed partial record Actor([Ignore] string Name, int Age);
+                """,
+        };
+
+        // Act & Assert
+        await test.RunAsync();
+    }
+
+    [Test]
+    public async Task GivenAQualifiedHideAttributeThenTheFixWorksWithoutAnImport()
+    {
+        // Arrange
+        var test = new CodeFixTest<HideAttributeAnalyzer>
+        {
+            CodeActionEquivalenceKey = "AddFluentifyAttribute",
+            TestCode = """
+                public sealed class Actor
+                {
+                    [{|FLTFY11:Fluentify.Hide|}]
+                    public int Age { get; set; }
+                }
+                """,
+            FixedCode = """
+                [Fluentify.Fluentify]
+                public sealed class Actor
+                {
+                    [Fluentify.Hide]
+                    public int Age { get; set; }
+                }
+                """,
+        };
+
+        // Act & Assert
+        await test.RunAsync();
+    }
+}

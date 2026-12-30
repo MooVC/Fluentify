@@ -11,6 +11,20 @@ if ($packages.Count -ne 1) {
 $package = $packages[0]
 $version = $package.BaseName.Substring('Fluentify.'.Length)
 
+$archive = [System.IO.Compression.ZipFile]::OpenRead($package.FullName)
+try {
+    if ($null -eq $archive.GetEntry('analyzers/dotnet/cs/Fluentify.CodeFixes.dll')) {
+        throw 'The package is missing the Fluentify code fixes.'
+    }
+
+    if ($archive.Entries.FullName -match '/Microsoft\.CodeAnalysis[^/]*\.dll$') {
+        throw 'The package must use the Roslyn assemblies supplied by the host.'
+    }
+}
+finally {
+    $archive.Dispose()
+}
+
 # Use a clean consumer, independent of the repository's SDK, build props and NuGet cache.
 $consumer = [System.IO.Directory]::CreateTempSubdirectory('Fluentify-')
 try {

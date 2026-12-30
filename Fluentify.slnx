@@ -19,6 +19,7 @@
   </Folder>
   <Folder Name="/Code/">
     <Project Path="src/Fluentify/Fluentify.csproj" />
+    <Project Path="src/Fluentify.CodeFixes/Fluentify.CodeFixes.csproj" />
   </Folder>
   <Folder Name="/Configuration/">
     <File Path=".filenesting.json" />

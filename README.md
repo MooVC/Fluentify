@@ -60,7 +60,7 @@ Fluentify requires Roslyn 5.6 or later. Use Visual Studio 2026 version 18.6 or l
 
 These requirements apply to the build tools. The generated code can target earlier frameworks and uses the language version selected by your project. Individual examples use collection expressions, which require C# 12.
 
-When building this repository, the Fluentify generator compiles with C# 7.3. The sample and test projects use the latest C# version provided by the SDK.
+When building this repository, the Fluentify generator compiles with C# 7.3. The code fix, sample and test projects use the latest C# version provided by the SDK.
 
 ## Install
 
@@ -640,7 +640,21 @@ When both `Hide` and `Ignore` are applied, `Ignore` takes precedence and no exte
 
 ## Analyzers
 
-Fluentify includes several analyzers to assist engineers with its usage. These are:
+### Code fixes
+
+The Fluentify NuGet package includes code fixes for C# editors that support Roslyn. In Visual Studio, place the cursor on a diagnostic and press `Ctrl+.` to see the available actions. Use **Fix All** to apply the selected action to matching diagnostics.
+
+| Diagnostic | Available action |
+| --- | --- |
+| [FLTFY17](docs/rules/FLTFY17.md) | Assign the returned instance back to a writable local or parameter, or explicitly discard it. |
+| [FLTFY08](docs/rules/FLTFY08.md) | Make the record and any enclosing types that need it `partial`. |
+| FLTFY03, FLTFY05, FLTFY11 | Add `[Fluentify]` to the containing class or record, or remove the unused attribute. |
+| [FLTFY04](docs/rules/FLTFY04.md) | Capitalize the initial letter of a literal descriptor while keeping its collection options. |
+| FLTFY02, FLTFY06, FLTFY07, FLTFY09, FLTFY10, FLTFY12, FLTFY14–16 | Remove the reported attribute and keep other attributes in the same list. |
+
+For example, the assignment action changes `settings.WithRetryCount(3);` to `settings = settings.WithRetryCount(3);`. A property or a factory call can have side effects, so Fluentify offers no automatic assignment for those receivers. The discard action is available when `_` is unbound and the language version supports discards.
+
+### Diagnostic reference
 
 Rule ID                          | Category | Severity | Notes
 :--------------------------------|:---------|:---------|:-------------------------------------------------------------------------
