@@ -141,13 +141,13 @@ if (subject.{3} != null)
 {{
     foreach (var element in subject.{3})
     {{
-        value.Add(element);
+        {5}.Add(element);
     }}
 }}
 
 foreach (var element in values)
 {{
-    value.Add(element);
+    {5}.Add(element);
 }}
 
 {4}</value>
@@ -163,7 +163,7 @@ foreach (var element in values)
 
 instance = builder({2}instance);
 
-return subject.{1}({2}instance);</value>
+return {1};</value>
   </data>
   <data name="DelegateAndValuesMethodBody" xml:space="preserve">
     <value>{0}
@@ -241,7 +241,7 @@ var instance = {4}subject.{1};
 
 instance = builder(instance);
 
-return subject.{3}(instance);</value>
+return {3};</value>
   </data>
   <data name="ScalarDelegateUnbuildableBody" xml:space="preserve">
     <value>if (global::System.Object.ReferenceEquals(instance, null))

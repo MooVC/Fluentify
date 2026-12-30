@@ -1,6 +1,9 @@
 using System.Collections.Immutable;
 using Fluentify;
 
+ExistingCalls.Record(args.Single());
+FeatureCombinations.Verify();
+
 var original = new Settings();
 Settings updated = original
     .WithRetryCount(3)

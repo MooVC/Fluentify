@@ -26,7 +26,7 @@ namespace Fluentify.Syntax
             Kind kind = property.Kind;
             var initialization = Initialization.GetInitialization(kind.Type.Name);
 
-            return string.Format(EnumerableMethodBody, GetParameterNullCheck("values", "values"), initialization.Create(kind, property.Name), body);
+            return string.Format(EnumerableMethodBody, GetParameterNullCheck("values", "values"), initialization.Create(kind, property.Identifier), body);
         }
 
         internal sealed class Initialization
@@ -37,8 +37,6 @@ namespace Fluentify.Syntax
             private const string ImmutableList = "global::System.Collections.Immutable.ImmutableList";
             private const string ImmutableSortedSet = "global::System.Collections.Immutable.ImmutableSortedSet";
             private const string ListInterface = "global::System.Collections.Generic.IList<";
-
-            private static readonly Initialization _default = new Initialization(matchPrefix: string.Empty, initialization: "values", merge: "ToArray");
 
             private static readonly Initialization[] _candidates =
             {
@@ -65,6 +63,8 @@ namespace Fluentify.Syntax
                 UsesDefaultCheck = usesDefaultCheck;
             }
 
+            internal static Initialization Sequence { get; } = new Initialization(matchPrefix: string.Empty, initialization: "values", merge: "ToArray");
+
             private string ImmutableTypeName { get; } = string.Empty;
 
             private string InitializationValue { get; } = string.Empty;
@@ -81,7 +81,7 @@ namespace Fluentify.Syntax
             {
                 _ = type.MustNotBeNull(message: GetInitializationTypeRequired);
 
-                return _candidates.FirstOrDefault(candidate => type.StartsWith(candidate.MatchPrefix, StringComparison.Ordinal)) ?? _default;
+                return _candidates.FirstOrDefault(candidate => type.StartsWith(candidate.MatchPrefix, StringComparison.Ordinal)) ?? Sequence;
             }
 
             public string Create(Kind kind, string propertyName)
@@ -99,7 +99,7 @@ namespace Fluentify.Syntax
 
             internal static string GetCollectionValue(Property property, string element, bool replace)
             {
-                Initialization initialization = property.Kind.Pattern == Pattern.Array ? _default : GetInitialization(property.Kind.Type.Name);
+                Initialization initialization = property.Kind.Pattern == Pattern.Array ? Sequence : GetInitialization(property.Kind.Type.Name);
 
                 return initialization.GetValue(property, element, replace);
             }
@@ -116,8 +116,8 @@ namespace Fluentify.Syntax
                     case ImmutableHashSet:
                     case ImmutableSortedSet:
                         return replace
-                            ? $"{ImmutableTypeName}.CreateRange(subject.{property.Name}?.KeyComparer, values)"
-                            : $"subject.{property.Name}?.Clear() ?? {type}.Empty";
+                            ? $"{ImmutableTypeName}.CreateRange(subject.{property.Identifier}?.KeyComparer, values)"
+                            : $"subject.{property.Identifier}?.Clear() ?? {type}.Empty";
                     default:
                         return replace ? $"global::System.Linq.Enumerable.{Merge}(values)" : GetEmptySequence(element);
                 }

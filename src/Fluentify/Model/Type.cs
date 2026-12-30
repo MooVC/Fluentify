@@ -1,5 +1,7 @@
 ﻿namespace Fluentify.Model
 {
+    using System;
+    using System.Collections.Generic;
     using Valuify;
 
     /// <summary>
@@ -22,6 +24,11 @@
         /// Gets or sets the cast used to bind calls with a dynamic argument at compile time.
         /// </summary>
         public string ArgumentCast { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the overloads that need a fallback when a builder supplies an incompatible value.
+        /// </summary>
+        public IReadOnlyList<DynamicSetter> DynamicSetters { get; set; } = Array.Empty<DynamicSetter>();
 
         /// <summary>
         /// Gets or sets a value indicating whether or not the type adheres to the new() constraint.

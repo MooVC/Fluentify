@@ -36,7 +36,7 @@ namespace Fluentify.Syntax
 
             if (IsMutableSet(type))
             {
-                string comparer = $"subject.{property.Name}?.Comparer";
+                string comparer = $"subject.{property.Identifier}?.Comparer";
                 string arguments = replace ? $"values, {comparer}" : comparer;
 
                 return Snippet.From(Configuration.Options, $"var value = new {type}({arguments});");

@@ -90,13 +90,13 @@ namespace Fluentify.Syntax {
         ///{{
         ///    foreach (var element in subject.{3})
         ///    {{
-        ///        value.Add(element);
+        ///        {5}.Add(element);
         ///    }}
         ///}}
         ///
         ///foreach (var element in values)
         ///{{
-        ///    value.Add(element);
+        ///    {5}.Add(element);
         ///}}
         ///
         ///{4}.
@@ -130,7 +130,7 @@ namespace Fluentify.Syntax {
         ///
         ///instance = builder({2}instance);
         ///
-        ///return subject.{1}({2}instance);.
+        ///return {1};.
         /// </summary>
         internal static string DelegateAndInstanceMethodBody {
             get {
@@ -286,7 +286,7 @@ namespace Fluentify.Syntax {
         ///
         ///instance = builder(instance);
         ///
-        ///return subject.{3}(instance);.
+        ///return {3};.
         /// </summary>
         internal static string ScalarDelegateMethodBody {
             get {

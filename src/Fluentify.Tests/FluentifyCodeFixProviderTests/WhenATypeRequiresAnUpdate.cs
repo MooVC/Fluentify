@@ -27,6 +27,34 @@ public sealed class WhenATypeRequiresAnUpdate
     }
 
     [Test]
+    [Arguments("new Actor()")]
+    [Arguments("new()")]
+    public async Task GivenAnOptionalConstructorInUseThenMakingTheRecordPartialCannotRedirectConstruction(string creation)
+    {
+        // Arrange
+        string source = $$"""
+            using Fluentify;
+
+            [Fluentify]
+            public sealed record {|FLTFY08:Actor|}(string Name = "Guest");
+
+            public static class Caller
+            {
+                public static Actor Create() => {{creation}};
+            }
+            """;
+        var test = new CodeFixTest<RecordAnalyzer>
+        {
+            TestCode = source,
+            FixedCode = source,
+            NumberOfIncrementalIterations = 0,
+        };
+
+        // Act & Assert
+        await test.RunAsync();
+    }
+
+    [Test]
     public async Task GivenANestedRecordThenTheRecordAndEnclosingTypeBecomePartial()
     {
         // Arrange

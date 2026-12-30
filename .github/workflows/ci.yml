@@ -58,11 +58,11 @@ jobs:
     - name: Pack Fluentify for the compatibility test
       run: dotnet pack src/Fluentify/Fluentify.csproj --configuration ${{ env.configuration }} --no-build --output ./artifacts -p:PackageVersion=0.0.0-compatibility
 
-    - name: Test the package with the minimum supported SDK
+    - name: Compare against Fluentify 4.1.0 and test combined features on the minimum SDK
       shell: pwsh
       run: ./scripts/Test-Compatibility.ps1
 
-    - name: Test Solution
+    - name: Test generators, analyzers, code fix bindings and runtime updates
       run: dotnet test --solution ${{ env.solution }} --configuration ${{ env.configuration }} --no-build
 
     - name: Upload Code Coverage

@@ -1,42 +1,85 @@
 namespace Fluentify.Semantics
 {
+    using System.Collections.Immutable;
     using System.Linq;
     using Fluentify.Model;
-    using Fluentify.Semantics.Shortcut;
     using Microsoft.CodeAnalysis;
 
     internal static partial class IPropertySymbolExtensions
     {
         private static void ConfigureDynamic(Type type, INamedTypeSymbol subject, string descriptor, Compilation compilation)
         {
-            if (ShadowsDynamic(subject, compilation))
+            if (!ShadowsDynamic(subject, compilation))
             {
-                type.Name = "object";
-            }
-            else
-            {
-                type.UsesDynamicDispatch = HasInstanceSetter(subject, descriptor, compilation);
+                ConfigureSetters(type, subject, descriptor, compilation);
             }
         }
 
-        private static bool HasInstanceSetter(INamedTypeSymbol subject, string descriptor, Compilation compilation)
+        private static ITypeSymbol GetDisplayedType(ITypeSymbol type, INamedTypeSymbol subject, Compilation compilation)
         {
-            for (INamedTypeSymbol type = subject; type != default; type = type.BaseType)
-            {
-                bool acceptsValue = type
-                    .GetMembers(descriptor)
-                    .OfType<IMethodSymbol>()
-                    .Where(method => method.MethodKind == MethodKind.Ordinary && !method.IsStatic)
-                    .Where(Members.AcceptsOneArgument)
-                    .Any(method => compilation.IsSymbolAccessibleWithin(method, compilation.Assembly));
+            return ContainsDynamic(type) && ShadowsDynamic(subject, compilation)
+                ? UseRuntimeType(type, compilation)
+                : type;
+        }
 
-                if (acceptsValue)
-                {
-                    return true;
-                }
+        private static bool ContainsDynamic(ITypeSymbol type)
+        {
+            if (type is IArrayTypeSymbol array)
+            {
+                return ContainsDynamic(array.ElementType);
             }
 
-            return false;
+            return type.TypeKind == TypeKind.Dynamic
+                || (type is INamedTypeSymbol named && named.TypeArguments.Any(ContainsDynamic));
+        }
+
+        private static ITypeSymbol UseRuntimeType(ITypeSymbol type, Compilation compilation)
+        {
+            if (type is IArrayTypeSymbol array)
+            {
+                ITypeSymbol element = UseRuntimeType(array.ElementType, compilation);
+
+                return compilation
+                    .CreateArrayTypeSymbol(element, array.Rank, element.NullableAnnotation)
+                    .WithNullableAnnotation(array.NullableAnnotation);
+            }
+
+            if (type is INamedTypeSymbol named && named.IsGenericType)
+            {
+                return UseRuntimeArguments(named, compilation);
+            }
+
+            if (type.TypeKind != TypeKind.Dynamic)
+            {
+                return type;
+            }
+
+            return compilation
+                .GetSpecialType(SpecialType.System_Object)
+                .WithNullableAnnotation(type.NullableAnnotation);
+        }
+
+        private static ITypeSymbol UseRuntimeArguments(INamedTypeSymbol type, Compilation compilation)
+        {
+            if (type.IsTupleType)
+            {
+                var elements = type.TupleElements
+                    .Select(element => UseRuntimeType(element.Type, compilation))
+                    .ToImmutableArray();
+                var names = type.TupleElements
+                    .Select(element => element.IsExplicitlyNamedTupleElement ? element.Name : default)
+                    .ToImmutableArray();
+
+                return compilation.CreateTupleTypeSymbol(elements, names);
+            }
+
+            ITypeSymbol[] arguments = type.TypeArguments
+                .Select(argument => UseRuntimeType(argument, compilation))
+                .ToArray();
+
+            return type.ConstructedFrom
+                .Construct(arguments)
+                .WithNullableAnnotation(type.NullableAnnotation);
         }
 
         private static bool ShadowsDynamic(INamedTypeSymbol subject, Compilation compilation)

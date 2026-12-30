@@ -136,7 +136,7 @@ namespace Fluentify.Syntax
 
         private static Snippet UpdateImmutableDictionary(Property property, DictionaryIdentifiers names, DictionaryOperation operation)
         {
-            string current = $"var {names.Current} = subject.{property.Name} ?? {property.Kind.Dictionary.EmptyExpression};";
+            string current = $"var {names.Current} = subject.{property.Identifier} ?? {property.Kind.Dictionary.EmptyExpression};";
             string update = $"var {names.Updated} = {names.Current}";
 
             switch (operation)
@@ -170,7 +170,7 @@ namespace Fluentify.Syntax
             string arguments = startEmpty ? comparer : $"{names.Current}, {comparer}";
             var copy = Snippet.From(
                 Configuration.Options,
-                $"var {names.Current} = subject.{property.Name};",
+                $"var {names.Current} = subject.{property.Identifier};",
                 $"var {names.Updated} = {names.Current} == default ? {property.Kind.Dictionary.EmptyExpression} : new {type}({arguments});");
 
             switch (operation)

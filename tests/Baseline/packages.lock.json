@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0": {
+      "Fluentify": {
+        "type": "Direct",
+        "requested": "[4.1.0, 4.1.0]",
+        "resolved": "4.1.0",
+        "contentHash": "mRRmxoMJqIgPlooY0vDoIoY8SL9BHBVWdzRuhd+4YG8kMuoFv2i9wJZZE2usSYNvOsT3hPbaSd2HnXhMsW4dzg=="
+      }
+    }
+  }
+}

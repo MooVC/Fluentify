@@ -15,7 +15,8 @@ namespace Fluentify.Semantics.Shortcut
     {
         private readonly Compilation _compilation;
         private readonly ILookup<string, SimpleNameSyntax> _names;
-        private readonly ConcurrentDictionary<(string Name, int ParameterCount), INamedTypeSymbol[]> _receivers = new ConcurrentDictionary<(string, int), INamedTypeSymbol[]>();
+        private readonly ConcurrentDictionary<(string Name, int ParameterCount, string Extensions), INamedTypeSymbol[]> _receivers =
+            new ConcurrentDictionary<(string, int, string), INamedTypeSymbol[]>();
 
         internal ConstructedSubjects(Compilation compilation, CancellationToken cancellationToken)
         {
@@ -26,14 +27,14 @@ namespace Fluentify.Semantics.Shortcut
                     .GetRoot(cancellationToken)
                     .DescendantNodes()
                     .OfType<SimpleNameSyntax>())
-                .Where(name => name is GenericNameSyntax || GetReceiver(name) != default)
+                .Where(IsPotentialCallOrType)
                 .ToLookup(name => name.Identifier.ValueText, StringComparer.Ordinal);
         }
 
         internal IEnumerable<INamedTypeSymbol> Find(INamedTypeSymbol owner, (string Name, int ParameterCount) shortcut, CancellationToken cancellationToken)
         {
             return GetExplicitTypes(owner, cancellationToken)
-                .Concat(GetReceivers(shortcut, cancellationToken))
+                .Concat(GetReceivers((shortcut.Name, shortcut.ParameterCount, Members.GetExtensionClassName(owner)), cancellationToken))
                 .Where(type => SymbolEqualityComparer.Default.Equals(type.OriginalDefinition, owner.OriginalDefinition))
                 .Where(type => !type.IsUnboundGenericType && type.TypeKind != TypeKind.Error)
                 .Distinct<INamedTypeSymbol>(SymbolEqualityComparer.Default);
@@ -47,23 +48,26 @@ namespace Fluentify.Semantics.Shortcut
             }
         }
 
-        private static ExpressionSyntax GetReceiver(SimpleNameSyntax name)
+        private static bool IsPotentialCallOrType(SimpleNameSyntax name)
         {
-            if (name.Parent is MemberAccessExpressionSyntax access && access.Name == name)
-            {
-                return access.Expression;
-            }
-
-            return name.Parent is MemberBindingExpressionSyntax binding
-                ? binding.FirstAncestorOrSelf<ConditionalAccessExpressionSyntax>()?.Expression
-                : default;
+            return name is GenericNameSyntax
+                || name.Parent is MemberBindingExpressionSyntax
+                || (name.Parent is MemberAccessExpressionSyntax access && access.Name == name)
+                || (name.Parent is InvocationExpressionSyntax invocation && invocation.Expression == name);
         }
 
-        private static bool CanIdentifySubject(SimpleNameSyntax name, int parameterCount)
+        private static bool MatchesArity(SimpleNameSyntax name, int count)
         {
-            return !(name.Parent?.Parent is InvocationExpressionSyntax invocation)
-                || !(invocation.Parent is ExpressionStatementSyntax)
-                || invocation.ArgumentList.Arguments.Count == parameterCount;
+            InvocationExpressionSyntax invocation = name.Parent as InvocationExpressionSyntax ?? name.Parent?.Parent as InvocationExpressionSyntax;
+
+            if (invocation == default)
+            {
+                return true;
+            }
+
+            int arguments = invocation.ArgumentList.Arguments.Count;
+
+            return arguments == count || arguments == count + 1;
         }
 
         private IEnumerable<INamedTypeSymbol> GetExplicitTypes(INamedTypeSymbol owner, CancellationToken cancellationToken)
@@ -78,25 +82,15 @@ namespace Fluentify.Semantics.Shortcut
                 .OfType<INamedTypeSymbol>();
         }
 
-        private IEnumerable<INamedTypeSymbol> GetReceiverTypes(
-            IGrouping<SyntaxTree, ExpressionSyntax> receivers,
+        private IEnumerable<INamedTypeSymbol> GetReceivers(
+            (string Name, int ParameterCount, string Extensions) shortcut,
             CancellationToken cancellationToken)
         {
-            SemanticModel model = _compilation.GetSemanticModel(receivers.Key);
-
-            return receivers
-                .Select(receiver => model.GetTypeInfo(receiver, cancellationToken).Type)
-                .OfType<INamedTypeSymbol>();
-        }
-
-        private IEnumerable<INamedTypeSymbol> GetReceivers((string Name, int ParameterCount) shortcut, CancellationToken cancellationToken)
-        {
             return _receivers.GetOrAdd(shortcut, key => _names[key.Name]
-                .Where(name => CanIdentifySubject(name, key.ParameterCount))
-                .Select(GetReceiver)
-                .Where(receiver => receiver != default)
-                .GroupBy(receiver => receiver.SyntaxTree)
-                .SelectMany(group => GetReceiverTypes(group, cancellationToken))
+                .Where(name => MatchesArity(name, key.ParameterCount))
+                .GroupBy(name => name.SyntaxTree)
+                .SelectMany(group => new ReceiverTypes(_compilation.GetSemanticModel(group.Key), key.Extensions, cancellationToken)
+                    .Find(group))
                 .SelectMany(GetHierarchy)
                 .Distinct<INamedTypeSymbol>(SymbolEqualityComparer.Default)
                 .ToArray());

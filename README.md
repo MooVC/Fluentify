@@ -323,7 +323,9 @@ public sealed class Movie
 
 ## Collection Parameterization 
 
-Generated collection methods accept `params T[]`. Arrays, lists and sequence interfaces such as `IEnumerable<T>`, `IReadOnlyCollection<T>` and `IReadOnlyList<T>` preserve order and duplicates. Appending `[2, 2]` to `[1, 1]` produces `[1, 1, 2, 2]`. Sets keep their uniqueness rules. Concrete `ICollection<T>` implementations with an accessible parameterless constructor use their own `Add` method.
+Generated collection methods accept `params T[]`. Arrays, lists and sequence interfaces such as `IEnumerable<T>`, `IReadOnlyCollection<T>` and `IReadOnlyList<T>` preserve order and duplicates. Appending `[2, 2]` to `[1, 1]` produces `[1, 1, 2, 2]`. Sets keep their uniqueness rules. Concrete `ICollection<T>` implementations with an accessible parameterless constructor can expose `Add` directly or through the interface, as `LinkedList<T>` does.
+
+For jagged arrays such as `int[][]`, each element is a row. Appending, replacing or clearing rows creates a new outer array and preserves the supplied rows. A rectangular array such as `int[,]` has a whole-value setter. Pass the complete matrix to that setter.
 
 ```csharp
 var original = new Movie { Actors = [picard] };
@@ -678,6 +680,8 @@ When both `Hide` and `Ignore` are applied, `Ignore` takes precedence and no exte
 ### Code fixes
 
 The Fluentify NuGet package includes code fixes for C# editors that support Roslyn. In Visual Studio, place the cursor on a diagnostic and press `Ctrl+.` to see the available actions. Use **Fix All** to apply the selected action to matching diagnostics.
+
+Fluentify checks the proposed edit in the current project and dependent projects in the workspace. It withholds an action if the edit introduces a compiler error or redirects an existing statically bound C# method call. **Fix All** also checks the merged edit. Calls outside the workspace and runtime overload selection on `dynamic` values are outside this check.
 
 | Diagnostic | Available action |
 | --- | --- |

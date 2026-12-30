@@ -68,7 +68,7 @@ namespace Fluentify.Semantics
 
         internal static ITypeSymbol GetElementType(this IPropertySymbol property, bool isBuildable, out Pattern pattern)
         {
-            if (property.Type is IArrayTypeSymbol array)
+            if (property.Type is IArrayTypeSymbol array && array.IsSZArray)
             {
                 pattern = Pattern.Array;
 
@@ -133,32 +133,90 @@ namespace Fluentify.Semantics
                 && !isOnlyNonGenericCollection
                 && (hasInitialization || property.Type.IsBuildable(compilation, cancellationToken));
 
+            ITypeSymbol displayedType = GetDisplayedType(property.Type, subject, compilation);
+            ITypeSymbol element = property.GetElementType(isBuildable, out Pattern pattern);
+            string typeName = GetDisplayedName(displayedType, property.Type, compilation, pattern);
             var kind = new Kind
             {
-                Pattern = Pattern.Scalar,
+                Pattern = pattern,
                 Type = new Type
                 {
                     ArgumentCast = GetArgumentCast(property.Type, compilation),
-                    Initialization = GetInitialization(initialization, property.Type),
+                    Initialization = GetPropertyInitialization(initialization, displayedType, pattern, typeName),
                     IsBuildable = isBuildable,
                     IsFrameworkType = isOnlyNonGenericCollection || property.Type.IsFrameworkType(),
                     IsNullable = property.Type.IsNullable(),
                     IsValueType = property.Type.IsValueType(),
-                    Name = property.Type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
+                    Name = typeName,
                 },
             };
 
-            ITypeSymbol element = property.GetElementType(kind.Type.IsBuildable, out Pattern pattern);
-
             if (element != default)
             {
-                kind.Pattern = pattern;
-                kind.Member = GetType(compilation, element, cancellationToken);
+                ITypeSymbol displayedElement = GetDisplayedType(element, subject, compilation);
+                kind.Member = GetType(compilation, displayedElement, cancellationToken);
+                kind.Member.Name = GetDisplayedName(displayedElement, element, compilation, pattern);
+                kind.NestedArrayType = GetNestedArrayType(displayedElement, compilation);
+                kind.RequiresInterfaceAdd = pattern == Pattern.Collection && !HasPublicAdd(property.Type, element);
             }
 
-            property.ConfigureDictionary(compilation, kind, initialization, subject);
+            ConfigureDictionary(displayedType, compilation, kind, initialization);
 
             return kind;
+        }
+
+        private static string GetDisplayedName(ITypeSymbol displayed, ITypeSymbol declared, Compilation compilation, Pattern pattern)
+        {
+            if (pattern != Pattern.Scalar || displayed is IArrayTypeSymbol || !ReferenceEquals(displayed, declared))
+            {
+                return displayed
+                    .WithNullableAnnotation(NullableAnnotation.NotAnnotated)
+                    .ToDisplayString(GetArgumentFormat(compilation));
+            }
+
+            return displayed.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+        }
+
+        private static string GetPropertyInitialization(string initialization, ITypeSymbol type, Pattern pattern, string typeName)
+        {
+            if (pattern == Pattern.Collection && string.IsNullOrWhiteSpace(initialization))
+            {
+                return $"new {typeName}()";
+            }
+
+            return GetInitialization(initialization, type);
+        }
+
+        private static string GetNestedArrayType(ITypeSymbol element, Compilation compilation)
+        {
+            if (!(element is IArrayTypeSymbol))
+            {
+                return default;
+            }
+
+            return compilation
+                .CreateArrayTypeSymbol(element, 1, element.NullableAnnotation)
+                .ToDisplayString(GetArgumentFormat(compilation));
+        }
+
+        private static bool HasPublicAdd(ITypeSymbol collection, ITypeSymbol element)
+        {
+            for (ITypeSymbol type = collection; type != default; type = type.BaseType)
+            {
+                bool hasAdd = type
+                    .GetMembers("Add")
+                    .OfType<IMethodSymbol>()
+                    .Where(method => method.DeclaredAccessibility == Accessibility.Public && !method.IsStatic)
+                    .Where(method => method.Arity == 0 && method.Parameters.Length == 1)
+                    .Any(method => SymbolEqualityComparer.Default.Equals(method.Parameters[0].Type, element));
+
+                if (hasAdd)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private static Type GetType(Compilation compilation, ITypeSymbol type, CancellationToken cancellationToken)
@@ -175,7 +233,6 @@ namespace Fluentify.Semantics
                 IsFrameworkType = type.IsFrameworkType(),
                 IsNullable = type.IsNullable(),
                 IsValueType = type.IsValueType(),
-                Name = type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
             };
         }
 

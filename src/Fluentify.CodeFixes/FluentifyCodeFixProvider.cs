@@ -4,6 +4,7 @@ using System.Collections.Immutable;
 using System.Composition;
 using Light.GuardClauses;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CodeActions;
 using Microsoft.CodeAnalysis.CodeFixes;
 using static Fluentify.CodeFixes.FluentifyCodeFixProvider_Resources;
 
@@ -24,7 +25,7 @@ public sealed class FluentifyCodeFixProvider : CodeFixProvider
     /// <inheritdoc/>
     public override FixAllProvider GetFixAllProvider()
     {
-        return WellKnownFixAllProviders.BatchFixer;
+        return VerifiedFixAllProvider.Instance;
     }
 
     /// <inheritdoc/>
@@ -47,8 +48,29 @@ public sealed class FluentifyCodeFixProvider : CodeFixProvider
 
             if (FixableDiagnosticIds.Contains(diagnostic.Id))
             {
-                await RegisterAsync(context, root, diagnostic)
+                await RegisterVerifiedActionsAsync(context, root, diagnostic)
                     .ConfigureAwait(false);
+            }
+        }
+    }
+
+    private static async Task RegisterVerifiedActionsAsync(CodeFixContext context, SyntaxNode root, Diagnostic diagnostic)
+    {
+        var proposals = new List<CodeAction>();
+        var candidate = new CodeFixContext(context.Document, diagnostic, (action, _) => proposals.Add(action), context.CancellationToken);
+
+        await RegisterAsync(candidate, root, diagnostic)
+            .ConfigureAwait(false);
+
+        foreach (CodeAction proposal in proposals)
+        {
+            bool safe = await CodeFixSafety
+                .IsSafeAsync(context.Document.Project.Solution, proposal, context.CancellationToken)
+                .ConfigureAwait(false);
+
+            if (safe)
+            {
+                context.RegisterCodeFix(proposal, diagnostic);
             }
         }
     }

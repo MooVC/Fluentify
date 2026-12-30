@@ -306,6 +306,37 @@ public sealed partial class WhenShortcutsAreGenerated
     }
 
     [Test]
+    [Arguments("int", "long")]
+    [Arguments("long", "int")]
+    public async Task GivenAmbiguousLegacyDeconstructorsThenTheExportedSetterIdentifiesTheDescriptor(string primary, string secondary)
+    {
+        // Arrange
+        string library = $$"""
+            using Fluentify;
+
+            public record Person([Descriptor("Named")] string Name, {{primary}} Code)
+            {
+                private {{primary}} Code { get; init; } = Code;
+
+                public Person([Ignore] string Name, {{secondary}} Code) : this(Name, ({{primary}})Code) { }
+
+                public void Deconstruct(out string name, out int code) => (name, code) = (Name, (int)Code);
+
+                public void Deconstruct(out string name, out long code) => (name, code) = (Name, Code);
+            }
+
+            public static class PersonExtensions
+            {
+                [Fluentify.Internal.FluentUpdateAttribute(PositionalParameters = "Name,Code")]
+                public static Person Named(this Person person, string value) => person with { Name = value };
+            }
+            """;
+
+        // Act & Assert
+        await AssertInheritedPositionalMemberAsync(library);
+    }
+
+    [Test]
     public async Task GivenALegacyNameOnlyMarkerThenAnUnambiguousInParameterStillSuppliesItsDescriptor()
     {
         // Arrange

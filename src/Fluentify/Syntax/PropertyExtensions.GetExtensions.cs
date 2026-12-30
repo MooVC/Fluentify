@@ -49,12 +49,13 @@ namespace Fluentify.Syntax
             Method method = CreateUpdateMethod(subject, property);
             var subjectGuard = Snippet.From(Configuration.Options, GetParameterNullCheck("subject", "subject"));
             var methods = new List<Method>();
+            string assignment = property.GetBuilderAssignment(subject, type);
 
             AddMethod(method, property.GetArrayExtensionMethodBody(scalar), values);
             AddMethod(method, property.GetCollectionExtensionMethodBody(scalar), values);
             AddMethod(method, property.GetDelegateAndValuesExtensionMethodBody(type), builder, values);
-            AddMethod(method, property.GetDelegateAndInstanceExtensionMethodBody(type), instance, builder);
-            AddMethod(method, property.GetDelegateExtensionMethodBody(type), builder);
+            AddMethod(method, property.GetDelegateAndInstanceExtensionMethodBody(type, assignment), instance, builder);
+            AddMethod(method, property.GetDelegateExtensionMethodBody(type, assignment), builder);
             AddMethod(method, property.GetEnumerableExtensionMethodBody(scalar), values);
 
             Method setter = property.SupportsValueUpdate ? method : method.WithScope(Scopes.Private);
@@ -77,7 +78,7 @@ namespace Fluentify.Syntax
                 methods.Add(CreateShortcut(subject, property, method, shortcut, subjectGuard));
             }
 
-            return methods.Count == 0 ? Snippet.Empty : subject.ToExtensionSource(methods.ToArray());
+            return property.GetExtensionSource(subject, methods);
 
             void AddMethod(Method overload, string body, params Parameter[] parameters)
             {
@@ -187,7 +188,8 @@ namespace Fluentify.Syntax
         {
             string entry = kind.Dictionary?.EntryType ?? kind.Member.ToString(supportsNullableReferenceTypes);
             bool acceptsValues = kind.Pattern != Pattern.Scalar || kind.Dictionary != default;
-            Symbol array = acceptsValues ? $"{entry}[]".ToTypeSymbol() : Symbol.Undefined;
+            string valuesType = kind.NestedArrayType ?? $"{entry}[]";
+            Symbol array = acceptsValues ? valuesType.ToTypeSymbol() : Symbol.Undefined;
 
             return Parameter.Undefined
                 .Named("Values")

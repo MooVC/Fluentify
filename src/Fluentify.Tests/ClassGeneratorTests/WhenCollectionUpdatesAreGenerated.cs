@@ -10,6 +10,31 @@ using static Fluentify.ClassGeneratorTests.CollectionUpdateTests;
 public sealed class WhenCollectionUpdatesAreGenerated
 {
     [Test]
+    public async Task GivenALinkedListWithoutDescriptorsThenTheDefaultAppendUsesItsCollectionInterface()
+    {
+        // Arrange
+        const string Source = """
+            using System.Collections.Generic;
+            using Fluentify;
+
+            [Fluentify]
+            public sealed class Settings
+            {
+                public LinkedList<int> Lines { get; set; }
+
+                public Settings Update() => this.WithLines(1, 2);
+            }
+            """;
+
+        // Act
+        (ImmutableArray<Diagnostic> diagnostics, INamedTypeSymbol extensions) = await GenerateAsync(Source);
+
+        // Assert
+        diagnostics.ShouldBeEmpty();
+        AssertUpdate(extensions, "WithLines", acceptsValues: true);
+    }
+
+    [Test]
     [Arguments("Including")]
     [Arguments("Containing")]
     public async Task GivenACustomDescriptorThenRenamingAppendPreservesBothCollectionUpdates(string append)

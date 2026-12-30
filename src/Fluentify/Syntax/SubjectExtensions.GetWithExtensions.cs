@@ -57,11 +57,11 @@ namespace Fluentify.Syntax
         private static Snippet BuildWithBody(Symbol type, (Property Property, string Name)[] properties)
         {
             IEnumerable<string> assignments = properties.Select(property =>
-                $"var {property.Name}Value = global::System.Object.ReferenceEquals({property.Name}, null) ? subject.{property.Property.Name} : {property.Name}();");
+                $"var {property.Name}Value = global::System.Object.ReferenceEquals({property.Name}, null) ? subject.{property.Property.Identifier} : {property.Name}();");
             IEnumerable<string> checks = properties
                 .Select(property => property.Property.GetValueNullCheck($"{property.Name}Value", property.Name.TrimStart('@')))
                 .Where(check => !string.IsNullOrEmpty(check));
-            IEnumerable<string> initializers = properties.Select(property => $"{property.Property.Name} = {property.Name}Value,");
+            IEnumerable<string> initializers = properties.Select(property => $"{property.Property.Identifier} = {property.Name}Value,");
 
             var guard = Snippet.From(Configuration.Options, PropertyExtensions.GetParameterNullCheck("subject", "subject"));
             Snippet result = Snippet

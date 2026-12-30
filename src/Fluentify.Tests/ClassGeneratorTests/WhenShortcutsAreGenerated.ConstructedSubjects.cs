@@ -211,7 +211,7 @@ public sealed partial class WhenShortcutsAreGenerated
             .Length.ShouldBe(2);
     }
 
-    private static string CreateCellSubject(string cell, string consumer, string subject = "Settings<T> where T : struct")
+    private static string CreateCellSubject(string cell, string consumer, string subject = "Settings<T> where T : struct", string members = "")
     {
         return $$"""
             using Fluentify;
@@ -228,6 +228,8 @@ public sealed partial class WhenShortcutsAreGenerated
             [Fluentify]
             public class {{subject}}
             {
+                {{members}}
+
                 [Descriptor("Append")]
                 public T[] Items { get; set; }
 

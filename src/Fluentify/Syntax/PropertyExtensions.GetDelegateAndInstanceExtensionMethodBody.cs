@@ -6,7 +6,7 @@
 
     internal static partial class PropertyExtensions
     {
-        private static string GetDelegateAndInstanceExtensionMethodBody(this Property property, Type type)
+        private static string GetDelegateAndInstanceExtensionMethodBody(this Property property, Type type, string assignment)
         {
             if (type.IsFrameworkType)
             {
@@ -18,7 +18,7 @@
                 return default;
             }
 
-            return string.Format(DelegateAndInstanceMethodBody, GetParameterNullCheck("builder", "builder"), property.Descriptor, type.BuilderArgumentCast);
+            return string.Format(DelegateAndInstanceMethodBody, GetParameterNullCheck("builder", "builder"), assignment, type.BuilderArgumentCast);
         }
     }
 }

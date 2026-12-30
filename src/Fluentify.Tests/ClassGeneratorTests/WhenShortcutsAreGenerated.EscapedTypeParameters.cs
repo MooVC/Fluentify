@@ -7,6 +7,45 @@ using Microsoft.CodeAnalysis.CSharp;
 public sealed partial class WhenShortcutsAreGenerated
 {
     [Test]
+    [Arguments("null")]
+    [Arguments("class")]
+    [Arguments("string")]
+    [Arguments("true")]
+    [Arguments("where")]
+    public async Task GivenAKeywordPropertyThenTheSetterAndCopyUseAnEscapedIdentifier(string keyword)
+    {
+        // Arrange
+        string source = $$"""
+            using Fluentify;
+
+            [Fluentify]
+            public sealed class Settings<@int>
+            {
+                public string @{{keyword}} { get; set; }
+                public @int Count { get; set; }
+            }
+
+            public static class Consumer
+            {
+                public static string Update() => new Settings<int>()
+                    .With{{keyword}}("first")
+                    .WithCount(1)
+                    .With(@{{keyword}}: () => "second")
+                    .@{{keyword}};
+            }
+            """;
+
+        // Act
+        (ImmutableArray<Diagnostic> diagnostics, INamedTypeSymbol extensions) = await GenerateAsync(source, language: LanguageVersion.CSharp7_3);
+
+        // Assert
+        diagnostics.ShouldBeEmpty();
+        extensions
+            .GetMembers($"With{keyword}")
+            .ShouldHaveSingleItem();
+    }
+
+    [Test]
     [Arguments("dynamic, string", 1)]
     [Arguments("string, dynamic", 2)]
     public async Task GivenAnInheritedDictionaryThenTheActualDynamicArgumentIsDistinctFromTheTypeParameter(string arguments, int position)

@@ -427,6 +427,66 @@ public sealed class WhenADescriptorIsInvalid
         await test.RunAsync();
     }
 
+    [Test]
+    [Arguments("object", "user.Named(\"Sam\")", false)]
+    [Arguments("string", "user.Named(\"Sam\")", false)]
+    [Arguments("object", "user.Named(\"Sam\")", true)]
+    [Arguments("string", "user.Named(\"Sam\")", true)]
+    [Arguments("object", "new System.Func<string, User>(user.Named)(\"Sam\")", false)]
+    public async Task GivenAnExtensionImportedOnlyByTheCallerThenCapitalizationPreservesItsBinding(
+        string parameter,
+        string call,
+        bool includeSafeFix)
+    {
+        // Arrange
+        const string Age = """[Descriptor({|FLTFY04:"aged"|})] public int Age { get; set; }""";
+        string declaration = $$"""
+            using Fluentify;
+
+            namespace Model
+            {
+                [Fluentify]
+                public sealed class User
+                {
+                    [Descriptor({|FLTFY04:"named"|})]
+                    public string Name { get; set; }
+
+                    {{(includeSafeFix ? Age : string.Empty)}}
+                }
+            }
+            """;
+        string caller = $$"""
+            namespace Other
+            {
+                public static class Extensions
+                {
+                    public static Model.User Named(this Model.User user, {{parameter}} value) => user;
+                }
+            }
+
+            namespace Client
+            {
+                using Model;
+                using Other;
+
+                public static class Caller
+                {
+                    public static User Change(User user) => {{call}};
+                }
+            }
+            """;
+        string expected = declaration.Replace("""{|FLTFY04:"aged"|}""", "\"Aged\"", StringComparison.Ordinal);
+        var test = new CodeFixTest<DescriptorAttributeAnalyzer>
+        {
+            NumberOfIncrementalIterations = includeSafeFix ? 1 : 0,
+            TestState = { Sources = { declaration, caller } },
+            FixedState = { MarkupHandling = MarkupMode.Allow, Sources = { expected, caller } },
+        };
+
+        // Act & Assert
+        await test.RunAsync();
+    }
+
     private static string CreateClass(string argument)
     {
         return $$"""

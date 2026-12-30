@@ -3,6 +3,7 @@
     using System;
     using System.Collections.Generic;
     using Microsoft.CodeAnalysis;
+    using Microsoft.CodeAnalysis.CSharp;
     using Valuify;
 
     /// <summary>
@@ -107,6 +108,8 @@
         /// Gets or sets the argument name used by the setter and shortcuts that call it.
         /// </summary>
         public string ValueParameter { get; set; } = "value";
+
+        internal string Identifier => SyntaxFacts.GetKeywordKind(Name) == SyntaxKind.None ? Name : $"@{Name}";
 
         internal bool SupportsValueUpdate => Kind.Pattern == Pattern.Scalar || (Kind.Dictionary != default && HasCollectionOptions);
     }

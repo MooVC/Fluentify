@@ -24,9 +24,11 @@
             Kind kind = property.Kind;
             string type = kind.Type.Name;
             bool useSetComparer = IsMutableSet(type) && kind.Type.Initialization == $"new {type}()";
-            string initialization = useSetComparer ? $"new {type}(subject.{property.Name}?.Comparer)" : kind.Type.Initialization;
+            string initialization = useSetComparer ? $"new {type}(subject.{property.Identifier}?.Comparer)" : kind.Type.Initialization;
 
-            return string.Format(CollectionMethodBody, GetParameterNullCheck("values", "values"), kind, initialization, property.Name, body);
+            string target = kind.RequiresInterfaceAdd ? $"((global::System.Collections.Generic.ICollection<{kind.Member}>)value)" : "value";
+
+            return string.Format(CollectionMethodBody, GetParameterNullCheck("values", "values"), kind, initialization, property.Identifier, body, target);
         }
     }
 }

@@ -250,11 +250,41 @@ namespace Fluentify.Semantics
                 return matches;
             }
 
+            IMethodSymbol[] exportedMatches = matches
+                .Where(HasExportedDescriptor)
+                .ToArray();
+
+            if (exportedMatches.Length == 1)
+            {
+                return exportedMatches;
+            }
+
             IMethodSymbol[] propertyMatches = matches
                 .Where(HasMatchingProperties)
                 .ToArray();
 
             return propertyMatches.Length == 1 ? propertyMatches : matches;
+        }
+
+        private static bool HasExportedDescriptor(IMethodSymbol constructor)
+        {
+            INamedTypeSymbol owner = constructor.ContainingType;
+            IEnumerable<IPropertySymbol> properties = owner.GetVisibleProperties();
+
+            return constructor.Parameters.Any(parameter => properties.Any(property =>
+                !property.IsStatic && property.Name == parameter.Name
+                && SymbolEqualityComparer.Default.Equals(parameter.Type, property.Type)
+                && HasExportedDescriptor(owner, property, parameter)));
+        }
+
+        private static bool HasExportedDescriptor(INamedTypeSymbol owner, IPropertySymbol property, IParameterSymbol parameter)
+        {
+            AttributeData attribute = parameter.GetAttribute(DescriptorAttributeGenerator.Name);
+            string descriptor = property.GetDescriptor(attribute);
+
+            return descriptor != default
+                && !parameter.HasIgnore()
+                && MatchesExportedDescriptor(owner, property, attribute, descriptor, Members.FindExportedUpdates(owner, descriptor));
         }
 
         private static bool MatchesDeclaredMember(INamedTypeSymbol owner, IParameterSymbol parameter)

@@ -29,12 +29,22 @@
         public Type Member { get; set; } = Type.Unspecified;
 
         /// <summary>
+        /// Gets or sets the complete params array type when each element is itself an array.
+        /// </summary>
+        public string NestedArrayType { get; set; }
+
+        /// <summary>
         /// Gets or sets the pattern associated with the data type represented by the <see cref="Kind"/>.
         /// </summary>
         /// <value>
         /// The pattern associated with the data type represented by the <see cref="Kind"/>.
         /// </value>
         public Pattern Pattern { get; set; } = Pattern.Scalar;
+
+        /// <summary>
+        /// Gets or sets a value indicating whether adding an element requires the collection interface.
+        /// </summary>
+        public bool RequiresInterfaceAdd { get; set; }
 
         /// <summary>
         /// Gets or sets the data type associated with the kind.

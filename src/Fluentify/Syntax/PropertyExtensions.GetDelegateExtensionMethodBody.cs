@@ -6,7 +6,7 @@
 
     internal static partial class PropertyExtensions
     {
-        private static string GetDelegateExtensionMethodBody(this Property property, Type type)
+        private static string GetDelegateExtensionMethodBody(this Property property, Type type, string assignment)
         {
             if (type.IsFrameworkType)
             {
@@ -15,7 +15,7 @@
 
             if (property.Kind.Pattern == Pattern.Scalar)
             {
-                return property.GetScalarDelegateExtensionMethodBody(type);
+                return property.GetScalarDelegateExtensionMethodBody(type, assignment);
             }
 
             if (!type.IsBuildable)
