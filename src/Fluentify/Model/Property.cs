@@ -34,6 +34,11 @@
         public string Descriptor { get; set; } = string.Empty;
 
         /// <summary>
+        /// Gets or sets a value indicating whether the descriptor specifies any collection operations.
+        /// </summary>
+        public bool HasCollectionOptions { get; set; }
+
+        /// <summary>
         /// Gets or sets the property kind, based on the type defined within the subject.
         /// </summary>
         /// <value>
@@ -92,5 +97,7 @@
         /// A value indicating whether a value assigned to the property should throw when it is null.
         /// </value>
         public bool ThrowsWhenValueIsNull { get; set; }
+
+        internal bool SupportsValueUpdate => Kind.Pattern == Pattern.Scalar || (Kind.Dictionary != default && HasCollectionOptions);
     }
 }

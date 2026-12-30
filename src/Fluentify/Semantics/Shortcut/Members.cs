@@ -237,8 +237,21 @@ namespace Fluentify.Semantics.Shortcut
             ExpressionSyntax call = SyntaxFactory.ParseExpression($"default({receiver}).{name}({arguments})");
             SymbolInfo binding = model.GetSpeculativeSymbolInfo(positionInsideSubject, call, SpeculativeBindingOption.BindAsExpression);
 
-            return binding.Symbol is IMethodSymbol selected
-                && candidates.Any(candidate => SymbolEqualityComparer.Default.Equals(candidate.OriginalDefinition, selected.OriginalDefinition));
+            if (binding.Symbol is IMethodSymbol selected)
+            {
+                return IsCandidate(selected);
+            }
+
+            bool unresolvedOverloads = binding.CandidateSymbols
+                .OfType<IMethodSymbol>()
+                .Count(IsCandidate) > 1;
+
+            return unresolvedOverloads && IsAmbiguousCall(declaration, call);
+
+            bool IsCandidate(IMethodSymbol method)
+            {
+                return candidates.Any(candidate => SymbolEqualityComparer.Default.Equals(candidate.OriginalDefinition, method.OriginalDefinition));
+            }
         }
 
         private bool CanConfigure(IPropertySymbol target)
@@ -350,6 +363,32 @@ namespace Fluentify.Semantics.Shortcut
             }
 
             return false;
+        }
+
+        private bool IsAmbiguousCall(SyntaxReference declaration, ExpressionSyntax call)
+        {
+            var subject = (TypeDeclarationSyntax)declaration.GetSyntax();
+            var marker = new SyntaxAnnotation();
+            MethodDeclarationSyntax probe = SyntaxFactory
+                .MethodDeclaration(SyntaxFactory.PredefinedType(SyntaxFactory.Token(SyntaxKind.VoidKeyword)), "__FluentifyProbe")
+                .WithExpressionBody(SyntaxFactory.ArrowExpressionClause(call))
+                .WithSemicolonToken(SyntaxFactory.Token(SyntaxKind.SemicolonToken))
+                .WithAdditionalAnnotations(marker);
+            SyntaxTree original = declaration.SyntaxTree;
+            SyntaxNode root = original
+                .GetRoot()
+                .ReplaceNode(subject, subject.AddMembers(probe));
+            SyntaxTree updated = original.WithRootAndOptions(root, original.Options);
+            SyntaxNode method = updated
+                .GetRoot()
+                .GetAnnotatedNodes(marker)
+                .Single();
+
+            return _compilation
+                .ReplaceSyntaxTree(original, updated)
+                .GetSemanticModel(updated)
+                .GetDiagnostics(method.Span)
+                .Any(diagnostic => diagnostic.Id == "CS0121");
         }
 
         private bool IsReservedName(string name)

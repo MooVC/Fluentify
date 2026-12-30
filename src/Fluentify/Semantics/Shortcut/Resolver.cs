@@ -146,7 +146,12 @@ namespace Fluentify.Semantics.Shortcut
 
         private void BindCollectionDescriptors(IPropertySymbol symbol, Property property)
         {
-            AttributeData attribute = symbol.GetDescriptorAttribute();
+            if (property != default && !property.HasCollectionOptions)
+            {
+                return;
+            }
+
+            AttributeData attribute = symbol.GetDescriptorAttribute(_subject, _cancellationToken);
 
             if (attribute == default || attribute.NamedArguments.IsEmpty)
             {

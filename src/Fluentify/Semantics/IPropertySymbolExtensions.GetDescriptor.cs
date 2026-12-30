@@ -1,6 +1,7 @@
 ﻿namespace Fluentify.Semantics
 {
     using System.Linq;
+    using System.Threading;
     using Light.GuardClauses;
     using Microsoft.CodeAnalysis;
     using Microsoft.CodeAnalysis.CSharp;
@@ -24,8 +25,13 @@
         {
             _ = property.MustNotBeNull(message: GetDescriptorPropertyRequired);
 
-            AttributeData attribute = property.GetDescriptorAttribute();
+            AttributeData attribute = property.GetDescriptorAttribute(property.ContainingType, default);
 
+            return property.GetDescriptor(attribute);
+        }
+
+        internal static string GetDescriptor(this IPropertySymbol property, AttributeData attribute)
+        {
             if (attribute is null)
             {
                 return default;
@@ -47,12 +53,15 @@
             return Pattern.IsMatch(descriptor) ? descriptor : default;
         }
 
-        internal static AttributeData GetDescriptorAttribute(this IPropertySymbol property)
+        internal static AttributeData GetDescriptorAttribute(
+            this IPropertySymbol property,
+            INamedTypeSymbol subject,
+            CancellationToken cancellationToken)
         {
-            return property.GetAttribute(Name)
-                ?? property
-                    .GetParameter()
-                    ?.GetAttribute(Name);
+            return property
+                .GetAttributeSources(subject, cancellationToken)
+                .Select(source => source.GetAttribute(Name))
+                .FirstOrDefault(attribute => attribute != default);
         }
 
         private static bool HasDescriptorOnConstructorArguments(this AttributeData attribute, out string value)

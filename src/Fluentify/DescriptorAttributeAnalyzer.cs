@@ -2,8 +2,10 @@
 {
     using System;
     using System.Collections.Concurrent;
+    using System.Collections.Generic;
     using System.Collections.Immutable;
     using System.Linq;
+    using System.Threading;
     using Fluentify.Semantics;
     using Fluentify.Syntax;
     using Microsoft.CodeAnalysis;
@@ -144,7 +146,7 @@
             {
                 Raise(context, DisregardedRule, location, name);
             }
-            else if (IsViolatingDuplicateDescriptorRule(context, syntax, ref descriptor, out location, out string duplicate, out name, out string typeName))
+            else if (IsViolatingDuplicateDescriptorRule(property, syntax, context.CancellationToken, ref descriptor, out location, out string duplicate, out name, out string typeName))
             {
                 Raise(context, DuplicateDescriptorRule, location, descriptor, name, duplicate, typeName);
             }
@@ -175,7 +177,7 @@
             var subject = (INamedTypeSymbol)context.Symbol;
             bool shouldAnalyzeDescriptors = subject.TypeKind == TypeKind.Class
                 && subject.HasFluentify()
-                && HasDeclaredOrInheritedCollectionDescriptors(subject);
+                && HasDeclaredOrInheritedCollectionDescriptors(subject, context.CancellationToken);
 
             if (!shouldAnalyzeDescriptors)
             {
@@ -198,78 +200,98 @@
             }
         }
 
-        private static IPropertySymbol GetProperty(SyntaxNodeAnalysisContext context, AttributeSyntax syntax)
+        private static IEnumerable<IPropertySymbol> GetProperties(INamedTypeSymbol subject)
         {
-            ISymbol symbol = syntax.GetParent<PropertyDeclarationSyntax>(context)
-                ?? syntax.GetParent<ParameterSyntax>(context);
+            var names = new HashSet<string>();
 
-            if (symbol is IPropertySymbol property)
+            for (INamedTypeSymbol type = subject; type != default; type = type.BaseType)
             {
-                return property;
-            }
-
-            if (symbol is IParameterSymbol parameter && parameter.ContainingType is INamedTypeSymbol type)
-            {
-                return type
-                    .GetMembers(parameter.Name)
+                IEnumerable<IPropertySymbol> properties = type
+                    .GetMembers()
                     .OfType<IPropertySymbol>()
-                    .FirstOrDefault();
-            }
+                    .Where(property => names.Add(property.Name));
 
-            return default;
+                foreach (IPropertySymbol property in properties)
+                {
+                    yield return property;
+                }
+            }
         }
 
-        private static int GetStart(IPropertySymbol property)
+        private static bool IsEarlierDescriptor(
+            IPropertySymbol candidate,
+            INamedTypeSymbol subject,
+            AttributeSyntax syntax,
+            string descriptor,
+            CancellationToken cancellationToken)
         {
-            return property
-                .Locations
-                .FirstOrDefault()?.SourceSpan.Start
-                ?? int.MaxValue;
+            ISymbol[] sources = candidate
+                .GetAttributeSources(subject, cancellationToken)
+                .ToArray();
+
+            if (sources.Any(source => source.HasIgnore()))
+            {
+                return false;
+            }
+
+            ISymbol declaration = sources.FirstOrDefault(source => source.HasAttribute(Name));
+
+            if (declaration == default)
+            {
+                return candidate.GetDefaultDescriptor() == descriptor;
+            }
+
+            AttributeData attribute = declaration.GetAttribute(Name);
+            bool declaredEarlier = !SymbolEqualityComparer.Default.Equals(declaration.ContainingType, subject)
+                || attribute.ApplicationSyntaxReference?.Span.Start < syntax.SpanStart;
+
+            return declaredEarlier && candidate.GetDescriptor(attribute) == descriptor;
         }
 
         private static bool IsViolatingDuplicateDescriptorRule(
-            SyntaxNodeAnalysisContext context,
+            ISymbol member,
             AttributeSyntax syntax,
+            CancellationToken cancellationToken,
             ref string descriptor,
             out Location location,
             out string duplicate,
             out string name,
             out string @class)
         {
-            IPropertySymbol property = GetProperty(context, syntax);
+            location = Location.None;
+            duplicate = string.Empty;
+            name = string.Empty;
+            @class = string.Empty;
 
-            if (property is null || !(property.ContainingType is INamedTypeSymbol type))
+            if (!(member?.ContainingType is INamedTypeSymbol type))
             {
-                location = Location.None;
-                duplicate = string.Empty;
-                name = string.Empty;
-                @class = string.Empty;
-
                 return false;
             }
 
-            descriptor = descriptor == string.Empty
-                ? property.GetDescriptor() ?? string.Empty
-                : descriptor;
+            IPropertySymbol[] properties = GetProperties(type)
+                .ToArray();
+            IPropertySymbol property = properties.FirstOrDefault(candidate => candidate.Name == member.Name);
 
-            int position = GetStart(property);
-            string match = descriptor;
-
-            IPropertySymbol conflicting = type
-                .GetMembers()
-                .OfType<IPropertySymbol>()
-                .Where(candidate => candidate.HasAttribute(Name) && !candidate.HasIgnore())
-                .Where(candidate => !SymbolEqualityComparer.Default.Equals(candidate, property))
-                .Where(candidate => GetStart(candidate) < position)
-                .FirstOrDefault(candidate => string.Equals(candidate.GetDescriptor(), match, StringComparison.Ordinal));
-
-            if (conflicting is null)
+            if (property == default)
             {
-                location = Location.None;
-                duplicate = string.Empty;
-                name = string.Empty;
-                @class = string.Empty;
+                return false;
+            }
 
+            AttributeData attribute = property.GetDescriptorAttribute(type, cancellationToken);
+
+            if (attribute?.ApplicationSyntaxReference?.Span != syntax.Span)
+            {
+                return false;
+            }
+
+            descriptor = property.GetDescriptor(attribute) ?? string.Empty;
+            string match = descriptor;
+            IPropertySymbol conflicting = properties
+                .Where(candidate => candidate.Name != property.Name && candidate.IsMutable())
+                .FirstOrDefault(candidate => IsEarlierDescriptor(candidate, type, syntax, match, cancellationToken));
+
+            if (conflicting == default)
+            {
                 return false;
             }
 
@@ -304,22 +326,10 @@
             return new LocalizableResourceString(name, ResourceManager, typeof(DescriptorAttributeAnalyzer_Resources));
         }
 
-        private static bool HasDeclaredOrInheritedCollectionDescriptors(INamedTypeSymbol type)
+        private static bool HasDeclaredOrInheritedCollectionDescriptors(INamedTypeSymbol type, CancellationToken cancellationToken)
         {
-            for (INamedTypeSymbol current = type; current != default; current = current.BaseType)
-            {
-                bool hasOptions = current
-                    .GetMembers()
-                    .OfType<IPropertySymbol>()
-                    .Any(property => property.GetDescriptorAttribute()?.NamedArguments.IsEmpty == false);
-
-                if (hasOptions)
-                {
-                    return true;
-                }
-            }
-
-            return false;
+            return GetProperties(type)
+                .Any(property => property.GetDescriptorAttribute(type, cancellationToken)?.NamedArguments.IsEmpty == false);
         }
 
         private static bool HasDescriptor(AttributeArgumentSyntax argument, SyntaxNodeAnalysisContext context, out string descriptor)

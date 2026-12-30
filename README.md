@@ -392,6 +392,7 @@ public sealed class Request
 Here, `updated.Headers` has one entry whose value is `"application/json"`. `original.Headers` stays empty.
 
 - `WithHeader(key, value)` inserts a new key or replaces the value for an equivalent key. `WithoutHeader(key)` leaves the entries unchanged if the key is absent.
+- A mutable dictionary without any collection options keeps its existing `params` overload for appending entries. Specifying `Set`, `Remove`, `Replace` or `Clear` also makes the whole-dictionary setter available. Use `value:` for the dictionary or `values:` for the entries when passing `default` or `null`.
 - Both operations preserve the dictionary's comparers. Mutable dictionaries are copied before editing. A null dictionary starts empty with the default comparer.
 - The key and value types come from the property. Passing a null key or passing null for a non-nullable value throws `ArgumentNullException`. A nullable value such as `string?` accepts null.
 - `Replace` accepts a `params` array of key/value pairs and `Clear` empties the dictionary. Both preserve its comparers.

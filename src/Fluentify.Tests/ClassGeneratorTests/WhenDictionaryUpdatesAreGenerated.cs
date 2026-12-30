@@ -8,6 +8,42 @@ using static Fluentify.ClassGeneratorTests.CollectionUpdateTests;
 public sealed class WhenDictionaryUpdatesAreGenerated
 {
     [Test]
+    [Arguments("Dictionary", "", "WithHeaders")]
+    [Arguments("SortedDictionary", "[Descriptor(\"HeadersFrom\")]", "HeadersFrom")]
+    [Arguments("SortedList", "", "WithHeaders")]
+    public async Task GivenNoCollectionOptionsThenDefaultAndNullStillBindToTheEntryArray(string type, string descriptor, string method)
+    {
+        // Arrange
+        string source = $$"""
+            using System.Collections.Generic;
+            using Fluentify;
+
+            [Fluentify]
+            public sealed class Settings
+            {
+                {{descriptor}}
+                public {{type}}<string, int> Headers { get; set; }
+
+                public Settings AppendDefault() => this.{{method}}(default);
+
+                public Settings AppendNull() => this.{{method}}(null);
+            }
+            """;
+
+        // Act
+        (ImmutableArray<Diagnostic> diagnostics, INamedTypeSymbol extensions) = await GenerateAsync(source);
+
+        // Assert
+        diagnostics.ShouldBeEmpty();
+        IMethodSymbol append = extensions
+            .GetMembers(method)
+            .OfType<IMethodSymbol>()
+            .Where(overload => overload.DeclaredAccessibility == Accessibility.Public)
+            .ShouldHaveSingleItem();
+        append.Parameters[1].IsParams.ShouldBeTrue();
+    }
+
+    [Test]
     [Arguments("Generic.Dictionary")]
     [Arguments("Generic.SortedDictionary")]
     [Arguments("Generic.SortedList")]
@@ -106,6 +142,40 @@ public sealed class WhenDictionaryUpdatesAreGenerated
 
         // Act
         (ImmutableArray<Diagnostic> diagnostics, _) = await GenerateAsync(Source);
+
+        // Assert
+        diagnostics.ShouldBeEmpty();
+    }
+
+    [Test]
+    [Arguments("Generic.Dictionary")]
+    [Arguments("Immutable.ImmutableDictionary")]
+    public async Task GivenTypeParametersMatchingDictionaryIdentifiersThenUpdatesAvoidNameConflicts(string type)
+    {
+        // Arrange
+        string source = $$"""
+            using System.Collections.Generic;
+            using Fluentify;
+
+            [Fluentify]
+            public sealed class Settings<key, key1, entry, current, updated, _>
+                where key : class
+                where entry : class
+            {
+                [Descriptor(Set = "Store", Remove = "Forget", Clear = "ClearHeaders", Replace = "ReplaceHeaders")]
+                public System.Collections.{{type}}<key, entry> Headers { get; set; }
+
+                public Settings<key, key1, entry, current, updated, _> Update(key name, entry text) => this
+                    .WithHeaders(value: Headers)
+                    .ReplaceHeaders(values: new[] { new KeyValuePair<key, entry>(name, text) })
+                    .Store(key2: name, value: text)
+                    .Forget(key2: name)
+                    .ClearHeaders();
+            }
+            """;
+
+        // Act
+        (ImmutableArray<Diagnostic> diagnostics, _) = await GenerateAsync(Records.ReferenceAssemblies, source);
 
         // Assert
         diagnostics.ShouldBeEmpty();

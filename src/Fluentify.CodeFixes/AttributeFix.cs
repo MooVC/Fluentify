@@ -78,6 +78,18 @@ internal static class AttributeFix
             .ConfigureAwait(false) as AttributeSyntax;
     }
 
+    private static string GetExtensionClassName(INamedTypeSymbol subject)
+    {
+        var names = new Stack<string>();
+
+        for (INamedTypeSymbol? type = subject; type != default; type = type.ContainingType)
+        {
+            names.Push(type.Name);
+        }
+
+        return string.Concat(names) + "Extensions";
+    }
+
     private static TextSpan GetRemovalSpan(AttributeListSyntax list, SourceText text)
     {
         TextLine firstLine = text.Lines.GetLineFromPosition(list.SpanStart);
@@ -103,6 +115,24 @@ internal static class AttributeFix
         return TextSpan.FromBounds(list.SpanStart, end);
     }
 
+    private static bool HasCompetingDescriptor(INamedTypeSymbol subject, string value)
+    {
+        IEnumerable<ISymbol> properties = subject
+            .GetMembers()
+            .OfType<IPropertySymbol>();
+
+        IEnumerable<IParameterSymbol> parameters = subject.InstanceConstructors
+            .SelectMany(constructor => constructor.Parameters);
+
+        return properties
+            .Concat(parameters)
+            .SelectMany(member => member.GetAttributes())
+            .Where(attribute => attribute.AttributeClass?.ToDisplayString() == "Fluentify.DescriptorAttribute")
+            .Where(attribute => attribute.ConstructorArguments.Length == 1 && attribute.ConstructorArguments[0].Value as string == value)
+            .Skip(1)
+            .Any();
+    }
+
     private static bool IsLowercaseDescriptor(string value)
     {
         return value.Length > 0
@@ -110,7 +140,7 @@ internal static class AttributeFix
             && value.All(character => character is (>= 'a' and <= 'z') or (>= 'A' and <= 'Z') or (>= '0' and <= '9'));
     }
 
-    private static async Task<bool> IsNameAvailableAsync(CodeFixContext context, SyntaxNode node, string name)
+    private static async Task<bool> IsNameAvailableAsync(CodeFixContext context, SyntaxNode node, string value, string name)
     {
         TypeDeclarationSyntax? declaration = node.FirstAncestorOrSelf<TypeDeclarationSyntax>();
         CancellationToken cancellationToken = context.CancellationToken;
@@ -120,6 +150,11 @@ internal static class AttributeFix
             .ConfigureAwait(false);
 
         if (declaration == default || model?.GetDeclaredSymbol(declaration, cancellationToken) is not INamedTypeSymbol subject)
+        {
+            return false;
+        }
+
+        if (name == GetExtensionClassName(subject) || HasCompetingDescriptor(subject, value))
         {
             return false;
         }
@@ -146,7 +181,7 @@ internal static class AttributeFix
         }
 
         string name = char.ToUpperInvariant(value[0]) + value.Substring(1);
-        bool isAvailable = await IsNameAvailableAsync(context, node, name)
+        bool isAvailable = await IsNameAvailableAsync(context, node, value, name)
             .ConfigureAwait(false);
 
         if (!isAvailable)

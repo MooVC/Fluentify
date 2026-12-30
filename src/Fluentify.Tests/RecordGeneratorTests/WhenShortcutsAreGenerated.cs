@@ -111,6 +111,8 @@ public sealed partial class WhenShortcutsAreGenerated
                 new DescriptorAttributeGenerator().AsSourceGenerator(),
                 new FluentifyAttributeGenerator().AsSourceGenerator(),
                 new ShortcutAttributeGenerator().AsSourceGenerator(),
+                new HideAttributeGenerator().AsSourceGenerator(),
+                new IgnoreAttributeGenerator().AsSourceGenerator(),
                 new InternalExtensionsGenerator().AsSourceGenerator(),
                 new RecordGenerator().AsSourceGenerator(),
             ],

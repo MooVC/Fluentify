@@ -30,7 +30,7 @@
                 .OfType<IPropertySymbol>()
                 .Where(property => property.IsMutable());
 
-            return Map(mutable, compilation, shortcuts, cancellationToken);
+            return Map(symbol, mutable, compilation, shortcuts, cancellationToken);
         }
     }
 }

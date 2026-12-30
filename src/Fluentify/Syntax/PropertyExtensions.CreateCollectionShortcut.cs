@@ -56,9 +56,11 @@ namespace Fluentify.Syntax
                 receiver = item;
             }
 
+            string element = property.Kind.Member.ToString(nullable);
+
             return Snippet
                 .From(Configuration.Options, updates)
-                .Block(Configuration.Options, $"return {property.Descriptor}(subject, builder: {item} =>")
+                .Block(Configuration.Options, $"return {property.Descriptor}(subject, builder: ({element} {item}) =>")
                 .Append(");");
         }
 

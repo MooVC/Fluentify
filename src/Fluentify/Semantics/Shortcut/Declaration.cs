@@ -6,7 +6,6 @@ namespace Fluentify.Semantics.Shortcut
     using System.Threading;
     using Microsoft.CodeAnalysis;
     using Microsoft.CodeAnalysis.CSharp;
-    using Microsoft.CodeAnalysis.CSharp.Syntax;
     using static Fluentify.Semantics.Shortcut.Declaration_Resources;
 
     /// <summary>
@@ -80,26 +79,11 @@ namespace Fluentify.Semantics.Shortcut
             IPropertySymbol property,
             CancellationToken cancellationToken)
         {
-            foreach (AttributeData attribute in property.GetAttributes())
+            foreach (ISymbol source in property.GetAttributeSources(subject, cancellationToken))
             {
-                yield return (property.ContainingType, attribute);
-            }
-
-            for (INamedTypeSymbol type = subject; type?.IsRecord == true; type = type.BaseType)
-            {
-                IEnumerable<AttributeData> attributes = type.InstanceConstructors
-                    .SelectMany(constructor => constructor.Parameters)
-                    .Where(parameter => MatchesProperty(parameter, property, cancellationToken))
-                    .SelectMany(parameter => parameter.GetAttributes());
-
-                foreach (AttributeData attribute in attributes)
+                foreach (AttributeData attribute in source.GetAttributes())
                 {
-                    yield return (type, attribute);
-                }
-
-                if (SymbolEqualityComparer.Default.Equals(type, property.ContainingType))
-                {
-                    yield break;
+                    yield return (source.ContainingType, attribute);
                 }
             }
         }
@@ -129,21 +113,6 @@ namespace Fluentify.Semantics.Shortcut
                 && DescriptorAttributeGenerator.Pattern.IsMatch(name);
 
             return isValidName ? name : default;
-        }
-
-        private static bool MatchesProperty(IParameterSymbol parameter, IPropertySymbol property, CancellationToken cancellationToken)
-        {
-            bool matchesProperty = parameter.Name == property.Name
-                && !parameter.GetAttributes().IsEmpty
-                && SymbolEqualityComparer.Default.Equals(parameter.Type, property.Type);
-
-            if (!matchesProperty)
-            {
-                return false;
-            }
-
-            return parameter.DeclaringSyntaxReferences.IsEmpty || parameter.DeclaringSyntaxReferences.Any(reference =>
-                (reference.GetSyntax(cancellationToken) as ParameterSyntax)?.Parent?.Parent is RecordDeclarationSyntax);
         }
 
         private static Declaration Read(INamedTypeSymbol owner, AttributeData attribute, Compilation compilation)

@@ -17,14 +17,19 @@ internal sealed class CodeFixTest<TAnalyzer>
         ReferenceAssemblies = ReferenceAssemblies.Net.Net80;
         TestBehaviors = TestBehaviors.SkipGeneratedSourcesCheck;
 
+        AnalyzerFileReference generators = CreateGeneratorReference();
+        SolutionTransforms.Add((solution, project) => solution.AddAnalyzerReference(project, generators));
+    }
+
+    internal static AnalyzerFileReference CreateGeneratorReference()
+    {
         Assembly assembly = typeof(FluentifyAttributeGenerator).Assembly;
         IAnalyzerAssemblyLoader loader = Substitute.For<IAnalyzerAssemblyLoader>();
         _ = loader
             .LoadFromPath(assembly.Location)
             .Returns(assembly);
 
-        var generators = new AnalyzerFileReference(assembly.Location, loader);
-        SolutionTransforms.Add((solution, project) => solution.AddAnalyzerReference(project, generators));
+        return new AnalyzerFileReference(assembly.Location, loader);
     }
 
     protected override ParseOptions CreateParseOptions()

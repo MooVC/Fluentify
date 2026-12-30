@@ -40,20 +40,20 @@
 
             do
             {
-                bool isSubject = current.Equals(symbol, SymbolEqualityComparer.Default);
-                CollectProperties(current, isSubject, mutable, shortcuts);
+                CollectProperties(current, symbol, mutable, shortcuts, cancellationToken);
                 current = current.BaseType;
             }
             while (current != default && !cancellationToken.IsCancellationRequested);
 
-            return Map(mutable.Distinct(PropertyNameEqualityComparer.Instance), compilation, shortcuts, cancellationToken);
+            return Map(symbol, mutable.Distinct(PropertyNameEqualityComparer.Instance), compilation, shortcuts, cancellationToken);
         }
 
         private static void CollectProperties(
             INamedTypeSymbol type,
-            bool isSubject,
+            INamedTypeSymbol subject,
             List<IPropertySymbol> mutable,
-            Resolver shortcuts)
+            Resolver shortcuts,
+            CancellationToken cancellationToken)
         {
             IEnumerable<IPropertySymbol> properties = type
                 .GetMembers()
@@ -65,21 +65,34 @@
                 {
                     mutable.Add(property);
                 }
-                else if (isSubject && !property.IsImplicitlyDeclared && !property.HasIgnore())
+                else if (IsDeclaredOnSubject(property, subject, cancellationToken))
                 {
                     shortcuts.ReportUnsupportedProperty(property);
                 }
             }
         }
 
+        private static bool IsDeclaredOnSubject(IPropertySymbol property, INamedTypeSymbol subject, CancellationToken cancellationToken)
+        {
+            if (property.IsImplicitlyDeclared || property.HasIgnore())
+            {
+                return false;
+            }
+
+            return property
+                .GetAttributeSources(subject, cancellationToken)
+                .Any(source => SymbolEqualityComparer.Default.Equals(source.ContainingType, subject) && !source.HasIgnore());
+        }
+
         private static IReadOnlyList<Property> Map(
+            INamedTypeSymbol subject,
             IEnumerable<IPropertySymbol> symbols,
             Compilation compilation,
             Resolver shortcuts,
             CancellationToken cancellationToken)
         {
             (IPropertySymbol Symbol, Property Property)[] mapped = symbols
-                .Select(symbol => (Symbol: symbol, Property: symbol.ToProperty(compilation, cancellationToken)))
+                .Select(symbol => (Symbol: symbol, Property: symbol.ToProperty(compilation, cancellationToken, subject)))
                 .ToArray();
 
             shortcuts.Resolve(mapped);

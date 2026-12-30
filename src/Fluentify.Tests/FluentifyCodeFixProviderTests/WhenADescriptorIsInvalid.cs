@@ -19,7 +19,8 @@ public sealed class WhenADescriptorIsInvalid
     [Test]
     [Arguments("nameof(including)")]
     [Arguments("\"include_items\"")]
-    public async Task GivenANonLiteralOrInvalidCharactersThenNoRenameIsOffered(string expression)
+    [Arguments("\"orderExtensions\"")]
+    public async Task GivenAnUnsafeDescriptorThenNoRenameIsOffered(string expression)
     {
         // Arrange
         string source = CreateClass($"{{|FLTFY04:{expression}|}}");
@@ -35,16 +36,18 @@ public sealed class WhenADescriptorIsInvalid
     }
 
     [Test]
-    public async Task GivenANameUsedByAnotherDescriptorThenNoRenameIsOffered()
+    [Arguments("\"Named\"")]
+    [Arguments("{|FLTFY04:\"named\"|}")]
+    public async Task GivenANameUsedByAnotherDescriptorOrItsFixThenNoRenameIsOffered(string descriptor)
     {
         // Arrange
-        const string Source = """
+        string source = $$"""
             using Fluentify;
 
             [Fluentify]
             public sealed class Actor
             {
-                [Descriptor("Named")]
+                [Descriptor({{descriptor}})]
                 public string Name { get; set; }
 
                 [Descriptor({|FLTFY04:"named"|})]
@@ -53,9 +56,37 @@ public sealed class WhenADescriptorIsInvalid
             """;
         var test = new CodeFixTest<DescriptorAttributeAnalyzer>
         {
-            TestCode = Source,
-            FixedCode = Source,
+            TestCode = source,
+            FixedCode = source,
             NumberOfIncrementalIterations = 0,
+        };
+
+        // Act & Assert
+        await test.RunAsync();
+    }
+
+    [Test]
+    public async Task GivenDistinctLowercaseDescriptorsThenFixAllCapitalizesEachName()
+    {
+        // Arrange
+        var test = new CodeFixTest<DescriptorAttributeAnalyzer>
+        {
+            TestCode = """
+                using Fluentify;
+
+                [Fluentify]
+                public sealed partial record Actor(
+                    [Descriptor({|FLTFY04:"named"|})] string Name,
+                    [Descriptor({|FLTFY04:"aged"|})] int Age);
+                """,
+            FixedCode = """
+                using Fluentify;
+
+                [Fluentify]
+                public sealed partial record Actor(
+                    [Descriptor("Named")] string Name,
+                    [Descriptor("Aged")] int Age);
+                """,
         };
 
         // Act & Assert

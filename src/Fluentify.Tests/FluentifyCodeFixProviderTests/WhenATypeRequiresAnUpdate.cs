@@ -3,6 +3,30 @@ namespace Fluentify.FluentifyCodeFixProviderTests;
 public sealed class WhenATypeRequiresAnUpdate
 {
     [Test]
+    public async Task GivenARecordWithAPrivateParameterlessConstructorThenNoPartialFixIsOffered()
+    {
+        // Arrange
+        const string Source = """
+            using Fluentify;
+
+            [Fluentify]
+            public sealed record {|FLTFY08:Actor|}(string Name)
+            {
+                private Actor() : this("Guest") { }
+            }
+            """;
+        var test = new CodeFixTest<RecordAnalyzer>
+        {
+            TestCode = Source,
+            FixedCode = Source,
+            NumberOfIncrementalIterations = 0,
+        };
+
+        // Act & Assert
+        await test.RunAsync();
+    }
+
+    [Test]
     public async Task GivenANestedRecordThenTheRecordAndEnclosingTypeBecomePartial()
     {
         // Arrange

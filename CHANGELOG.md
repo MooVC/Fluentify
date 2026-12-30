@@ -18,6 +18,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Update `MooVC.Syntax.CSharp` to `11.1.1` so generated shortcut constructors use fully qualified parameter types even when a consumer declares its own `Type`.
 
+## Fixed
+
+- Collection shortcuts now report `FLTFY19` when they would redirect an existing call or conflict with an overload.
+- Derived records use descriptors on positional parameters for inherited properties. Invalid options and duplicate names produce diagnostics at the declaration.
+- Mutable dictionaries without collection options keep the existing append overload for calls with `default` or `null`. Dictionary updates also avoid collisions with generic parameter names.
+- Code fixes preserve existing record constructors, avoid conflicting descriptor names and produce a valid discard assignment in the IDE.
+
 # [4.1.0] - 2026-12-29
 
 ## Added

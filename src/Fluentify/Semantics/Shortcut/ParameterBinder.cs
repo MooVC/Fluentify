@@ -159,7 +159,7 @@ namespace Fluentify.Semantics.Shortcut
             }
 
             IPropertySymbol definition = element.IsGenericType ? FindProperty(element.OriginalDefinition, symbol.Name) : symbol;
-            var property = symbol.ToProperty(_compilation, _cancellationToken, definition);
+            var property = symbol.ToProperty(_compilation, _cancellationToken, element.OriginalDefinition, definition);
             bool sameAssembly = SymbolEqualityComparer.Default.Equals(element.ContainingAssembly, _compilation.Assembly);
 
             bool supported = !property.IsIgnored

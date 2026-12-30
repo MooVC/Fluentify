@@ -27,7 +27,9 @@ The shortcut conflicts with another shortcut or callable member on the same subj
 
 Avoid names used by generic type parameters, the generated extension class and the class update method `With`. Check for instance methods, delegate members and generated updates that already accept the same call. For a shortcut with `Configure`, choose a name that is free for a builder overload.
 
-Collection shortcuts can share a method name when their ordered parameter types differ. Changing only the parameter names leaves the signature unchanged. Choose a separate name if an existing collection update already accepts those elements through its `params` argument.
+Collection shortcuts can share a method name when their ordered parameter types differ. Changing only the parameter names leaves the signature unchanged. Choose a separate name if an existing update already accepts those arguments, including through implicit conversions or a `params` parameter. For example, a shortcut accepting `string` could redirect a call that previously appended to `params object[]`.
+
+A delegate with the same signature as a generated builder can make lambda calls ambiguous. Use a distinct shortcut name in this case and when multiple applicable instance overloads prevent C# from considering the extension method.
 
 ## Example
 

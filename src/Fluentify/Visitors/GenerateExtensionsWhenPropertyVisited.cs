@@ -25,7 +25,11 @@ namespace Fluentify.Visitors
             Subject subject = instance._Root;
             Property property = instance._Value;
 
-            if (property.IsIgnored || (!subject.IsRecord && !subject.HasDefaultConstructor))
+            bool canGenerate = !property.IsIgnored
+                && (subject.IsRecord || subject.HasDefaultConstructor)
+                && !subject.Properties.Any(other => !other.IsIgnored && other.Name != property.Name && other.Descriptor == property.Descriptor);
+
+            if (!canGenerate)
             {
                 yield break;
             }

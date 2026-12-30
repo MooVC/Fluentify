@@ -50,13 +50,17 @@ namespace Fluentify.Syntax
             var subjectGuard = Snippet.From(Configuration.Options, GetParameterNullCheck("subject", "subject"));
             var methods = new List<Method>();
 
-            AddMethod(property.GetArrayExtensionMethodBody(scalar), values);
-            AddMethod(property.GetCollectionExtensionMethodBody(scalar), values);
-            AddMethod(property.GetDelegateAndValuesExtensionMethodBody(type), builder, values);
-            AddMethod(property.GetDelegateAndInstanceExtensionMethodBody(type), instance, builder);
-            AddMethod(property.GetDelegateExtensionMethodBody(type), builder);
-            AddMethod(property.GetEnumerableExtensionMethodBody(scalar), values);
+            AddMethod(method, property.GetArrayExtensionMethodBody(scalar), values);
+            AddMethod(method, property.GetCollectionExtensionMethodBody(scalar), values);
+            AddMethod(method, property.GetDelegateAndValuesExtensionMethodBody(type), builder, values);
+            AddMethod(method, property.GetDelegateAndInstanceExtensionMethodBody(type), instance, builder);
+            AddMethod(method, property.GetDelegateExtensionMethodBody(type), builder);
+            AddMethod(method, property.GetEnumerableExtensionMethodBody(scalar), values);
+
+            Method setter = property.SupportsValueUpdate ? method : method.WithScope(Scopes.Private);
+
             AddMethod(
+                setter,
                 property.GetScalarExtensionMethodBody(scalar),
                 Parameter.Undefined
                     .Named("Value")
@@ -75,11 +79,11 @@ namespace Fluentify.Syntax
 
             return methods.Count == 0 ? Snippet.Empty : subject.ToExtensionSource(methods.ToArray());
 
-            void AddMethod(string body, params Parameter[] parameters)
+            void AddMethod(Method overload, string body, params Parameter[] parameters)
             {
                 if (body != default)
                 {
-                    methods.Add(method
+                    methods.Add(overload
                         .Accepts(parameters)
                         .WithBody(BuildBody(subjectGuard, body)));
                 }

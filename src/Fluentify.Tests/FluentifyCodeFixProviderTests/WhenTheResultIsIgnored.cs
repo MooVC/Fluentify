@@ -1,5 +1,15 @@
 namespace Fluentify.FluentifyCodeFixProviderTests;
 
+using System.Collections.Immutable;
+using Fluentify.CodeFixes;
+using Fluentify.Snippets;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CodeActions;
+using Microsoft.CodeAnalysis.CodeFixes;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.Diagnostics;
+using Microsoft.CodeAnalysis.Text;
+
 public sealed class WhenTheResultIsIgnored
 {
     private const string Assign = "AssignFluentResult";
@@ -75,6 +85,49 @@ public sealed class WhenTheResultIsIgnored
 
         // Act & Assert
         await test.RunAsync();
+    }
+
+    [Test]
+    public async Task GivenADiscardThenTheChangedDocumentCompilesWithoutReparsing()
+    {
+        // Arrange
+        using var workspace = new AdhocWorkspace();
+        ImmutableArray<MetadataReference> references = await Classes.ReferenceAssemblies.ResolveAsync(LanguageNames.CSharp, CancellationToken.None);
+        string source = GetSource("public static void Update(Settings settings) => settings.Enable();");
+        Document document = workspace
+            .AddProject("Example", LanguageNames.CSharp)
+            .WithCompilationOptions(new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary))
+            .AddMetadataReferences(references)
+            .AddAnalyzerReference(CodeFixTest<IgnoredReturnValueAnalyzer>.CreateGeneratorReference())
+            .AddDocument("Example.cs", SourceText.From(source));
+        Compilation? compilation = await document.Project.GetCompilationAsync();
+        ImmutableArray<Diagnostic> diagnostics = await compilation
+            .ShouldNotBeNull()
+            .WithAnalyzers([new IgnoredReturnValueAnalyzer()])
+            .GetAnalyzerDiagnosticsAsync();
+        var actions = new List<CodeAction>();
+        var context = new CodeFixContext(document, diagnostics.ShouldHaveSingleItem(), (action, _) => actions.Add(action), default);
+        var provider = new FluentifyCodeFixProvider();
+
+        // Act
+        await provider.RegisterCodeFixesAsync(context);
+        CodeAction discard = actions.Single(action => action.EquivalenceKey == Discard);
+        ImmutableArray<CodeActionOperation> operations = await discard.GetOperationsAsync(default);
+        Document? updated = operations
+            .OfType<ApplyChangesOperation>()
+            .ShouldHaveSingleItem()
+            .ChangedSolution
+            .GetDocument(document.Id);
+        SemanticModel? model = await updated
+            .ShouldNotBeNull()
+            .GetSemanticModelAsync();
+
+        // Assert
+        model
+            .ShouldNotBeNull()
+            .GetDiagnostics()
+            .Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)
+            .ShouldBeEmpty();
     }
 
     [Test]

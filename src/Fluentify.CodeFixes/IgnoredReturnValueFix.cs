@@ -46,10 +46,10 @@ internal static class IgnoredReturnValueFix
 
         if (CanDiscard(expression, model))
         {
-            RegisterAssignment(SyntaxFactory.IdentifierName("_"), DiscardResultTitle, "DiscardFluentResult");
+            RegisterAssignment(SyntaxFactory.ParseExpression("_"), DiscardResultTitle, "DiscardFluentResult");
         }
 
-        void RegisterAssignment(IdentifierNameSyntax target, string title, string equivalenceKey)
+        void RegisterAssignment(ExpressionSyntax target, string title, string equivalenceKey)
         {
             var action = CodeAction.Create(
                 title,
@@ -60,7 +60,7 @@ internal static class IgnoredReturnValueFix
         }
     }
 
-    private static Document AssignResult(Document document, SyntaxNode root, ExpressionSyntax expression, IdentifierNameSyntax target)
+    private static Document AssignResult(Document document, SyntaxNode root, ExpressionSyntax expression, ExpressionSyntax target)
     {
         SyntaxToken equals = SyntaxFactory
             .Token(SyntaxKind.EqualsToken)

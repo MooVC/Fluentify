@@ -36,7 +36,7 @@ internal static class TypeDeclarationFix
             .FindNode(diagnostic.Location.SourceSpan)
             .FirstAncestorOrSelf<RecordDeclarationSyntax>();
 
-        if (record == default)
+        if (record == default || HasParameterlessConstructor(record))
         {
             return;
         }
@@ -84,6 +84,13 @@ internal static class TypeDeclarationFix
         return declaration
             .WithKeyword(keyword.WithLeadingTrivia(SyntaxFactory.TriviaList()))
             .AddModifiers(modifier);
+    }
+
+    private static bool HasParameterlessConstructor(RecordDeclarationSyntax record)
+    {
+        return record.Members
+            .OfType<ConstructorDeclarationSyntax>()
+            .Any(constructor => constructor.ParameterList.Parameters.Count == 0 && !constructor.Modifiers.Any(SyntaxKind.StaticKeyword));
     }
 
     private static Document MakePartial(Document document, SyntaxNode root, TypeDeclarationSyntax[] declarations)
