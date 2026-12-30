@@ -3,6 +3,7 @@ namespace Fluentify.Semantics.Shortcut
     using System.Collections.Immutable;
     using System.Linq;
     using System.Threading;
+    using Fluentify.Model;
     using Fluentify.Syntax;
     using Microsoft.CodeAnalysis;
     using Microsoft.CodeAnalysis.CSharp;
@@ -26,15 +27,36 @@ namespace Fluentify.Semantics.Shortcut
 
         internal bool TryBind(
             Declaration declaration,
-            ITypeSymbol destination,
+            IPropertySymbol property,
+            Property model,
             out (string Expression, bool IsNamedValue) value,
             out string error)
         {
-            (string Expression, bool IsNamedValue)? binding = Bind(declaration, destination);
-            value = binding.GetValueOrDefault();
-            error = binding.HasValue ? default : string.Format(InvalidValue, destination.ToDisplayString());
+            (string Expression, bool IsNamedValue)? binding = declaration.OmitsValue
+                ? BindTypedDefault(declaration, property, model)
+                : BindExplicitValue(declaration, property.Type);
 
-            return binding.HasValue;
+            value = binding.GetValueOrDefault();
+            error = default;
+
+            if (binding.HasValue)
+            {
+                return true;
+            }
+
+            error = declaration.OmitsValue ? NullablePropertyRequired : string.Format(InvalidValue, property.Type.ToDisplayString());
+
+            return false;
+        }
+
+        private static (string Expression, bool IsNamedValue)? BindTypedDefault(Declaration declaration, IPropertySymbol property, Property model)
+        {
+            if (declaration.SpecifiesConfigure || !property.CanAssignNull(model))
+            {
+                return default;
+            }
+
+            return ($"default({model.Kind.Type.Name})", false);
         }
 
         private static ITypeSymbol GetDeclaringType(ITypeSymbol destination)
@@ -63,7 +85,7 @@ namespace Fluentify.Semantics.Shortcut
             return member.IsStatic && member.CanBeReferencedByName;
         }
 
-        private (string Expression, bool IsNamedValue)? Bind(Declaration declaration, ITypeSymbol destination)
+        private (string Expression, bool IsNamedValue)? BindExplicitValue(Declaration declaration, ITypeSymbol destination)
         {
             ImmutableArray<TypedConstant> arguments = declaration.Attribute.ConstructorArguments;
 
@@ -156,14 +178,19 @@ namespace Fluentify.Semantics.Shortcut
             return BindConstant(syntax, source, value, destination);
         }
 
-        private bool CanAssignConstant(ExpressionSyntax syntax, ITypeSymbol source, ITypeSymbol destination)
+        private bool CanAssignConstant(ExpressionSyntax constant, ITypeSymbol source, ITypeSymbol destination)
         {
-            // Some conversions depend on the constant's value, for example assigning 1 to a byte.
-            return _compilation.ClassifyConversion(source, destination).IsImplicit
-                || (syntax != default && _compilation
-                    .GetSemanticModel(syntax.SyntaxTree)
-                    .ClassifyConversion(syntax, destination)
-                    .IsImplicit);
+            bool hasImplicitTypeConversion = _compilation.ClassifyConversion(source, destination).IsImplicit;
+
+            if (hasImplicitTypeConversion || constant == default)
+            {
+                return hasImplicitTypeConversion;
+            }
+
+            return _compilation
+                .GetSemanticModel(constant.SyntaxTree)
+                .ClassifyConversion(constant, destination)
+                .IsImplicit;
         }
 
         private string FormatMemberExpression(INamedTypeSymbol type, string name, ITypeSymbol source, ITypeSymbol destination)

@@ -26,11 +26,10 @@ namespace Fluentify.Semantics
                 return CollectionRequired;
             }
 
-            // A factory can return a shared or pre-populated instance. These operations need their own collection.
-            bool requiresConstructor = property.Kind.Pattern == Pattern.Collection
+            bool cannotConstructFreshCollection = property.Kind.Pattern == Pattern.Collection
                 && !symbol.Type.IsBuildable(compilation, cancellationToken);
 
-            if (requiresConstructor)
+            if (cannotConstructFreshCollection)
             {
                 return ConstructorRequired;
             }

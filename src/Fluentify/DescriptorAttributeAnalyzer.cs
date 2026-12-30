@@ -163,32 +163,33 @@
 
         private static void RegisterCollectionAnalysis(CompilationStartAnalysisContext context)
         {
-            // The same descriptor can be inherited by several Fluentify subjects in this compilation.
-            var reported = new ConcurrentDictionary<(Location Location, string Property, string Error), byte>();
+            var reportedInCompilation = new ConcurrentDictionary<(Location Location, string Property, string Error), byte>();
 
-            context.RegisterSymbolAction(symbol => AnalyzeCollectionDescriptors(symbol, reported), SymbolKind.NamedType);
+            context.RegisterSymbolAction(symbol => AnalyzeCollectionDescriptors(symbol, reportedInCompilation), SymbolKind.NamedType);
         }
 
         private static void AnalyzeCollectionDescriptors(
             SymbolAnalysisContext context,
-            ConcurrentDictionary<(Location Location, string Property, string Error), byte> reported)
+            ConcurrentDictionary<(Location Location, string Property, string Error), byte> reportedInCompilation)
         {
-            var type = (INamedTypeSymbol)context.Symbol;
-            bool hasCollectionUpdates = type.TypeKind == TypeKind.Class
-                && type.HasFluentify()
-                && HasCollectionDescriptors(type);
+            var subject = (INamedTypeSymbol)context.Symbol;
+            bool shouldAnalyzeDescriptors = subject.TypeKind == TypeKind.Class
+                && subject.HasFluentify()
+                && HasDeclaredOrInheritedCollectionDescriptors(subject);
 
-            if (!hasCollectionUpdates)
+            if (!shouldAnalyzeDescriptors)
             {
                 return;
             }
 
-            // Resolve once per subject so partial declarations, inherited members and shortcuts share one set of names.
-            _ = type.GetAllProperties(context.Compilation, context.CancellationToken, reportInvalidCollectionDescriptor: Report);
+            _ = subject.GetAllProperties(
+                context.Compilation,
+                context.CancellationToken,
+                reportInvalidCollectionDescriptor: ReportOncePerDeclaration);
 
-            void Report(Location location, string property, string error)
+            void ReportOncePerDeclaration(Location location, string property, string error)
             {
-                if (reported.TryAdd((location, property, error), 0))
+                if (reportedInCompilation.TryAdd((location, property, error), 0))
                 {
                     var diagnostic = Diagnostic.Create(InvalidCollectionDescriptorRule, location, property, error);
 
@@ -303,7 +304,7 @@
             return new LocalizableResourceString(name, ResourceManager, typeof(DescriptorAttributeAnalyzer_Resources));
         }
 
-        private static bool HasCollectionDescriptors(INamedTypeSymbol type)
+        private static bool HasDeclaredOrInheritedCollectionDescriptors(INamedTypeSymbol type)
         {
             for (INamedTypeSymbol current = type; current != default; current = current.BaseType)
             {

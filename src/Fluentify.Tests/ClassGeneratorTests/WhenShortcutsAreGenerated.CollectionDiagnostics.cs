@@ -122,6 +122,7 @@ public sealed partial class WhenShortcutsAreGenerated
     [Arguments("Shortcut(\"AddLine\")")]
     [Arguments("Shortcut(\"AddLine\", true, Parameters = new[] { nameof(Line.Name) })")]
     [Arguments("Shortcut(\"AddLine\", typeof(string), nameof(string.Empty), Parameters = new[] { nameof(Line.Name) })")]
+    [Arguments("Shortcut(\"AddLine\", Configure = null, Parameters = new[] { nameof(Line.Name) })")]
     [Arguments("Shortcut(\"AddLine\", Configure = nameof(Details), Parameters = new[] { nameof(Line.Name) })")]
     public async Task GivenInvalidCollectionShortcutArgumentsThenALaterValidDeclarationCanUseTheSameName(string attribute)
     {

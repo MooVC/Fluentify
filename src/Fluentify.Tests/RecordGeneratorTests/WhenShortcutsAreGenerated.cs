@@ -9,6 +9,40 @@ using Microsoft.CodeAnalysis.Emit;
 public sealed partial class WhenShortcutsAreGenerated
 {
     [Test]
+    public async Task GivenANullablePositionalParameterThenClearingUsesItsCustomDescriptor()
+    {
+        // Arrange
+        const string Source = """
+            #nullable enable
+            using Fluentify;
+
+            [Fluentify]
+            public partial record Note([Descriptor("DescribedAs"), Shortcut("WithoutDescription")] string? Description)
+            {
+                public static Note Reset(Note note) => note.DescribedAs("Text").WithoutDescription();
+            }
+            """;
+        ImmutableArray<MetadataReference> references = await Records.ReferenceAssemblies.ResolveAsync(LanguageNames.CSharp, CancellationToken.None);
+
+        // Act
+        Compilation generated = Generate("Notes", Source, references);
+
+        // Assert
+        IMethodSymbol shortcut = generated.GlobalNamespace
+            .GetTypeMembers("NoteExtensions")
+            .ShouldHaveSingleItem()
+            .GetMembers("WithoutDescription")
+            .OfType<IMethodSymbol>()
+            .ShouldHaveSingleItem();
+        SyntaxNode declaration = await shortcut.DeclaringSyntaxReferences
+            .Single()
+            .GetSyntaxAsync();
+        declaration
+            .ToString()
+            .ShouldContain("return DescribedAs(subject, value: default(string));");
+    }
+
+    [Test]
     public async Task GivenAnInheritedPropertyThenOnlyThePositionalParameterSuppliesItsShortcut()
     {
         // Arrange

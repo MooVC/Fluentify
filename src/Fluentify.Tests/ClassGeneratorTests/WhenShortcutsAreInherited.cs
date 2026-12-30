@@ -12,6 +12,47 @@ public sealed class WhenShortcutsAreInherited
     [Test]
     [Arguments(false)]
     [Arguments(true)]
+    public async Task GivenAnInheritedNullableShortcutThenACompilerUsingCSharp73CallsTheCustomSetter(bool useProjectReference)
+    {
+        // Arrange
+        const string Library = """
+            #nullable enable
+            using Fluentify;
+
+            [Fluentify]
+            public class Document
+            {
+                [Descriptor("DescribedAs")]
+                [Shortcut("WithoutDescription")]
+                public string? Description { get; set; }
+            }
+            """;
+        const string Consumer = """
+            using Fluentify;
+
+            [Fluentify]
+            public sealed class Note : Document
+            {
+                public static Note Update(Note note) => note.DescribedAs("Text").WithoutDescription();
+            }
+            """;
+        ImmutableArray<MetadataReference> references = await Classes.ReferenceAssemblies.ResolveAsync(LanguageNames.CSharp, CancellationToken.None);
+        Compilation library = Generate("Documents", Library, references, LanguageVersion.CSharp8);
+        MetadataReference documents = CreateLibraryReference(library, useProjectReference);
+
+        // Act
+        Compilation consumer = Generate("Notes", Consumer, references.Add(documents), LanguageVersion.CSharp7_3);
+
+        // Assert
+        INamedTypeSymbol extensions = consumer.GlobalNamespace
+            .GetTypeMembers("NoteExtensions")
+            .ShouldHaveSingleItem();
+        await AssertShortcutAsync(extensions, "WithoutDescription", "DescribedAs(subject, value: default(string))");
+    }
+
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
     public async Task GivenACompiledCollectionShortcutThenTheDerivedTypeRetainsItsDescriptorsAndParameters(bool useProjectReference)
     {
         // Arrange
@@ -47,7 +88,7 @@ public sealed class WhenShortcutsAreInherited
             """;
         ImmutableArray<MetadataReference> references = await Classes.ReferenceAssemblies.ResolveAsync(LanguageNames.CSharp, CancellationToken.None);
         Compilation library = Generate("Documents", Library, references);
-        MetadataReference documents = useProjectReference ? library.ToMetadataReference() : Emit(library);
+        MetadataReference documents = CreateLibraryReference(library, useProjectReference);
 
         // Act
         Compilation consumer = Generate("Notes", Consumer, references.Add(documents), LanguageVersion.CSharp7_3);
@@ -97,7 +138,7 @@ public sealed class WhenShortcutsAreInherited
         ImmutableArray<MetadataReference> references = await Classes.ReferenceAssemblies.ResolveAsync(LanguageNames.CSharp, CancellationToken.None);
         Compilation library = Generate("Documents", Library, references);
 
-        MetadataReference documents = useProjectReference ? library.ToMetadataReference() : Emit(library);
+        MetadataReference documents = CreateLibraryReference(library, useProjectReference);
 
         // Act
         Compilation consumer = Generate("Notes", Consumer, references.Add(documents));
@@ -148,7 +189,7 @@ public sealed class WhenShortcutsAreInherited
             """;
         ImmutableArray<MetadataReference> references = await Classes.ReferenceAssemblies.ResolveAsync(LanguageNames.CSharp, CancellationToken.None);
         Compilation library = Generate("Documents", Library, references);
-        MetadataReference documents = useProjectReference ? library.ToMetadataReference() : Emit(library);
+        MetadataReference documents = CreateLibraryReference(library, useProjectReference);
 
         // Act
         Compilation consumer = Generate("Notes", Consumer, references.Add(documents));
@@ -199,7 +240,7 @@ public sealed class WhenShortcutsAreInherited
             """;
         ImmutableArray<MetadataReference> references = await Classes.ReferenceAssemblies.ResolveAsync(LanguageNames.CSharp, CancellationToken.None);
         Compilation library = Generate("Documents", Library, references, LanguageVersion.CSharp8);
-        MetadataReference documents = useProjectReference ? library.ToMetadataReference() : Emit(library);
+        MetadataReference documents = CreateLibraryReference(library, useProjectReference);
 
         // Act
         Compilation consumer = Generate("Notes", Consumer, references.Add(documents), LanguageVersion.CSharp7_3);
@@ -234,9 +275,13 @@ public sealed class WhenShortcutsAreInherited
             .ShouldContain(expected);
     }
 
-    private static MetadataReference Emit(Compilation library)
+    private static MetadataReference CreateLibraryReference(Compilation library, bool useProjectReference)
     {
-        // A PE reference retains attribute values, but loses the original nameof expressions.
+        if (useProjectReference)
+        {
+            return library.ToMetadataReference();
+        }
+
         using var stream = new MemoryStream();
         EmitResult result = library.Emit(stream);
         result.Success.ShouldBeTrue(string.Join(Environment.NewLine, result.Diagnostics));

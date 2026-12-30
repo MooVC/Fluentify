@@ -50,8 +50,7 @@ namespace Fluentify.Syntax
 
         private static Snippet InitializeCustomCollection(string type, string element, bool replace)
         {
-            // A custom collection can seed entries in its constructor.
-            var initialization = Snippet.From(
+            var createEmptyCollection = Snippet.From(
                 Configuration.Options,
                 $"var value = new {type}();",
                 $"global::System.Collections.Generic.ICollection<{element}> collection = value;",
@@ -59,14 +58,14 @@ namespace Fluentify.Syntax
 
             if (!replace)
             {
-                return initialization;
+                return createEmptyCollection;
             }
 
-            Snippet add = Snippet
+            Snippet addReplacementValues = Snippet
                 .From(Configuration.Options, "collection.Add(element);")
                 .Block(Configuration.Options, "foreach (var element in values)");
 
-            return Snippet.Blank.Combine(Configuration.Options, initialization, add);
+            return Snippet.Blank.Combine(Configuration.Options, createEmptyCollection, addReplacementValues);
         }
 
         private static Snippet InitializeSequence(Property property, string element, bool replace)

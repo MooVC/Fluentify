@@ -16,11 +16,12 @@ namespace Fluentify.Semantics.Shortcut
     {
         private const string ConflictId = "FLTFY19";
 
+        private readonly HashSet<string> _builderCalls = new HashSet<string>(StringComparer.Ordinal);
         private readonly Compilation _compilation;
+        private readonly Dictionary<string, IPropertySymbol> _configurationTargets = new Dictionary<string, IPropertySymbol>(StringComparer.Ordinal);
         private readonly Overloads _overloads;
-        private readonly HashSet<(string Name, bool HasBuilder)> _signatures = new HashSet<(string Name, bool HasBuilder)>();
+        private readonly HashSet<string> _parameterlessCalls = new HashSet<string>(StringComparer.Ordinal);
         private readonly INamedTypeSymbol _subject;
-        private readonly Dictionary<string, IPropertySymbol> _targets = new Dictionary<string, IPropertySymbol>(StringComparer.Ordinal);
 
         internal Members(INamedTypeSymbol subject, Compilation compilation)
         {
@@ -61,23 +62,28 @@ namespace Fluentify.Semantics.Shortcut
 
         internal bool ConflictsWithCollectionUpdate(string name, bool replace)
         {
-            return IsReserved(name)
-                || _overloads.HasUpdate(name)
-                || GetCallableMethods(name).Any(method => replace || AcceptsNoArguments(method));
+            if (IsReservedName(name) || _overloads.HasUpdate(name))
+            {
+                return true;
+            }
+
+            IEnumerable<IMethodSymbol> methods = GetCallableMethods(name);
+
+            return replace ? methods.Any() : methods.Any(AcceptsNoArguments);
         }
 
-        internal void Register(IPropertySymbol symbol, Property property)
+        internal void RegisterProperty(IPropertySymbol symbol, Property property)
         {
             _overloads.Register(symbol, property);
 
             if (property.Kind.Pattern != Pattern.Scalar)
             {
-                // A params collection update can be called without arguments.
-                _ = _signatures.Add((property.Descriptor, false));
+                _ = _parameterlessCalls.Add(property.Descriptor);
+                bool supportsElementBuilder = property.Kind.Member.IsBuildable && !property.Kind.Member.IsFrameworkType;
 
-                if (property.Kind.Member.IsBuildable && !property.Kind.Member.IsFrameworkType)
+                if (supportsElementBuilder)
                 {
-                    _ = _signatures.Add((property.Descriptor, true));
+                    _ = _builderCalls.Add(property.Descriptor);
                 }
 
                 return;
@@ -85,28 +91,35 @@ namespace Fluentify.Semantics.Shortcut
 
             if (!property.Kind.Type.IsFrameworkType)
             {
-                _ = _signatures.Add((property.Descriptor, true));
-                _targets[property.Name] = symbol;
+                _ = _builderCalls.Add(property.Descriptor);
+                _configurationTargets[property.Name] = symbol;
             }
         }
 
-        internal bool TryGetTargetType(IPropertySymbol property, string configure, out ITypeSymbol target, out string error)
+        internal bool TryGetConfigurationTargetType(
+            IPropertySymbol property,
+            Declaration declaration,
+            out ITypeSymbol target,
+            out string error)
         {
             target = default;
             error = default;
 
-            if (configure is null)
+            if (!declaration.SpecifiesConfigure)
             {
                 return true;
             }
 
-            bool canConfigure = _targets.TryGetValue(configure, out IPropertySymbol candidate)
-                && configure != property.Name
+            string targetName = declaration.Configure;
+            IPropertySymbol candidate = default;
+            bool canConfigure = targetName != default
+                && targetName != property.Name
+                && _configurationTargets.TryGetValue(targetName, out candidate)
                 && CanConfigure(candidate);
 
             if (!canConfigure)
             {
-                error = string.Format(InvalidConfiguration, configure);
+                error = string.Format(InvalidConfiguration, targetName);
 
                 return false;
             }
@@ -118,33 +131,21 @@ namespace Fluentify.Semantics.Shortcut
 
         internal bool TryReserve(string name, ITypeSymbol target)
         {
-            (string Name, bool HasBuilder) signature = (name, target != default);
+            HashSet<string> reservedCalls = target == default ? _parameterlessCalls : _builderCalls;
 
-            if (_signatures.Contains(signature) || Conflicts(name, target))
+            if (reservedCalls.Contains(name) || IsReservedName(name) || ConflictsWithInstanceMember(name, target))
             {
                 return false;
             }
 
-            return _overloads.TryReserveBuilder(name, target) && _signatures.Add(signature);
+            return _overloads.TryReserveBuilder(name, target) && reservedCalls.Add(name);
         }
 
         internal bool TryReserveParameters(string name, ITypeSymbol[] types)
         {
-            if (IsReserved(name))
+            if (IsReservedName(name) || ConflictsWithInstanceMember(name, types))
             {
                 return false;
-            }
-
-            IMethodSymbol[] candidates = GetCallableMethods(name).ToArray();
-
-            if (candidates.Length != 0)
-            {
-                IEnumerable<string> arguments = types.Select(type => $"default({type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)})");
-
-                if (BindsInvocation(name, string.Join(", ", arguments), candidates))
-                {
-                    return false;
-                }
             }
 
             return _overloads.TryReserve(name, types);
@@ -170,7 +171,7 @@ namespace Fluentify.Semantics.Shortcut
                     .All(parameter => parameter.IsOptional || parameter.IsParams);
         }
 
-        private static ITypeSymbol GetArgumentType(IMethodSymbol method)
+        private static ITypeSymbol GetSingleArgumentType(IMethodSymbol method)
         {
             IParameterSymbol first = method.Parameters[0];
 
@@ -181,7 +182,7 @@ namespace Fluentify.Semantics.Shortcut
 
         private static bool IsExportedShortcut(IMethodSymbol method, INamedTypeSymbol owner, Declaration declaration)
         {
-            bool hasBuilder = declaration.Configure != default;
+            bool hasBuilder = declaration.SpecifiesConfigure;
             int parameterCount = hasBuilder ? 2 : 1;
 
             if (!declaration.Parameters.IsDefaultOrEmpty)
@@ -198,49 +199,43 @@ namespace Fluentify.Semantics.Shortcut
                     .Any(attribute => attribute.AttributeClass?.ToDisplayString() == "Fluentify.Internal.FluentUpdateAttribute");
         }
 
-        private bool AcceptsBuilder(string name, ITypeSymbol target, IMethodSymbol[] candidates)
+        private bool AcceptsBuilderLambda(ITypeSymbol target, ITypeSymbol parameter)
         {
-            if (candidates.Length == 0)
-            {
-                return false;
-            }
+            IMethodSymbol invoke = (parameter as INamedTypeSymbol)?.DelegateInvokeMethod;
 
-            // Check each concrete overload because an ambiguous call also hides the shortcut.
-            INamedTypeSymbol builder = _compilation
-                .GetTypeByMetadataName("System.Func`2")
-                ?.Construct(target, target);
-            bool hasConcreteMatch = candidates
-                .Where(method => !method.IsGenericMethod)
-                .Select(GetArgumentType)
-                .Any(parameter => CanPassBuilder(target, builder, parameter));
-            bool hasGenericOverloads = candidates.Any(method => method.IsGenericMethod);
-
-            return hasConcreteMatch || (hasGenericOverloads && BindsGenericOverload(name, target, candidates));
+            return invoke != default
+                && invoke.RefKind == RefKind.None
+                && invoke.Parameters.Length == 1
+                && invoke.Parameters[0].RefKind == RefKind.None
+                && SymbolEqualityComparer.Default.Equals(invoke.Parameters[0].Type, target)
+                && _compilation.ClassifyConversion(target, invoke.ReturnType).IsImplicit;
         }
 
-        private bool BindsGenericOverload(string name, ITypeSymbol target, IMethodSymbol[] candidates)
+        private bool BindsBuilderCall(string name, ITypeSymbol target, IMethodSymbol[] candidates)
         {
             string type = target.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+            string builderLambda = $"({type} item) => item";
+            string builderValue = $"default(global::System.Func<{type}, {type}>)";
 
-            return BindsInvocation(name, $"({type} item) => item", candidates)
-                || BindsInvocation(name, $"default(global::System.Func<{type}, {type}>)", candidates);
+            return BindsToInstanceMember(name, builderLambda, candidates)
+                || BindsToInstanceMember(name, builderValue, candidates);
         }
 
-        private bool BindsInvocation(string name, string arguments, IMethodSymbol[] candidates)
+        private bool BindsToInstanceMember(string name, string arguments, IMethodSymbol[] candidates)
         {
             SyntaxReference declaration = _subject.DeclaringSyntaxReferences.FirstOrDefault();
 
-            if (declaration is null)
+            if (declaration == default)
             {
                 return false;
             }
 
-            // Bind inside the subject so Roslyn can infer generic arguments and check constraints in scope.
-            int position = declaration.Span.End - 1;
+            // Roslyn needs the subject's type parameters in scope to infer generic arguments and check constraints.
+            int positionInsideSubject = declaration.Span.End - 1;
             SemanticModel model = _compilation.GetSemanticModel(declaration.SyntaxTree);
             string receiver = _subject.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
             ExpressionSyntax call = SyntaxFactory.ParseExpression($"default({receiver}).{name}({arguments})");
-            SymbolInfo binding = model.GetSpeculativeSymbolInfo(position, call, SpeculativeBindingOption.BindAsExpression);
+            SymbolInfo binding = model.GetSpeculativeSymbolInfo(positionInsideSubject, call, SpeculativeBindingOption.BindAsExpression);
 
             return binding.Symbol is IMethodSymbol selected
                 && candidates.Any(candidate => SymbolEqualityComparer.Default.Equals(candidate.OriginalDefinition, selected.OriginalDefinition));
@@ -254,34 +249,33 @@ namespace Fluentify.Semantics.Shortcut
                 && _compilation.IsSymbolAccessibleWithin(getter, _compilation.Assembly);
         }
 
-        private bool CanPassBuilder(ITypeSymbol target, INamedTypeSymbol builder, ITypeSymbol parameter)
+        private bool CanPassBuilder(ITypeSymbol target, INamedTypeSymbol builderType, ITypeSymbol parameter)
         {
-            if (builder != default && _compilation.ClassifyConversion(builder, parameter).IsImplicit)
-            {
-                return true;
-            }
+            bool acceptsBuilderValue = builderType != default && _compilation.ClassifyConversion(builderType, parameter).IsImplicit;
 
-            // A lambda can bind to a custom delegate even when a Func variable cannot.
-            IMethodSymbol invoke = (parameter as INamedTypeSymbol)?.DelegateInvokeMethod;
-
-            return invoke != default
-                && invoke.RefKind == RefKind.None
-                && invoke.Parameters.Length == 1
-                && invoke.Parameters[0].RefKind == RefKind.None
-                && SymbolEqualityComparer.Default.Equals(invoke.Parameters[0].Type, target)
-                && _compilation.ClassifyConversion(target, invoke.ReturnType).IsImplicit;
+            return acceptsBuilderValue || AcceptsBuilderLambda(target, parameter);
         }
 
-        private bool Conflicts(string name, ITypeSymbol target)
+        private bool ConflictsWithInstanceMember(string name, ITypeSymbol[] types)
         {
-            if (IsReserved(name))
+            IMethodSymbol[] candidates = GetCallableMethods(name)
+                .ToArray();
+
+            if (candidates.Length == 0)
             {
-                return true;
+                return false;
             }
 
+            IEnumerable<string> arguments = types.Select(type => $"default({type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)})");
+
+            return BindsToInstanceMember(name, string.Join(", ", arguments), candidates);
+        }
+
+        private bool ConflictsWithInstanceMember(string name, ITypeSymbol target)
+        {
             IEnumerable<IMethodSymbol> methods = GetCallableMethods(name);
 
-            if (target is null)
+            if (target == default)
             {
                 return methods.Any(AcceptsNoArguments);
             }
@@ -290,7 +284,7 @@ namespace Fluentify.Semantics.Shortcut
                 .Where(AcceptsOneArgument)
                 .ToArray();
 
-            return AcceptsBuilder(name, target, candidates);
+            return HasBuilderConflict(name, target, candidates);
         }
 
         private IMethodSymbol GetCallableMethod(ISymbol member)
@@ -324,6 +318,27 @@ namespace Fluentify.Semantics.Shortcut
             }
         }
 
+        private bool HasBuilderConflict(string name, ITypeSymbol target, IMethodSymbol[] candidates)
+        {
+            if (candidates.Length == 0)
+            {
+                return false;
+            }
+
+            INamedTypeSymbol builderType = _compilation
+                .GetTypeByMetadataName("System.Func`2")
+                ?.Construct(target, target);
+
+            // Ambiguous instance calls also hide extensions, even though Roslyn selects no single method.
+            bool hasNonGenericMatch = candidates
+                .Where(method => !method.IsGenericMethod)
+                .Select(GetSingleArgumentType)
+                .Any(parameter => CanPassBuilder(target, builderType, parameter));
+            bool hasGenericOverloads = candidates.Any(method => method.IsGenericMethod);
+
+            return hasNonGenericMatch || (hasGenericOverloads && BindsBuilderCall(name, target, candidates));
+        }
+
         private bool HasTypeParameter(string name)
         {
             for (INamedTypeSymbol type = _subject; type != default; type = type.ContainingType)
@@ -337,7 +352,7 @@ namespace Fluentify.Semantics.Shortcut
             return false;
         }
 
-        private bool IsReserved(string name)
+        private bool IsReservedName(string name)
         {
             return (name == "With" && !_subject.IsRecord)
                 || name == GetExtensionClassName(_subject)

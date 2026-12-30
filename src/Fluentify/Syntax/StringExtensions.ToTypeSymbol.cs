@@ -11,8 +11,9 @@ namespace Fluentify.Syntax
         {
             _ = spelling.MustNotBeNull(message: ToTypeSymbolSpellingRequired);
 
-            // Keep compound Roslyn type spellings intact when passing them to the builder.
-            return (Qualification)(Moniker)spelling;
+            var exactTypeName = (Moniker)spelling;
+
+            return (Qualification)exactTypeName;
         }
     }
 }

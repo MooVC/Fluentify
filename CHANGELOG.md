@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Collection shortcuts such as `[Shortcut("WithLine", Parameters = new[] { nameof(Line.Code), nameof(Line.Quantity) })]` append one element using typed arguments. They respect custom descriptors on the collection and its elements.
 - `[Descriptor("Including", Replace = "ReplaceLines", Clear = "ClearLines")]` adds optional replacement and clearing methods alongside the existing append method. [FLTFY20](docs/rules/FLTFY20.md) reports invalid collection descriptors.
+- `[Shortcut("WithoutDescription")]` clears a nullable scalar property on a copy. The shortcut uses the setter named by `[Descriptor]` and respects null-assignment guards.
 
 ## Changed
 

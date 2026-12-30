@@ -17,7 +17,6 @@ namespace Fluentify.Semantics.Shortcut
         private Declaration(AttributeData attribute)
         {
             Attribute = attribute;
-            IsCollection = attribute.ConstructorArguments.Length == 1;
             Name = GetShortcutName(attribute);
             Parameters = ImmutableArray<string>.Empty;
 
@@ -25,12 +24,12 @@ namespace Fluentify.Semantics.Shortcut
             {
                 if (argument.Key == "Configure")
                 {
-                    // An explicit null is invalid. Only an omitted Configure requests the parameterless overload.
-                    Configure = argument.Value.Value as string ?? string.Empty;
+                    SpecifiesConfigure = true;
+                    Configure = argument.Value.Value as string;
                 }
                 else if (argument.Key == "Parameters")
                 {
-                    IsCollection = true;
+                    SpecifiesParameters = true;
                     Parameters = GetParameters(argument.Value);
                 }
             }
@@ -42,13 +41,17 @@ namespace Fluentify.Semantics.Shortcut
 
         internal bool HasNamedValueMarker { get; private set; }
 
-        internal bool IsCollection { get; }
-
         internal string Name { get; }
 
         internal string NameError => Name is null ? InvalidName : default;
 
+        internal bool OmitsValue => Attribute.ConstructorArguments.Length == 1;
+
         internal ImmutableArray<string> Parameters { get; }
+
+        internal bool SpecifiesConfigure { get; }
+
+        internal bool SpecifiesParameters { get; }
 
         internal static IEnumerable<Declaration> Find(
             INamedTypeSymbol subject,
@@ -147,21 +150,22 @@ namespace Fluentify.Semantics.Shortcut
         {
             var declaration = new Declaration(attribute);
 
-            if (declaration.Name is null || SymbolEqualityComparer.Default.Equals(owner.ContainingAssembly, compilation.Assembly))
+            bool declaredInCurrentAssembly = SymbolEqualityComparer.Default.Equals(owner.ContainingAssembly, compilation.Assembly);
+
+            if (declaration.Name == default || declaredInCurrentAssembly)
             {
                 return declaration;
             }
 
-            // Metadata loses both the original nameof syntax and the distinction between record constructors.
-            // Match the generated overload to recover the marker and skip parameters that never produced a shortcut.
-            IMethodSymbol method = Members.FindExportedShortcut(owner, declaration);
+            // Compiled attributes lose the original nameof syntax and record constructor context.
+            IMethodSymbol exportedShortcut = Members.FindExportedShortcut(owner, declaration);
 
-            if (method is null)
+            if (exportedShortcut == default)
             {
                 return default;
             }
 
-            declaration.HasNamedValueMarker = method
+            declaration.HasNamedValueMarker = exportedShortcut
                 .GetAttributes()
                 .Any(marker => marker.AttributeClass?.ToDisplayString() == "Fluentify.Internal.NamedValueAttribute");
 

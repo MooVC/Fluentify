@@ -13,7 +13,7 @@ namespace Fluentify
     using Type = System.Type;
 
     /// <summary>
-    /// Generates the Shortcut attribute for named value updates and collection additions.
+    /// Generates the Shortcut attribute for named values, nullable property resets and collection additions.
     /// </summary>
     [Generator(LanguageNames.CSharp)]
     public sealed class ShortcutAttributeGenerator

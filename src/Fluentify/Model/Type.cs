@@ -72,28 +72,27 @@
         /// <inheritdoc/>
         public override string ToString()
         {
-            if (IsNullable && !Name.EndsWith(NullableAnnotation))
-            {
-                return string.Concat(Name, NullableAnnotation);
-            }
-
-            return Name;
+            return ToString(includeNullability: true);
         }
 
         public string ToString(bool includeNullability)
         {
-            // The question mark is part of a nullable value type even before C# 8 introduced nullable references.
-            if (includeNullability || IsValueType)
+            if (!IsNullable)
             {
-                return ToString();
+                return Name;
             }
 
-            if (IsNullable && Name.EndsWith(NullableAnnotation))
+            bool needsAnnotation = IsValueType || includeNullability;
+            bool hasAnnotation = Name.EndsWith(NullableAnnotation);
+
+            if (needsAnnotation == hasAnnotation)
             {
-                return Name.Substring(0, Name.Length - 1);
+                return Name;
             }
 
-            return Name;
+            return needsAnnotation
+                ? string.Concat(Name, NullableAnnotation)
+                : Name.Substring(0, Name.Length - NullableAnnotation.Length);
         }
     }
 }

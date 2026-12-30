@@ -7,4 +7,7 @@
   <data name="InvalidValue" xml:space="preserve">
     <value>Supply a non-null constant or an accessible static field or readable property whose value converts implicitly to '{0}'. For a member declared on another type, specify that type with typeof</value>
   </data>
+  <data name="NullablePropertyRequired" xml:space="preserve">
+    <value>A name-only shortcut requires a writable scalar property that accepts null. Omit Configure when clearing a property</value>
+  </data>
 </root>

@@ -38,38 +38,46 @@ namespace Fluentify
 
             context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
             context.EnableConcurrentExecution();
-            context.RegisterOperationAction(AnalyzeStatement, OperationKind.ExpressionStatement);
+
+            // Roslyn also represents expression bodies that return void as implicit expression statements.
+            context.RegisterOperationAction(AnalyzeExpressionStatement, OperationKind.ExpressionStatement);
         }
 
-        private static void AnalyzeStatement(OperationAnalysisContext context)
+        private static void AnalyzeExpressionStatement(OperationAnalysisContext context)
         {
-            // Roslyn also represents expression bodies that return void as implicit expression statements.
-            IOperation operation = ((IExpressionStatementOperation)context.Operation).Operation;
+            var statement = (IExpressionStatementOperation)context.Operation;
+            IInvocationOperation invocation = GetIgnoredInvocation(statement);
 
-            while (operation is IConditionalAccessOperation access)
-            {
-                operation = access.WhenNotNull;
-            }
-
-            // Inspect only the final call. Earlier links in a chain supply a receiver, and explicit discards are assignments.
-            if (!(operation is IInvocationOperation invocation) || !(invocation.Syntax is InvocationExpressionSyntax syntax))
+            if (!(invocation?.Syntax is InvocationExpressionSyntax syntax))
             {
                 return;
             }
 
             IMethodSymbol method = invocation.TargetMethod.ReducedFrom ?? invocation.TargetMethod;
 
-            if (!method.IsExtensionMethod || !IsFluentUpdate(method))
+            if (!method.IsExtensionMethod || !HasFluentUpdateMarker(method))
             {
                 return;
             }
 
-            Location location = GetInvocationLocation(syntax.Expression);
+            Location location = GetMethodNameLocation(syntax.Expression);
 
             context.ReportDiagnostic(Diagnostic.Create(IgnoredReturnValueRule, location, method.Name));
         }
 
-        private static Location GetInvocationLocation(ExpressionSyntax expression)
+        private static IInvocationOperation GetIgnoredInvocation(IExpressionStatementOperation statement)
+        {
+            IOperation expression = statement.Operation;
+
+            while (expression is IConditionalAccessOperation access)
+            {
+                expression = access.WhenNotNull;
+            }
+
+            return expression as IInvocationOperation;
+        }
+
+        private static Location GetMethodNameLocation(ExpressionSyntax expression)
         {
             switch (expression)
             {
@@ -89,14 +97,13 @@ namespace Fluentify
             return new LocalizableResourceString(name, ResourceManager, typeof(IgnoredReturnValueAnalyzer_Resources));
         }
 
-        private static bool IsFluentUpdate(IMethodSymbol method)
+        private static bool HasFluentUpdateMarker(IMethodSymbol method)
         {
-            // Each project has its own internal marker, including libraries referenced by the current compilation.
-            INamedTypeSymbol marker = method.ContainingAssembly.GetTypeByMetadataName(MarkerName);
+            INamedTypeSymbol declaringAssemblyMarker = method.ContainingAssembly.GetTypeByMetadataName(MarkerName);
 
-            return marker != null && method
+            return declaringAssemblyMarker != default && method
                 .GetAttributes()
-                .Any(attribute => SymbolEqualityComparer.Default.Equals(attribute.AttributeClass, marker));
+                .Any(attribute => SymbolEqualityComparer.Default.Equals(attribute.AttributeClass, declaringAssemblyMarker));
         }
     }
 }

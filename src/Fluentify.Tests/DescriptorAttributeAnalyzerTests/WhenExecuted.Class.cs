@@ -213,6 +213,8 @@ public partial class WhenExecuted
         [Arguments("Replace", "OrderExtensions", "public int Value { get; set; }")]
         [Arguments("Clear", "Reset", "public void Reset() { }")]
         [Arguments("Replace", "Reset", "public void Reset(params int[] items) { }")]
+        [Arguments("Clear", "Reset", "[Descriptor(\"Scored\"), Shortcut(\"Reset\")] public int? Score { get; set; }")]
+        [Arguments("Replace", "Reset", "[Descriptor(\"Scored\"), Shortcut(\"Reset\")] public int? Score { get; set; }")]
         [Arguments("Clear", "Reset", "[Shortcut(\"Reset\", 0)] public int Value { get; set; }")]
         [Arguments("Replace", "Reset", "[Shortcut(\"Reset\", 0)] public int Value { get; set; }")]
         public async Task GivenAReservedOrCallableNameThenTheCollectionDescriptorIsReported(string operation, string name, string member)
@@ -268,6 +270,7 @@ public partial class WhenExecuted
 
         [Test]
         [Arguments("int Lines { get; set; }")]
+        [Arguments("int? Lines { get; set; }")]
         [Arguments("int[] Lines { get; }")]
         [Arguments("int[] Lines { get; private set; }")]
         public async Task GivenAnUnsupportedPropertyThenTheDiagnosticRequiresAWritableCollection(string property)

@@ -31,8 +31,8 @@ namespace Fluentify.Semantics.Shortcut
             out string error)
         {
             binding = default;
-            bool validDeclaration = declaration.Attribute.ConstructorArguments.Length == 1
-                && declaration.Configure is null
+            bool validDeclaration = declaration.OmitsValue
+                && !declaration.SpecifiesConfigure
                 && !declaration.Parameters.IsDefaultOrEmpty;
 
             if (!validDeclaration)

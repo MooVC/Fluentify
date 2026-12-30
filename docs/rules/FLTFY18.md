@@ -26,6 +26,8 @@ Fluentify cannot generate the named update requested by a `[Shortcut]` attribute
 ## How to Fix Violations
 
 - For a named value, apply the attribute to a writable scalar property or a corresponding positional record parameter.
+- To clear a scalar property, supply only the shortcut name, for example `[Shortcut("WithoutDescription")]` on `string? Description`. Omit the value, `Configure` and `Parameters`. Passing `null` explicitly selects the constant overload and is invalid.
+- Choose a property that accepts null and whose type can represent it. For a generic `T?`, use a constraint such as `where T : class` or `where T : struct` that guarantees a nullable property.
 - To append one element to a writable collection, use the name-only constructor with `Parameters`, for example `[Shortcut("WithLine", Parameters = new[] { nameof(Line.Code), nameof(Line.Quantity) })]`. Omit the shortcut value and `Configure`.
 - Choose a `[Fluentify]` element type that supports automatic initialization and has generated update methods. List one or more distinct, accessible, writable scalar properties. Use their property names even when they have custom descriptors.
 - Begin the method name with an uppercase letter and use only ASCII letters and digits.

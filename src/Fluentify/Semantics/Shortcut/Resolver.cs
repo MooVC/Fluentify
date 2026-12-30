@@ -53,37 +53,37 @@ namespace Fluentify.Semantics.Shortcut
 
         internal void ReportUnsupportedProperty(IPropertySymbol property)
         {
-            _ = ResolveForProperty(property, default);
-            ResolveCollectionDescriptors(property, default);
+            _ = ResolvePropertyShortcuts(property, default);
+            BindCollectionDescriptors(property, default);
         }
 
         internal void Resolve(IReadOnlyList<(IPropertySymbol Symbol, Property Property)> properties)
         {
-            // A shortcut can target a later property or conflict with one of its generated overloads.
-            foreach ((IPropertySymbol symbol, Property property) in properties)
+            (IPropertySymbol Symbol, Property Property)[] includedProperties = properties
+                .Where(entry => !entry.Property.IsIgnored)
+                .ToArray();
+
+            foreach ((IPropertySymbol symbol, Property property) in includedProperties)
             {
-                if (!property.IsIgnored)
-                {
-                    _members.Register(symbol, property);
-                }
+                _members.RegisterProperty(symbol, property);
             }
 
-            foreach ((IPropertySymbol symbol, Property property) in properties)
+            foreach ((IPropertySymbol symbol, Property property) in includedProperties)
             {
-                if (!property.IsIgnored)
-                {
-                    property.Shortcuts = ResolveForProperty(symbol, property);
-                }
+                property.Shortcuts = ResolvePropertyShortcuts(symbol, property);
             }
 
-            // A replacement accepts params, so even a parameterless shortcut can make a call ambiguous.
-            foreach ((IPropertySymbol symbol, Property property) in properties)
+            foreach ((IPropertySymbol symbol, Property property) in includedProperties)
             {
-                if (!property.IsIgnored)
-                {
-                    ResolveCollectionDescriptors(symbol, property);
-                }
+                BindCollectionDescriptors(symbol, property);
             }
+        }
+
+        private static bool RequiresParameterBinding(Declaration declaration, Property property)
+        {
+            bool targetsCollection = property != default && property.Kind.Pattern != Pattern.Scalar;
+
+            return declaration.SpecifiesParameters || (targetsCollection && declaration.OmitsValue);
         }
 
         private Location GetLocation(AttributeData attribute)
@@ -102,7 +102,7 @@ namespace Fluentify.Semantics.Shortcut
             _reportDiagnostic?.Invoke(Diagnostic.Create(rule, GetLocation(attribute), arguments));
         }
 
-        private IReadOnlyList<ShortcutModel> ResolveForProperty(IPropertySymbol property, Property model)
+        private IReadOnlyList<ShortcutModel> ResolvePropertyShortcuts(IPropertySymbol property, Property model)
         {
             List<ShortcutModel> shortcuts = default;
 
@@ -110,11 +110,7 @@ namespace Fluentify.Semantics.Shortcut
             {
                 if (ResolveShortcut(property, declaration, model) is ShortcutModel shortcut)
                 {
-                    if (shortcuts is null)
-                    {
-                        shortcuts = new List<ShortcutModel>();
-                    }
-
+                    shortcuts = shortcuts ?? new List<ShortcutModel>();
                     shortcuts.Add(shortcut);
                 }
             }
@@ -122,7 +118,7 @@ namespace Fluentify.Semantics.Shortcut
             return (IReadOnlyList<ShortcutModel>)shortcuts ?? Array.Empty<ShortcutModel>();
         }
 
-        private ShortcutModel ResolveCollection(IPropertySymbol property, Declaration declaration, Property model)
+        private ShortcutModel ResolveCollectionShortcut(IPropertySymbol property, Declaration declaration, Property model)
         {
             bool isBound = _parameters.TryBind(
                 declaration,
@@ -148,7 +144,7 @@ namespace Fluentify.Semantics.Shortcut
             return binding.Shortcut;
         }
 
-        private void ResolveCollectionDescriptors(IPropertySymbol symbol, Property property)
+        private void BindCollectionDescriptors(IPropertySymbol symbol, Property property)
         {
             AttributeData attribute = symbol.GetDescriptorAttribute();
 
@@ -172,9 +168,9 @@ namespace Fluentify.Semantics.Shortcut
                 return Invalid(nameError);
             }
 
-            if (declaration.IsCollection)
+            if (RequiresParameterBinding(declaration, model))
             {
-                return ResolveCollection(property, declaration, model);
+                return ResolveCollectionShortcut(property, declaration, model);
             }
 
             if (model?.Kind.Pattern != Pattern.Scalar)
@@ -184,7 +180,8 @@ namespace Fluentify.Semantics.Shortcut
 
             bool isBound = _values.TryBind(
                 declaration,
-                property.Type,
+                property,
+                model,
                 out (string Expression, bool IsNamedValue) binding,
                 out string error);
 
@@ -193,7 +190,7 @@ namespace Fluentify.Semantics.Shortcut
                 return Invalid(error);
             }
 
-            if (!_members.TryGetTargetType(property, declaration.Configure, out ITypeSymbol target, out error))
+            if (!_members.TryGetConfigurationTargetType(property, declaration, out ITypeSymbol target, out error))
             {
                 return Invalid(error);
             }

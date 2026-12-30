@@ -141,6 +141,7 @@ var order = new OrderDraft()
 - [Replacing and clearing collections](#replacing-and-clearing-collections)
 - [Collection shortcuts](#collection-shortcuts)
 - [Named value shortcuts](#named-value-shortcuts)
+- [Nullable property shortcuts](#nullable-property-shortcuts)
 - [Custom method names](#custom-descriptors)
 - [Excluding properties](#property-exclusion)
 - [Internal methods](#property-hiding)
@@ -447,6 +448,35 @@ Name a different writable, scalar reference property that supports a builder. `[
 
 A configured shortcut generates only the builder overload. Add `[Shortcut("ForDelivery", true)]` to the same property if you also want `ForDelivery()`.
 
+## Nullable property shortcuts
+
+Give `[Shortcut]` just a method name to clear a writable scalar property that accepts null. The shortcut calls the property's usual setter, including any custom name supplied by `[Descriptor]`.
+
+```csharp
+#nullable enable
+using Fluentify;
+
+var original = new WorkItem().DescribedAs("Check the release notes");
+var cleared = original.WithoutDescription();
+
+// original.Description is still "Check the release notes".
+// cleared.Description is null.
+
+[Fluentify]
+public sealed class WorkItem
+{
+    [Descriptor("DescribedAs")]
+    [Shortcut("WithoutDescription")]
+    public string? Description { get; init; }
+}
+```
+
+`WithoutDescription()` calls `DescribedAs` with `default(string)`. You can rename the setter without changing the shortcut. For a nullable value type such as `bool?`, clearing restores the unanswered state even when the previous value was `false`.
+
+The usual [null assignment rules](#null-assignment-behavior) apply, including `AllowNull`, `MaybeNull` and `DisallowNull`. The type must be able to represent null. An unconstrained `T?` can represent a non-nullable value type, so Fluentify reports [FLTFY18](docs/rules/FLTFY18.md) for that declaration.
+
+Omit the value, `Configure` and `Parameters` when clearing a scalar. Use [`Descriptor.Clear`](#replacing-and-clearing-collections) to empty a collection.
+
 ## Collection shortcuts
 
 Use `Parameters` to append one element by supplying its property values directly. List the element's property names in the order you want them to appear in the generated method.
@@ -631,7 +661,7 @@ Rule ID                          | Category | Severity | Notes
 [FLTFY15](docs/rules/FLTFY15.md) | Usage    | Info     | MaybeNull is redundant for nullable properties
 [FLTFY16](docs/rules/FLTFY16.md) | Usage    | Info     | DisallowNull is redundant for non-nullable properties
 [FLTFY17](docs/rules/FLTFY17.md) | Usage    | Warning  | Use the result of a fluent update
-[FLTFY18](docs/rules/FLTFY18.md) | Usage    | Error    | Provide a valid shortcut name and value for a scalar property
+[FLTFY18](docs/rules/FLTFY18.md) | Usage    | Error    | Provide a valid shortcut
 [FLTFY19](docs/rules/FLTFY19.md) | Usage    | Error    | Choose a unique shortcut name
 [FLTFY20](docs/rules/FLTFY20.md) | Usage    | Error    | Provide a valid collection descriptor
 
