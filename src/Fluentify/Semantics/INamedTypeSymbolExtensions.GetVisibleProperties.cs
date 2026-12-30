@@ -1,5 +1,6 @@
 namespace Fluentify.Semantics
 {
+    using System;
     using System.Collections.Generic;
     using System.Linq;
     using Microsoft.CodeAnalysis;
@@ -14,17 +15,41 @@ namespace Fluentify.Semantics
 
         private static IEnumerable<IPropertySymbol> GetDeclaredAndInheritedProperties(INamedTypeSymbol subject)
         {
+            var hidden = new HashSet<string>(StringComparer.Ordinal);
+
             for (INamedTypeSymbol type = subject; type != default; type = type.BaseType)
             {
-                IEnumerable<IPropertySymbol> properties = type
+                IEnumerable<ISymbol> members = type
                     .GetMembers()
-                    .OfType<IPropertySymbol>();
+                    .Where(member => IsAccessibleFromExtensions(member, subject.ContainingAssembly))
+                    .Where(member => !hidden.Contains(member.Name));
 
-                foreach (IPropertySymbol property in properties)
+                foreach (ISymbol member in members)
                 {
-                    yield return property;
+                    if (!(member is IPropertySymbol property))
+                    {
+                        _ = hidden.Add(member.Name);
+                    }
+                    else
+                    {
+                        yield return property;
+                    }
                 }
             }
+        }
+
+        private static bool IsAccessibleFromExtensions(ISymbol member, IAssemblySymbol assembly)
+        {
+            if (member.DeclaredAccessibility == Accessibility.Public)
+            {
+                return true;
+            }
+
+            bool allowsInternalAccess = member.DeclaredAccessibility == Accessibility.Internal
+                || member.DeclaredAccessibility == Accessibility.ProtectedOrInternal;
+
+            return allowsInternalAccess
+                && (SymbolEqualityComparer.Default.Equals(member.ContainingAssembly, assembly) || member.ContainingAssembly.GivesAccessTo(assembly));
         }
     }
 }

@@ -14,9 +14,7 @@ namespace Fluentify.Syntax
 
         private static IReadOnlyList<string> GetConstructorArguments(INamedTypeSymbol type, bool supportsNullableReferenceTypes)
         {
-            IMethodSymbol primary = type.InstanceConstructors.FirstOrDefault(constructor =>
-                !constructor.Parameters.IsEmpty && constructor.Parameters[0].DeclaringSyntaxReferences
-                    .Any(reference => reference.GetSyntax() is ParameterSyntax parameter && parameter.Parent?.Parent is RecordDeclarationSyntax));
+            IMethodSymbol primary = GetPrimaryConstructor(type);
 
             if (primary is null)
             {
@@ -28,6 +26,30 @@ namespace Fluentify.Syntax
             return primary.Parameters
                 .Select(parameter => GetArgument(parameter, format))
                 .ToArray();
+        }
+
+        private static IMethodSymbol GetPrimaryConstructor(INamedTypeSymbol type)
+        {
+            return type.InstanceConstructors.FirstOrDefault(constructor =>
+                !constructor.Parameters.IsEmpty && constructor.Parameters[0].DeclaringSyntaxReferences
+                    .Any(reference => reference.GetSyntax() is ParameterSyntax parameter && parameter.Parent?.Parent is RecordDeclarationSyntax));
+        }
+
+        private static string GetPositionalParameters(INamedTypeSymbol type)
+        {
+            bool hasCustomDeconstruction = type.IsRecord && type
+                .GetMembers("Deconstruct")
+                .OfType<IMethodSymbol>()
+                .Any(method => !method.IsImplicitlyDeclared);
+
+            if (!hasCustomDeconstruction)
+            {
+                return default;
+            }
+
+            IMethodSymbol primary = GetPrimaryConstructor(type);
+
+            return primary == default ? string.Empty : string.Join(",", primary.Parameters.Select(parameter => parameter.Name));
         }
 
         private static string GetArgument(IParameterSymbol parameter, SymbolDisplayFormat format)

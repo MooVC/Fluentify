@@ -130,6 +130,127 @@ public sealed partial class WhenShortcutsAreGenerated
     }
 
     [Test]
+    public async Task GivenAnUnrelatedSetterWithTheSameNameThenTheSecondaryDescriptorIsIgnored()
+    {
+        // Arrange
+        const string Library = """
+            using Fluentify;
+
+            [Fluentify]
+            public partial record Person(string Name)
+            {
+                public Person([Descriptor("Rename")] string Name, bool Flag) : this(Name) => this.Flag = Flag;
+
+                [Descriptor("Rename")]
+                public bool Flag { get; init; }
+
+                public void Deconstruct(out string name) => name = Name;
+
+                public void Deconstruct(out string name, out bool flag)
+                {
+                    name = Name;
+                    flag = Flag;
+                }
+            }
+            """;
+        ImmutableArray<MetadataReference> references = await GetRecordReferencesAsync(Library);
+
+        // Act
+        Compilation compilation = Generate("SeparateSetterMetadata", InheritedConsumer, references);
+
+        // Assert
+        INamedTypeSymbol extensions = compilation.GlobalNamespace
+            .GetTypeMembers("UserExtensions")
+            .ShouldHaveSingleItem();
+        extensions
+            .GetMembers("WithName")
+            .ShouldHaveSingleItem();
+        extensions
+            .GetMembers("Rename")
+            .OfType<IMethodSymbol>()
+            .ShouldHaveSingleItem()
+            .Parameters[1].Type.SpecialType.ShouldBe(SpecialType.System_Boolean);
+    }
+
+    [Test]
+    public async Task GivenAHiddenPropertyWithCustomDeconstructionThenItsParameterDescriptorIsInherited()
+    {
+        // Arrange
+        const string Library = """
+            using Fluentify;
+
+            [Fluentify]
+            public partial record Person([property: Hide][param: Descriptor("Named")] string Name)
+            {
+                public void Deconstruct(out string name) => name = Name;
+            }
+            """;
+        const string Consumer = """
+            using Fluentify;
+
+            [Fluentify]
+            public sealed partial record User(string Name) : Person(Name)
+            {
+                public User Update() => this.Named("Jane");
+            }
+            """;
+        ImmutableArray<MetadataReference> references = await GetRecordReferencesAsync(Library);
+
+        // Act
+        Compilation compilation = Generate("HiddenMetadata", Consumer, references);
+
+        // Assert
+        compilation.GlobalNamespace
+            .GetTypeMembers("UserExtensions")
+            .ShouldHaveSingleItem()
+            .GetMembers("Named")
+            .ShouldHaveSingleItem()
+            .DeclaredAccessibility.ShouldBe(Accessibility.Internal);
+    }
+
+    [Test]
+    public async Task GivenADeconstructableNonPositionalRecordThenItsConstructorGuardDoesNotAffectTheInheritedProperty()
+    {
+        // Arrange
+        const string Library = """
+            #nullable enable
+            using Fluentify;
+            using System.Diagnostics.CodeAnalysis;
+
+            [Fluentify]
+            public partial record Person
+            {
+                public Person([DisallowNull] string? Name) => this.Name = Name;
+
+                public string? Name { get; init; }
+
+                public void Deconstruct(out string? name) => name = Name;
+            }
+            """;
+        const string Consumer = """
+            #nullable enable
+            using Fluentify;
+
+            [Fluentify]
+            public sealed partial record User([Shortcut("Clear")] string? Name) : Person(Name!)
+            {
+                public User Update() => this.Clear();
+            }
+            """;
+        ImmutableArray<MetadataReference> references = await GetRecordReferencesAsync(Library);
+
+        // Act
+        Compilation compilation = Generate("GuardMetadata", Consumer, references);
+
+        // Assert
+        compilation.GlobalNamespace
+            .GetTypeMembers("UserExtensions")
+            .ShouldHaveSingleItem()
+            .GetMembers("Clear")
+            .ShouldHaveSingleItem();
+    }
+
+    [Test]
     [Arguments("")]
     [Arguments("public void Deconstruct(out string text) => text = Name;")]
     public async Task GivenAReferencedRecordThenThePositionalDescriptorSurvivesCustomDeconstruction(string deconstructor)

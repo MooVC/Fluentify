@@ -1,5 +1,6 @@
 namespace Fluentify.Semantics
 {
+    using System.Linq;
     using Fluentify.Model;
     using Microsoft.CodeAnalysis;
     using Microsoft.CodeAnalysis.CSharp;
@@ -57,9 +58,29 @@ namespace Fluentify.Semantics
                 IsImmutable = immutable,
                 KeyType = keyType,
                 RequiresKeyGuard = !key.IsValueType || key.IsNullable(),
-                RequiresValueGuard = !value.IsValueType && !value.IsNullable(),
+                RequiresValueGuard = RequiresDictionaryValueGuard(value),
                 ValueType = valueType,
             };
+        }
+
+        private static bool RequiresDictionaryValueGuard(ITypeSymbol value)
+        {
+            if (value.IsValueType || value.IsNullable())
+            {
+                return false;
+            }
+
+            if (!(value is ITypeParameterSymbol parameter))
+            {
+                return true;
+            }
+
+            bool requiresNonNullableClass = parameter.HasReferenceTypeConstraint
+                && parameter.ReferenceTypeConstraintNullableAnnotation != NullableAnnotation.Annotated;
+
+            return requiresNonNullableClass
+                || parameter.HasNotNullConstraint
+                || parameter.ConstraintTypes.Any(constraint => !constraint.IsNullable());
         }
 
         private static bool IsSupportedDictionary(INamedTypeSymbol type, out bool immutable)
@@ -71,14 +92,19 @@ namespace Fluentify.Semantics
                 case "global::System.Collections.Generic.Dictionary<TKey, TValue>":
                 case "global::System.Collections.Generic.SortedDictionary<TKey, TValue>":
                 case "global::System.Collections.Generic.SortedList<TKey, TValue>":
+
                     return true;
+
                 case "global::System.Collections.Immutable.ImmutableDictionary<TKey, TValue>":
                 case "global::System.Collections.Immutable.ImmutableSortedDictionary<TKey, TValue>":
                 case "global::System.Collections.Immutable.IImmutableDictionary<TKey, TValue>":
+
                     immutable = true;
 
                     return true;
+
                 default:
+
                     return false;
             }
         }

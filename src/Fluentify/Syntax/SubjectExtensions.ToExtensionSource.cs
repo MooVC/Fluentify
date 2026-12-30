@@ -9,6 +9,7 @@ namespace Fluentify.Syntax
     using static Fluentify.Syntax.SubjectExtensions_Resources;
     using Accessibility = Microsoft.CodeAnalysis.Accessibility;
     using Attribute = MooVC.Syntax.CSharp.Attribute;
+    using SymbolDisplay = Microsoft.CodeAnalysis.CSharp.SymbolDisplay;
 
     internal static partial class SubjectExtensions
     {
@@ -21,8 +22,10 @@ namespace Fluentify.Syntax
 
             Scopes scope = subject.Accessibility < Accessibility.Public ? Scopes.Internal : Scopes.Public;
 
+            Attribute marker = GetUpdateMarker(subject);
+
             methods = methods
-                .Select(method => method.AttributedWith(_fluentUpdate))
+                .Select(method => method.AttributedWith(marker))
                 .ToArray();
 
             return Class.Undefined
@@ -32,6 +35,18 @@ namespace Fluentify.Syntax
                 .IsStatic(true)
                 .WithMethods(methods)
                 .ToSnippet(Configuration.Options);
+        }
+
+        private static Attribute GetUpdateMarker(Subject subject)
+        {
+            if (subject.PositionalParameters == default)
+            {
+                return _fluentUpdate;
+            }
+
+            string parameters = SymbolDisplay.FormatLiteral(subject.PositionalParameters, quote: true);
+
+            return _fluentUpdate.WithArguments((Name: InternalExtensionsGenerator.PositionalParameters, Value: parameters));
         }
     }
 }

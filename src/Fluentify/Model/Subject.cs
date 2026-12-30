@@ -102,6 +102,12 @@
         public IReadOnlyList<Property> Properties { get; set; } = Array.Empty<Property>();
 
         /// <summary>
+        /// Gets or sets the positional parameter names for a record with custom deconstruction.
+        /// </summary>
+        [Traverse(Scope = TraverseScope.None)]
+        public string PositionalParameters { get; set; }
+
+        /// <summary>
         /// Gets or sets a value indicating whether nullable reference type annotations are supported for generated code.
         /// </summary>
         /// <value>

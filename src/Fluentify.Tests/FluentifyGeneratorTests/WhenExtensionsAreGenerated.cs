@@ -92,6 +92,143 @@ public sealed class WhenExtensionsAreGenerated
     }
 
     [Test]
+    [Arguments("private")]
+    [Arguments("protected")]
+    [Arguments("private protected")]
+    public async Task GivenAnInaccessibleShadowThenTheAccessibleBaseSetterIsStillGenerated(string visibility)
+    {
+        // Arrange
+        string source = $$"""
+            using Fluentify;
+
+            public class Person
+            {
+                public string Name { get; set; }
+            }
+
+            [Fluentify]
+            public class Settings : Person
+            {
+                {{visibility}} new string Name => base.Name;
+
+                public Settings Update() => this.WithName("Jane");
+            }
+            """;
+
+        // Act
+        (INamedTypeSymbol extensions, ImmutableArray<Diagnostic> diagnostics) = await GenerateAsync(source);
+
+        // Assert
+        diagnostics.ShouldBeEmpty();
+        extensions
+            .GetMembers("WithName")
+            .ShouldHaveSingleItem();
+    }
+
+    [Test]
+    [Arguments("public new string Name() => base.Name;")]
+    [Arguments("public new string Name;")]
+    [Arguments("internal new string Name => base.Name;")]
+    public async Task GivenAnAccessibleMemberHidingAPropertyThenNoBaseSetterIsGenerated(string member)
+    {
+        // Arrange
+        string source = $$"""
+            using Fluentify;
+
+            public class Person
+            {
+                public string Name { get; set; }
+            }
+
+            [Fluentify]
+            public class Settings : Person
+            {
+                {{member}}
+
+                public int Age { get; set; }
+
+                public Settings Update() => this.WithAge(21);
+            }
+            """;
+
+        // Act
+        (INamedTypeSymbol extensions, ImmutableArray<Diagnostic> diagnostics) = await GenerateAsync(source);
+
+        // Assert
+        diagnostics.ShouldBeEmpty();
+        extensions
+            .GetMembers("WithName")
+            .ShouldBeEmpty();
+    }
+
+    [Test]
+    public async Task GivenAnInaccessibleElementMemberThenTheCollectionShortcutCanUseTheBaseProperty()
+    {
+        // Arrange
+        const string Source = """
+            using Fluentify;
+
+            public class Person
+            {
+                public string Name { get; set; }
+            }
+
+            [Fluentify]
+            public class Guest : Person
+            {
+                private new string Name => base.Name;
+            }
+
+            [Fluentify]
+            public class Settings
+            {
+                [Shortcut("AddGuest", Parameters = new[] { nameof(Person.Name) })]
+                public Guest[] Guests { get; set; }
+
+                public Settings Update() => this.AddGuest("Jane");
+            }
+            """;
+
+        // Act
+        (INamedTypeSymbol extensions, ImmutableArray<Diagnostic> diagnostics) = await GenerateAsync(Source);
+
+        // Assert
+        diagnostics.ShouldBeEmpty();
+        extensions
+            .GetMembers("AddGuest")
+            .ShouldHaveSingleItem();
+    }
+
+    [Test]
+    public async Task GivenAnInaccessiblePropertyThenItsShortcutIsStillDiagnosed()
+    {
+        // Arrange
+        const string Source = """
+            using Fluentify;
+
+            [Fluentify]
+            public class Settings
+            {
+                [Shortcut("Enable", true)]
+                private bool Enabled { get; set; }
+
+                public int Age { get; set; }
+            }
+            """;
+
+        // Act
+        (INamedTypeSymbol extensions, ImmutableArray<Diagnostic> diagnostics) = await GenerateAsync(Source);
+
+        // Assert
+        diagnostics
+            .ShouldHaveSingleItem()
+            .Id.ShouldBe("FLTFY18");
+        extensions
+            .GetMembers("Enable")
+            .ShouldBeEmpty();
+    }
+
+    [Test]
     public async Task GivenAnInheritedParameterDisallowingNullThenTheSetterGuardsAndTheClearingShortcutIsRejected()
     {
         // Arrange

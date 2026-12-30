@@ -1,4 +1,4 @@
-﻿namespace Fluentify
+namespace Fluentify
 {
     using System;
     using System.Collections.Concurrent;
@@ -262,28 +262,46 @@
                 return false;
             }
 
-            return !(member is IParameterSymbol parameter) || CanRemoveParameterDescriptor(parameter, descriptor, cancellationToken);
+            return CanRemoveDescriptor(member, syntax, descriptor, cancellationToken);
         }
 
-        private static bool CanRemoveParameterDescriptor(IParameterSymbol parameter, string descriptor, CancellationToken cancellationToken)
+        private static bool CanRemoveDescriptor(ISymbol member, AttributeSyntax syntax, string descriptor, CancellationToken cancellationToken)
         {
-            INamedTypeSymbol subject = parameter.ContainingType;
-            IPropertySymbol property = subject
+            INamedTypeSymbol subject = member.ContainingType;
+            IPropertySymbol property = member as IPropertySymbol ?? subject
                 .GetVisibleProperties()
-                .FirstOrDefault(candidate => candidate.Name == parameter.Name);
+                .FirstOrDefault(candidate => candidate.Name == member.Name);
 
-            if (property == default)
+            if (property == default || (!subject.IsSealed && CanSpecializeAsBoolean(property.Type)))
             {
                 return false;
             }
 
             AttributeData fallback = property
                 .GetAttributeSources(subject, cancellationToken)
-                .Where(source => !SymbolEqualityComparer.Default.Equals(source, parameter))
                 .Select(source => source.GetAttribute(Name))
-                .FirstOrDefault(attribute => attribute != default);
+                .FirstOrDefault(attribute => attribute != default && !IsSameAttribute(attribute, syntax));
 
             return fallback == default || (fallback.NamedArguments.IsEmpty && property.GetDescriptor(fallback) == descriptor);
+        }
+
+        private static bool CanSpecializeAsBoolean(ITypeSymbol type)
+        {
+            var named = type as INamedTypeSymbol;
+
+            if (named?.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T)
+            {
+                type = named.TypeArguments[0];
+            }
+
+            return type is ITypeParameterSymbol parameter && !parameter.IsReferenceType;
+        }
+
+        private static bool IsSameAttribute(AttributeData attribute, AttributeSyntax syntax)
+        {
+            SyntaxReference reference = attribute.ApplicationSyntaxReference;
+
+            return reference?.SyntaxTree == syntax.SyntaxTree && reference.Span == syntax.Span;
         }
 
         private static LocalizableResourceString GetResourceString(string name)

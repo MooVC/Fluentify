@@ -21,6 +21,7 @@ public static class Extensions
                 internal sealed class FluentUpdateAttribute
                     : global::System.Attribute
                 {
+                    public string PositionalParameters { get; set; }
                 }
             }
             """,

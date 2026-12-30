@@ -8,6 +8,41 @@ using static Fluentify.ClassGeneratorTests.CollectionUpdateTests;
 public sealed class WhenDictionaryUpdatesAreGenerated
 {
     [Test]
+    [Arguments("class")]
+    [Arguments("System.IDisposable")]
+    public async Task GivenANonNullableTypeConstraintThenTheDictionaryValueIsGuarded(string constraint)
+    {
+        // Arrange
+        string source = $$"""
+            using System.Collections.Generic;
+            using Fluentify;
+
+            [Fluentify]
+            public sealed class Settings<TValue>
+                where TValue : {{constraint}}
+            {
+                [Descriptor(Set = "Store")]
+                public Dictionary<string, TValue> Values { get; set; }
+            }
+            """;
+
+        // Act
+        (ImmutableArray<Diagnostic> diagnostics, INamedTypeSymbol extensions) = await GenerateAsync(source);
+
+        // Assert
+        diagnostics.ShouldBeEmpty();
+        IMethodSymbol store = extensions
+            .GetMembers("Store")
+            .OfType<IMethodSymbol>()
+            .ShouldHaveSingleItem();
+        string declaration = (await store.DeclaringSyntaxReferences
+            .Single()
+            .GetSyntaxAsync())
+            .ToString();
+        declaration.ShouldContain("ThrowIfNull(value, \"value\")");
+    }
+
+    [Test]
     [Arguments("Generic.Dictionary")]
     [Arguments("Immutable.ImmutableDictionary")]
     public async Task GivenReservedValueNamesThenTheSetterAndDictionaryUpdatesAgreeOnTheAvailableNames(string type)

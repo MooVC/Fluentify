@@ -228,6 +228,38 @@ internal static class AttributeFix
             && attribute.ConstructorArguments[0].Value as string == value;
     }
 
+    private static bool IsAccessibleFromExtensions(ISymbol member, IAssemblySymbol assembly)
+    {
+        if (member.DeclaredAccessibility == Accessibility.Public)
+        {
+            return true;
+        }
+
+        bool allowsInternalAccess = member.DeclaredAccessibility is Accessibility.Internal or Accessibility.ProtectedOrInternal;
+
+        return allowsInternalAccess
+            && (SymbolEqualityComparer.Default.Equals(member.ContainingAssembly, assembly) || member.ContainingAssembly.GivesAccessTo(assembly));
+    }
+
+    private static bool IsPropertyHidden(INamedTypeSymbol derived, INamedTypeSymbol subject, string memberName)
+    {
+        bool hidden = false;
+
+        foreach (INamedTypeSymbol type in GetHierarchy(derived))
+        {
+            if (SymbolEqualityComparer.Default.Equals(type.OriginalDefinition, subject.OriginalDefinition))
+            {
+                return hidden;
+            }
+
+            hidden |= type
+                .GetMembers(memberName)
+                .Any(member => IsAccessibleFromExtensions(member, derived.ContainingAssembly));
+        }
+
+        return false;
+    }
+
     private static bool IsLowercaseDescriptor(string value)
     {
         return value.Length > 0
@@ -287,12 +319,16 @@ internal static class AttributeFix
                 .FindDerivedClassesAsync(subject, context.Document.Project.Solution, cancellationToken: context.CancellationToken)
                 .ConfigureAwait(false);
 
-        if (derived.Any(type => HasDerivedConflict(type, value, name)))
+        INamedTypeSymbol[] affected = derived
+            .Where(type => !IsPropertyHidden(type, subject, memberName))
+            .ToArray();
+
+        if (affected.Any(type => HasDerivedConflict(type, value, name)))
         {
             return false;
         }
 
-        return !await HasFallbackReferencesAsync(context, derived.Prepend(subject), memberName)
+        return !await HasFallbackReferencesAsync(context, affected.Prepend(subject), memberName)
             .ConfigureAwait(false);
     }
 

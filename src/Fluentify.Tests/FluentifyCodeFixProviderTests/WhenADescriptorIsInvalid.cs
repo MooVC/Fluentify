@@ -182,6 +182,76 @@ public sealed class WhenADescriptorIsInvalid
     }
 
     [Test]
+    [Arguments("private")]
+    [Arguments("protected")]
+    public async Task GivenAnInaccessibleShadowThenTheInheritedSetterCallStillBlocksCapitalization(string visibility)
+    {
+        // Arrange
+        string source = $$"""
+            using Fluentify;
+
+            [Fluentify]
+            public class Person
+            {
+                [Descriptor({|FLTFY04:"named"|})]
+                public string Name { get; set; }
+            }
+
+            [Fluentify]
+            public class User : Person
+            {
+                {{visibility}} new string Name => base.Name;
+
+                public User Change() => this.WithName("Sam");
+            }
+            """;
+        var test = new CodeFixTest<DescriptorAttributeAnalyzer>
+        {
+            TestCode = source,
+            FixedCode = source,
+            NumberOfIncrementalIterations = 0,
+        };
+
+        // Act & Assert
+        await test.RunAsync();
+    }
+
+    [Test]
+    [Arguments("", "WithName")]
+    [Arguments("[Descriptor(\"Named\")]", "Named")]
+    public async Task GivenAHiddenBasePropertyThenTheDerivedSetterDoesNotBlockCapitalization(string attribute, string setter)
+    {
+        // Arrange
+        string source = $$"""
+            using Fluentify;
+
+            [Fluentify]
+            public class Person
+            {
+                [Descriptor({|FLTFY04:"named"|})]
+                public string Name { get; set; }
+            }
+
+            [Fluentify]
+            public sealed class User : Person
+            {
+                {{attribute}}
+                public new string Name { get; set; }
+
+                public User Change() => this.{{setter}}("Sam");
+            }
+            """;
+        var test = new CodeFixTest<DescriptorAttributeAnalyzer>
+        {
+            TestCode = source,
+            FixedCode = source.Replace("""{|FLTFY04:"named"|}""", "\"Named\"", StringComparison.Ordinal),
+        };
+
+        // Act & Assert
+        await test.RunAsync();
+    }
+
+    [Test]
     public async Task GivenACallToANullableBooleanSetterThenCapitalizationIsWithheld()
     {
         // Arrange

@@ -120,6 +120,85 @@ public sealed class WhenAnAttributeIsRedundant
     }
 
     [Test]
+    [Arguments("[property: Descriptor(\"WithName\")] [param: Descriptor(\"Named\")]", "")]
+    [Arguments("[Descriptor(\"Named\")]", "[Descriptor(\"WithName\")] public string Name { get; init; } = Name;")]
+    public async Task GivenAPropertyOverridingAParameterDescriptorThenThePropertyDescriptorIsPreserved(string attributes, string property)
+    {
+        // Arrange
+        string source = $$"""
+            using Fluentify;
+
+            [Fluentify]
+            public sealed partial record User({{attributes}} string Name)
+            {
+                {{property}}
+
+                public User Change() => this.WithName("Sam");
+            }
+            """;
+        var test = new CodeFixTest<DescriptorAttributeAnalyzer>
+        {
+            TestCode = source,
+            FixedCode = source,
+            NumberOfIncrementalIterations = 0,
+        };
+
+        // Act & Assert
+        await test.RunAsync();
+    }
+
+    [Test]
+    [Arguments("T", "bool", "")]
+    [Arguments("T?", "bool?", "where T : struct")]
+    public async Task GivenABooleanSpecializationThenTheInheritedDescriptorIsPreserved(string type, string specialized, string constraint)
+    {
+        // Arrange
+        string source = $$"""
+            using Fluentify;
+
+            [Fluentify]
+            public partial record Option<T>([Descriptor("WithValue")] {{type}} Value) {{constraint}};
+
+            [Fluentify]
+            public sealed partial record Flag({{specialized}} Value) : Option<bool>(Value)
+            {
+                public Flag Enable() => this.WithValue(true);
+            }
+            """;
+        var test = new CodeFixTest<DescriptorAttributeAnalyzer>
+        {
+            TestCode = source,
+            FixedCode = source,
+            NumberOfIncrementalIterations = 0,
+        };
+
+        // Act & Assert
+        await test.RunAsync();
+    }
+
+    [Test]
+    [Arguments("sealed", "")]
+    [Arguments("", "where T : class")]
+    public async Task GivenAStableGenericDefaultThenTheRedundantDescriptorCanBeRemoved(string modifier, string constraint)
+    {
+        // Arrange
+        string source = $$"""
+            using Fluentify;
+
+            [Fluentify]
+            public {{modifier}} partial record Option<T>([{|FLTFY07:Descriptor("WithValue")|}] T Value) {{constraint}};
+            """;
+        var test = new CodeFixTest<DescriptorAttributeAnalyzer>
+        {
+            TestCode = source,
+            FixedCode = source.Replace("""[{|FLTFY07:Descriptor("WithValue")|}] """, string.Empty, StringComparison.Ordinal),
+        };
+
+        // Act & Assert
+        await test.RunAsync();
+    }
+
+    [Test]
     public async Task GivenAMissingFactoryThenTheInvalidReferenceCanBeRemoved()
     {
         // Arrange

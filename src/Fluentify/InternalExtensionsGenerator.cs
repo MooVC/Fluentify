@@ -17,6 +17,8 @@
     public sealed class InternalExtensionsGenerator
         : IIncrementalGenerator
     {
+        internal const string PositionalParameters = nameof(PositionalParameters);
+
         /// <summary>
         /// The source code that will be output by the generator.
         /// </summary>
@@ -59,8 +61,13 @@
                 .IsStatic(true)
                 .WithMethods(method)
                 .ToSnippet(Configuration.Options);
+            Property parameters = Property.Undefined
+                .Named(PositionalParameters)
+                .OfType(typeof(string))
+                .WithBehaviours(accessors => accessors.WithSet(setter => setter.WithMode(Property.Methods.Setter.Modes.Set)));
             var marker = AttributeGenerator
                 .CreateDeclaration("FluentUpdate", AttributeTargets.Method)
+                .WithProperties(parameters)
                 .ToSnippet(Configuration.Options);
 
             return Snippet.Blank

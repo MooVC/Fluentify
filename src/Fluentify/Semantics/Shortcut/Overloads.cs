@@ -88,6 +88,25 @@ namespace Fluentify.Semantics.Shortcut
             }
         }
 
+        private static ITypeSymbol Substitute(ITypeSymbol type, ITypeParameterSymbol parameter, ITypeSymbol argument)
+        {
+            if (SymbolEqualityComparer.Default.Equals(type, parameter))
+            {
+                return argument;
+            }
+
+            if (!(type is INamedTypeSymbol named) || named.TypeArguments.IsEmpty)
+            {
+                return type;
+            }
+
+            ITypeSymbol[] arguments = named.TypeArguments
+                .Select(item => Substitute(item, parameter, argument))
+                .ToArray();
+
+            return named.ConstructedFrom.Construct(arguments);
+        }
+
         private static bool HasBuilderSignature(ITypeSymbol type, ITypeSymbol target)
         {
             IMethodSymbol invoke = (type as INamedTypeSymbol)?.DelegateInvokeMethod;
@@ -131,12 +150,27 @@ namespace Fluentify.Semantics.Shortcut
 
         private bool CanCloseOver(ITypeParameterSymbol parameter, ITypeSymbol argument)
         {
-            if (parameter.HasValueTypeConstraint && argument.IsReferenceType)
+            if (parameter.HasValueTypeConstraint && AcceptsNull(argument))
             {
                 return false;
             }
 
-            return parameter.ConstraintTypes.All(constraint => CanPass(argument, constraint));
+            if (parameter.HasReferenceTypeConstraint && argument.IsValueType)
+            {
+                return false;
+            }
+
+            return parameter.ConstraintTypes
+                .Select(constraint => Substitute(constraint, parameter, argument))
+                .All(constraint => CanPass(argument, constraint));
+        }
+
+        private bool CanPassConstructed(ITypeSymbol argument, INamedTypeSymbol parameter)
+        {
+            return parameter.TypeArguments
+                .OfType<ITypeParameterSymbol>()
+                .Where(generic => CanCloseOver(generic, argument))
+                .Any(generic => CanPass(argument, Substitute(parameter, generic, argument)));
         }
 
         private bool CanRedirectValue(ITypeSymbol argument, ITypeSymbol parameter, bool includeNull = false)
@@ -148,7 +182,13 @@ namespace Fluentify.Semantics.Shortcut
 
             if (parameter is ITypeParameterSymbol generic)
             {
-                return CanCloseOver(generic, argument);
+                return CanCloseOver(generic, argument)
+                    || (argument.IsValueType && CanCloseOver(generic, _compilation.GetSpecialType(SpecialType.System_Object)));
+            }
+
+            if (parameter is INamedTypeSymbol named && CanPassConstructed(argument, named))
+            {
+                return true;
             }
 
             return CanRedirectLiteral(argument, parameter, includeNull);
@@ -164,7 +204,7 @@ namespace Fluentify.Semantics.Shortcut
                 return true;
             }
 
-            if (CanPass(existing, shortcut))
+            if (existing.SpecialType == SpecialType.System_Int32 || CanPass(existing, shortcut))
             {
                 return false;
             }
@@ -195,16 +235,16 @@ namespace Fluentify.Semantics.Shortcut
         private bool MatchesCollection(IPropertySymbol symbol, Kind kind, ITypeSymbol[] types)
         {
             ITypeSymbol element = symbol.GetElementType(kind.Type.IsBuildable, out _);
+            bool supportsBuilder = kind.Member.IsBuildable && !kind.Member.IsFrameworkType;
+            bool checkNull = !supportsBuilder && kind.Dictionary == default && element.TypeKind != TypeKind.TypeParameter;
 
-            if (MatchesValues(types, element))
+            if (MatchesValues(types, element, checkNull))
             {
                 return true;
             }
 
-            bool supportsBuilder = kind.Member.IsBuildable && !kind.Member.IsFrameworkType;
-
             return supportsBuilder
-                && (MatchesInstanceBuilder(types, element) || (CanPassBuilder(types[0], element) && MatchesValues(types, element, start: 1)));
+                && (MatchesInstanceBuilder(types, element) || (CanPassBuilder(types[0], element) && MatchesValues(types, element, checkNull, start: 1)));
         }
 
         private bool MatchesInstanceBuilder(ITypeSymbol[] types, ITypeSymbol target)
@@ -238,13 +278,39 @@ namespace Fluentify.Semantics.Shortcut
                 && (MatchesInstanceBuilder(types, symbol.Type) || (types.Length == 1 && CanPassBuilder(types[0], symbol.Type)));
         }
 
-        private bool MatchesValues(ITypeSymbol[] types, ITypeSymbol element, int start = 0)
+        private bool MatchesValues(ITypeSymbol[] types, ITypeSymbol element, bool checkNull, int start = 0)
         {
-            bool passesArray = types.Length == start + 1 && CanPass(types[start], _compilation.CreateArrayTypeSymbol(element));
+            if (types.Length == start + 1)
+            {
+                IArrayTypeSymbol array = _compilation.CreateArrayTypeSymbol(element);
 
-            return passesArray || types
+                return CanRedirectValue(types[start], array, checkNull)
+                    || MatchesElement(types[start], element);
+            }
+
+            if (element is ITypeParameterSymbol parameter && parameter.HasValueTypeConstraint)
+            {
+                return MatchesCommonValueType(types.Skip(start), parameter);
+            }
+
+            return types
                 .Skip(start)
-                .All(type => CanRedirectValue(type, element));
+                .All(type => MatchesElement(type, element, checkNull));
+        }
+
+        private bool MatchesCommonValueType(IEnumerable<ITypeSymbol> types, ITypeParameterSymbol parameter)
+        {
+            ITypeSymbol[] values = types.ToArray();
+
+            return values
+                .Where(candidate => CanCloseOver(parameter, candidate))
+                .Any(candidate => values.All(value => CanRedirectValue(value, candidate)));
+        }
+
+        private bool MatchesElement(ITypeSymbol argument, ITypeSymbol element, bool includeNull = false)
+        {
+            return CanRedirectValue(argument, element, includeNull)
+                || (argument is ITypeParameterSymbol parameter && CanCloseOver(parameter, element));
         }
     }
 }

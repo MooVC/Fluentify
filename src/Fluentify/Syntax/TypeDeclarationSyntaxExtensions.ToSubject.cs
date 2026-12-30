@@ -88,6 +88,7 @@
                 Name = type.Name,
                 Namespace = @namespace,
                 Nesting = nesting.ToArray(),
+                PositionalParameters = GetPositionalParameters(type),
                 Properties = properties,
                 SupportsNullableReferenceTypes = supportsNullableReferenceTypes,
                 Type = new Type()

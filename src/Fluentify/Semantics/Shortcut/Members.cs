@@ -45,11 +45,11 @@ namespace Fluentify.Semantics.Shortcut
                 .FirstOrDefault(method => IsExportedShortcut(method, declaration));
         }
 
-        internal static IEnumerable<IMethodSymbol> FindExportedUpdates(INamedTypeSymbol owner, string name)
+        internal static IEnumerable<IMethodSymbol> FindExportedUpdates(INamedTypeSymbol owner, string name = default)
         {
             return owner.ContainingNamespace
                 .GetTypeMembers(GetExtensionClassName(owner))
-                .SelectMany(type => type.GetMembers(name))
+                .SelectMany(type => name == default ? type.GetMembers() : type.GetMembers(name))
                 .OfType<IMethodSymbol>()
                 .Where(method => method.IsExtensionMethod && !method.Parameters.IsEmpty)
                 .Where(method => SymbolEqualityComparer.Default.Equals(method.Parameters[0].Type.OriginalDefinition, owner.OriginalDefinition))

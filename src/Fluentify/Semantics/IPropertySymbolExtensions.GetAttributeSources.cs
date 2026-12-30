@@ -74,7 +74,9 @@ namespace Fluentify.Semantics
             string descriptor = property.GetDescriptor(attribute) ?? property.GetDefaultDescriptor();
             IEnumerable<IMethodSymbol> updates = Members.FindExportedUpdates(owner, descriptor);
 
-            if (parameter.HasIgnore() || parameter.HasAttribute(HideAttributeGenerator.Name))
+            bool isHidden = parameter.HasAttribute(HideAttributeGenerator.Name) || ((ISymbol)property).HasAttribute(HideAttributeGenerator.Name);
+
+            if (parameter.HasIgnore() || isHidden)
             {
                 return !updates.Any(method => method.DeclaredAccessibility == Accessibility.Public);
             }
@@ -82,6 +84,27 @@ namespace Fluentify.Semantics
             if (attribute == default)
             {
                 return true;
+            }
+
+            return MatchesExportedDescriptor(owner, property, attribute, descriptor, updates);
+        }
+
+        private static bool MatchesExportedDescriptor(
+            INamedTypeSymbol owner,
+            IPropertySymbol property,
+            AttributeData attribute,
+            string descriptor,
+            IEnumerable<IMethodSymbol> updates)
+        {
+            string fallback = property.GetDefaultDescriptor();
+
+            bool keepsDefaultSetter = descriptor != fallback && Members
+                .FindExportedUpdates(owner, fallback)
+                .Any(method => method.Parameters.Length >= 2);
+
+            if (keepsDefaultSetter)
+            {
+                return false;
             }
 
             IEnumerable<string> options = attribute.NamedArguments
@@ -134,8 +157,35 @@ namespace Fluentify.Semantics
                 return MatchesDeconstructor(constructor, generated, matchNames: true);
             }
 
+            return MatchesCustomDeconstructor(constructor, deconstructors, parameter, property);
+        }
+
+        private static bool MatchesCustomDeconstructor(
+            IMethodSymbol constructor,
+            IEnumerable<IMethodSymbol> deconstructors,
+            IParameterSymbol parameter,
+            IPropertySymbol property)
+        {
+            if (!HasMatchingProperties(constructor))
+            {
+                return false;
+            }
+
+            string positionalParameters = Members
+                .FindExportedUpdates(parameter.ContainingType)
+                .SelectMany(method => method.GetAttributes())
+                .Where(attribute => attribute.AttributeClass?.ToDisplayString() == "Fluentify.Internal.FluentUpdateAttribute")
+                .SelectMany(attribute => attribute.NamedArguments)
+                .Where(argument => argument.Key == InternalExtensionsGenerator.PositionalParameters)
+                .Select(argument => argument.Value.Value as string)
+                .FirstOrDefault();
+
+            if (positionalParameters != default)
+            {
+                return positionalParameters == string.Join(",", constructor.Parameters.Select(input => input.Name));
+            }
+
             return deconstructors.Any(method => MatchesDeconstructor(constructor, method, matchNames: false))
-                && HasMatchingProperties(constructor)
                 && HasMatchingUpdates(parameter, property);
         }
 

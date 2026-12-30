@@ -25,7 +25,7 @@ namespace Fluentify.Syntax
             Snippet subjectGuard)
         {
             DictionaryType dictionary = property.Kind.Dictionary;
-            var names = new DictionaryIdentifiers(subject, property.ValueParameter);
+            var names = new DictionaryIdentifiers(subject, property.ValueParameter, dictionary);
             values = values.Named(names.Values);
             Parameter key = Parameter.Undefined
                 .Named(names.Key)
@@ -93,12 +93,12 @@ namespace Fluentify.Syntax
 
             if (usesKey && dictionary.RequiresKeyGuard)
             {
-                guards.Add(Snippet.From(Configuration.Options, GetParameterNullCheck(names.Key, names.Key)));
+                guards.Add(Snippet.From(Configuration.Options, GetParameterNullCheck(names.KeyArgument, names.Key)));
             }
 
             if (operation == DictionaryOperation.Set && dictionary.RequiresValueGuard)
             {
-                guards.Add(Snippet.From(Configuration.Options, GetParameterNullCheck(names.Value, names.Value)));
+                guards.Add(Snippet.From(Configuration.Options, GetParameterNullCheck(names.ValueArgument, names.Value)));
             }
 
             if (operation == DictionaryOperation.Append || operation == DictionaryOperation.Replace)
@@ -116,12 +116,12 @@ namespace Fluentify.Syntax
 
             if (dictionary.RequiresKeyGuard)
             {
-                checks.Add(GetParameterNullCheck($"{names.Entry}.Key", names.Values));
+                checks.Add(GetParameterNullCheck(names.EntryKeyArgument, names.Values));
             }
 
             if (dictionary.RequiresValueGuard)
             {
-                checks.Add(GetParameterNullCheck($"{names.Entry}.Value", names.Values));
+                checks.Add(GetParameterNullCheck(names.EntryValueArgument, names.Values));
             }
 
             if (checks.Count > 0)
@@ -144,7 +144,7 @@ namespace Fluentify.Syntax
                 case DictionaryOperation.Set:
                     return ReplaceImmutableEntry(names, current, update);
                 case DictionaryOperation.Remove:
-                    return Snippet.From(Configuration.Options, current, $"{update}.Remove({names.Key});");
+                    return Snippet.From(Configuration.Options, current, $"{update}.Remove({names.KeyArgument});");
                 case DictionaryOperation.Replace:
                     return Snippet.From(Configuration.Options, current, $"{update}.Clear();", $"{names.Updated} = {names.Updated}.AddRange({names.Values});");
                 default:
@@ -155,9 +155,9 @@ namespace Fluentify.Syntax
         private static Snippet ReplaceImmutableEntry(DictionaryIdentifiers names, string current, string update)
         {
             Snippet removeExisting = Snippet
-                .From(Configuration.Options, $"{names.Current} = {names.Current}.Remove({names.StoredKey});", $"{names.Key} = {names.StoredKey};")
-                .Block(Configuration.Options, $"if ({names.Current}.TryGetKey({names.Key}, out var {names.StoredKey}))");
-            var add = Snippet.From(Configuration.Options, $"{update}.Add({names.Key}, {names.Value});");
+                .From(Configuration.Options, $"{names.Current} = {names.Current}.Remove({names.StoredKeyArgument});", $"{names.Key} = {names.StoredKey};")
+                .Block(Configuration.Options, $"if ({names.Current}.TryGetKey({names.KeyArgument}, out var {names.StoredKey}))");
+            var add = Snippet.From(Configuration.Options, $"{update}.Add({names.KeyArgument}, {names.ValueArgument});");
 
             return Snippet.Blank.Combine(Configuration.Options, Snippet.From(Configuration.Options, current), removeExisting, add);
         }
@@ -176,18 +176,18 @@ namespace Fluentify.Syntax
             switch (operation)
             {
                 case DictionaryOperation.Set:
-                    var set = Snippet.From(Configuration.Options, $"{names.Updated}[{names.Key}] = {names.Value};");
+                    var set = Snippet.From(Configuration.Options, $"{names.Updated}[{names.KeyArgument}] = {names.ValueArgument};");
 
                     return Snippet.Empty.Combine(Configuration.Options, copy, set);
                 case DictionaryOperation.Remove:
-                    var remove = Snippet.From(Configuration.Options, $"{names.Discard}{names.Updated}.Remove({names.Key});");
+                    var remove = Snippet.From(Configuration.Options, $"{names.Discard}{names.Updated}.Remove({names.KeyArgument});");
 
                     return Snippet.Empty.Combine(Configuration.Options, copy, remove);
                 case DictionaryOperation.Clear:
                     return copy;
                 default:
                     Snippet add = Snippet
-                        .From(Configuration.Options, $"{names.Updated}.Add({names.Entry}.Key, {names.Entry}.Value);")
+                        .From(Configuration.Options, $"{names.Updated}.Add({names.EntryKeyArgument}, {names.EntryValueArgument});")
                         .Block(Configuration.Options, $"foreach (var {names.Entry} in {names.Values})");
 
                     return Snippet.Blank.Combine(Configuration.Options, copy, add);
@@ -196,17 +196,22 @@ namespace Fluentify.Syntax
 
         private sealed class DictionaryIdentifiers
         {
-            internal DictionaryIdentifiers(Subject subject, string value)
+            internal DictionaryIdentifiers(Subject subject, string value, DictionaryType dictionary)
             {
                 HashSet<string> reserved = GetReservedNames(subject);
 
                 Current = ParameterName.Available(reserved, "current");
                 Discard = reserved.Contains("_") ? string.Empty : "_ = ";
                 Entry = ParameterName.Available(reserved, "entry");
+                EntryKeyArgument = GetStaticArgument(dictionary.KeyType, $"{Entry}.Key");
+                EntryValueArgument = GetStaticArgument(dictionary.ValueType, $"{Entry}.Value");
                 Key = ParameterName.Available(reserved, "key");
+                KeyArgument = GetStaticArgument(dictionary.KeyType, Key);
                 StoredKey = ParameterName.Available(reserved, "storedKey");
+                StoredKeyArgument = GetStaticArgument(dictionary.KeyType, StoredKey);
                 Updated = ParameterName.Available(reserved, "updated");
                 Value = value;
+                ValueArgument = GetStaticArgument(dictionary.ValueType, Value);
                 Values = ParameterName.Available(reserved, "values");
             }
 
@@ -216,15 +221,43 @@ namespace Fluentify.Syntax
 
             internal string Entry { get; }
 
+            internal string EntryKeyArgument { get; }
+
+            internal string EntryValueArgument { get; }
+
             internal string Key { get; }
 
+            internal string KeyArgument { get; }
+
             internal string StoredKey { get; }
+
+            internal string StoredKeyArgument { get; }
 
             internal string Updated { get; }
 
             internal string Value { get; }
 
+            internal string ValueArgument { get; }
+
             internal string Values { get; }
+
+            private static string GetStaticArgument(string type, string expression)
+            {
+                switch (type)
+                {
+                    case "dynamic":
+
+                        return $"(object){expression}";
+
+                    case "dynamic?":
+
+                        return $"(object?){expression}";
+
+                    default:
+
+                        return expression;
+                }
+            }
         }
     }
 }

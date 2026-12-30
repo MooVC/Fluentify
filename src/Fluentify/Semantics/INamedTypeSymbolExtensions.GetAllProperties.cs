@@ -37,7 +37,16 @@
             var shortcuts = new Resolver(symbol, compilation, reportDiagnostic, cancellationToken, reportInvalidCollectionDescriptor);
             var mutable = new List<IPropertySymbol>();
 
-            foreach (IPropertySymbol property in symbol.GetVisibleProperties())
+            IEnumerable<IPropertySymbol> inaccessible = symbol
+                .GetMembers()
+                .OfType<IPropertySymbol>()
+                .Where(property => !IsAccessibleFromExtensions(property, symbol.ContainingAssembly));
+
+            IEnumerable<IPropertySymbol> properties = symbol
+                .GetVisibleProperties()
+                .Concat(inaccessible);
+
+            foreach (IPropertySymbol property in properties)
             {
                 if (cancellationToken.IsCancellationRequested)
                 {

@@ -72,20 +72,9 @@ namespace Fluentify.Semantics.Shortcut
 
         private static IPropertySymbol FindProperty(INamedTypeSymbol element, string name)
         {
-            for (INamedTypeSymbol type = element; type != default; type = type.BaseType)
-            {
-                IPropertySymbol property = type
-                    .GetMembers(name)
-                    .OfType<IPropertySymbol>()
-                    .FirstOrDefault();
-
-                if (property != default)
-                {
-                    return property;
-                }
-            }
-
-            return default;
+            return element
+                .GetVisibleProperties()
+                .FirstOrDefault(property => property.Name == name);
         }
 
         private static string GetExtensionClass(INamedTypeSymbol element)
