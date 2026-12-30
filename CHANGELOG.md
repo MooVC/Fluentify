@@ -20,9 +20,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Fixed
 
-- Collection shortcuts report `FLTFY19` when they would redirect an existing call or make it ambiguous. The checks cover integer literals, null and multiple arguments that convert to a common generic element type.
+- Collection shortcuts report `FLTFY19` when they would redirect an existing call or make it ambiguous. The checks cover integer literals, null and multiple arguments that convert to a common generic element type, including closed generic structs and structs from referenced assemblies used in the project.
+- Generated extensions preserve `unmanaged` constraints. Shortcut conflict checks exclude conversion targets that cannot satisfy the element type constraints.
 - Fluentify generates extensions once per partial type and skips writable base properties hidden by accessible members. Private and protected members, property accessors and nested generic types no longer suppress accessible base setters.
-- Inherited record parameters honor nullability and `[SkipAutoInitialization]`. A custom `Deconstruct` overload no longer causes Fluentify to inherit a secondary constructor's descriptor from a referenced record.
+- Inherited record parameters honor nullability and `[SkipAutoInitialization]`. A custom `Deconstruct` overload no longer causes Fluentify to inherit a secondary constructor's descriptor from a referenced record. Positional descriptors survive when another parameter is backed by a field or a nonpublic property.
 - Dictionary append and replacement validate the keys and values of each entry. Immutable dictionary setters retain the supplied value even when it compares equal to the old one. Dictionary updates accept nullable generic values and distinguish `dynamic` keys and values from type parameters named `@dynamic`.
 - Appending to a `HashSet<T>` or `SortedSet<T>` preserves its comparer.
 - Derived records honor positional descriptors across assemblies. Descriptor checks now include inherited and default names, and preserve explicit overrides during code fixes.

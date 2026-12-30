@@ -46,7 +46,9 @@ public sealed class WhenGetExtensionDeclarationIsCalled
     }
 
     [Test]
-    public void GivenContainingAndSubjectTypeParametersThenPreservesConstraintOrder()
+    [Arguments("struct")]
+    [Arguments("unmanaged")]
+    public void GivenContainingAndSubjectTypeParametersThenPreservesConstraintOrder(string constraint)
     {
         var subject = new Subject
         {
@@ -59,7 +61,7 @@ public sealed class WhenGetExtensionDeclarationIsCalled
             ],
             Generics =
             [
-                new Generic { Name = "U", Constraints = ["struct"] },
+                new Generic { Name = "U", Constraints = [constraint] },
                 new Generic { Name = "V" },
             ],
         };
@@ -77,7 +79,7 @@ public sealed class WhenGetExtensionDeclarationIsCalled
         declaration.Arguments[1]
             .ToSnippet(Configuration.Options.Types.Qualifications)
             .ToString()
-            .ShouldBe("where U : struct");
+            .ShouldBe($"where U : {constraint}");
         declaration.Arguments[2].Constraints.ShouldBeEmpty();
     }
 }

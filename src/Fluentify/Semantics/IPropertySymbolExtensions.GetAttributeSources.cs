@@ -142,19 +142,26 @@ namespace Fluentify.Semantics
             }
 
             var constructor = (IMethodSymbol)parameter.ContainingSymbol.OriginalDefinition;
-            string signature = GetExportedPositionalSignature(constructor.ContainingType);
-
-            if (signature != default)
-            {
-                return MatchesPositionalSignature(constructor, signature);
-            }
-
             IMethodSymbol[] deconstructors = constructor.ContainingType
                 .GetMembers("Deconstruct")
                 .OfType<IMethodSymbol>()
                 .Where(method => method.ReturnsVoid && !method.IsStatic && method.Arity == 0)
                 .Where(method => method.Parameters.All(output => output.RefKind == RefKind.Out))
                 .ToArray();
+
+            string signature = GetExportedPositionalSignature(constructor.ContainingType);
+
+            if (signature != default)
+            {
+                IMethodSymbol primary = FindMarkedConstructor(constructor.ContainingType, signature, deconstructors);
+
+                return SymbolEqualityComparer.Default.Equals(primary, constructor);
+            }
+
+            if (constructor.Parameters.Any(input => input.RefKind != RefKind.None))
+            {
+                return false;
+            }
 
             IMethodSymbol generated = deconstructors.FirstOrDefault(IsCompilerGenerated);
 
@@ -180,23 +187,36 @@ namespace Fluentify.Semantics
                 .FirstOrDefault();
         }
 
-        private static bool MatchesPositionalSignature(IMethodSymbol constructor, string signature)
+        private static IMethodSymbol FindMarkedConstructor(INamedTypeSymbol owner, string signature, IMethodSymbol[] deconstructors)
         {
-            if (!HasMatchingProperties(constructor))
+            IMethodSymbol generated = deconstructors.FirstOrDefault(IsCompilerGenerated);
+
+            IMethodSymbol[] candidates = owner.InstanceConstructors
+                .Where(constructor => generated == default
+                    ? deconstructors.Any(method => MatchesDeconstructor(constructor, method, matchNames: false))
+                    : MatchesDeconstructor(constructor, generated, matchNames: true))
+                .ToArray();
+
+            IMethodSymbol[] matches = candidates
+                .Where(constructor => InternalExtensionsGenerator.GetPositionalSignature(constructor) == signature)
+                .ToArray();
+
+            if (matches.Length == 0)
             {
-                return false;
+                matches = candidates
+                    .Where(constructor => constructor.Parameters.Any(input => input.RefKind == RefKind.In))
+                    .Where(constructor => InternalExtensionsGenerator.GetPositionalSignature(constructor, includeModifiers: false) == signature)
+                    .ToArray();
             }
 
-            if (InternalExtensionsGenerator.GetPositionalSignature(constructor) == signature)
+            if (matches.Length > 1)
             {
-                return true;
+                matches = matches
+                    .Where(HasMatchingProperties)
+                    .ToArray();
             }
 
-            bool matchesLegacyNames = constructor.Parameters.Any(input => input.RefKind == RefKind.In)
-                && InternalExtensionsGenerator.GetPositionalSignature(constructor, includeModifiers: false) == signature;
-
-            return matchesLegacyNames && !constructor.ContainingType.InstanceConstructors
-                .Any(other => InternalExtensionsGenerator.GetPositionalSignature(other) == signature && HasMatchingProperties(other));
+            return matches.Length == 1 ? matches[0] : default;
         }
 
         private static bool MatchesDeconstructor(IMethodSymbol constructor, IMethodSymbol deconstructor, bool matchNames)
@@ -211,8 +231,7 @@ namespace Fluentify.Semantics
                 IParameterSymbol input = constructor.Parameters[index];
                 IParameterSymbol output = deconstructor.Parameters[index];
 
-                bool mismatch = input.RefKind != RefKind.None
-                    || !SymbolEqualityComparer.Default.Equals(input.Type, output.Type)
+                bool mismatch = !SymbolEqualityComparer.Default.Equals(input.Type, output.Type)
                     || (matchNames && input.Name != output.Name);
 
                 if (mismatch)

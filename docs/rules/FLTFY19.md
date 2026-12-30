@@ -31,6 +31,8 @@ Collection shortcuts can share a method name when their ordered parameter types 
 
 Consider the types callers can substitute for a generic parameter. For example, when `T` is `int`, `Append(params T[] items)` accepts a `short` and a `char` together. A shortcut named `Append(short quantity, char grade)` would take over that call. Give the shortcut a distinct name such as `AddLine`.
 
+User-defined conversions can have the same effect. If `Cell<string>` accepts implicit conversions from both `int` and `bool`, a call to `Append(1, true)` on `Settings<Cell<string>>` can already append two cells. Fluentify checks concrete type arguments used in the current compilation, including types from referenced assemblies. When other projects choose the type argument later, use a distinct name to avoid redirecting their calls.
+
 Check literal arguments as well. A shortcut taking `int` can intercept `Append(1)` when `Append` already accepts `params byte[]`. A shortcut taking `int?` can make `Append(null)` ambiguous when the existing setter accepts `string`.
 
 A delegate with the same signature as a generated builder can make lambda calls ambiguous. Use a distinct shortcut name in this case and when multiple applicable instance overloads prevent C# from considering the extension method.

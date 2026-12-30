@@ -42,6 +42,9 @@ namespace Fluentify.Syntax
                     case "struct":
                         constraint = constraint.WithNature(Natures.Struct);
                         break;
+                    case "unmanaged":
+                        constraint = constraint.WithNature(Natures.Unmanaged);
+                        break;
                     case "notnull":
                         constraint = constraint.WithNature(Natures.NotNull);
                         break;

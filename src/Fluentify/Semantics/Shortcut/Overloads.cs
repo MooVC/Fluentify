@@ -32,7 +32,6 @@ namespace Fluentify.Semantics.Shortcut
         private readonly Compilation _compilation;
         private readonly List<(IPropertySymbol Symbol, Property Property)> _properties = new List<(IPropertySymbol, Property)>();
         private readonly List<(string Name, ITypeSymbol[] Types, ITypeSymbol BuilderTarget)> _reserved = new List<(string, ITypeSymbol[], ITypeSymbol)>();
-        private INamedTypeSymbol[] _sourceConversionTargets;
 
         internal Overloads(Compilation compilation, CancellationToken cancellationToken)
         {
@@ -179,6 +178,11 @@ namespace Fluentify.Semantics.Shortcut
 
         private bool CanCloseOver(ITypeParameterSymbol parameter, ITypeSymbol argument)
         {
+            if (argument.IsRefLikeType || (parameter.HasUnmanagedTypeConstraint && !argument.IsUnmanagedType))
+            {
+                return false;
+            }
+
             if (parameter.HasValueTypeConstraint && AcceptsNull(argument))
             {
                 return false;
@@ -337,24 +341,15 @@ namespace Fluentify.Semantics.Shortcut
             bool MatchesTarget(ITypeSymbol candidate) => CanCloseOver(parameter, candidate)
                 && values.All(value => CanRedirectValue(value, candidate));
 
-            return values.Any(MatchesTarget)
+            return values.Length == 0
+                || values.Any(MatchesTarget)
                 || _numericTargets.Any(type => MatchesTarget(_compilation.GetSpecialType(type)))
                 || GetConversionTargets(values)
                     .Any(MatchesTarget)
-                || GetSourceConversionTargets()
+                || ConversionTargets
+                    .For(_compilation, _cancellationToken)
+                    .Find(parameter, values, (value, candidate) => CanRedirectValue(value, candidate), _cancellationToken)
                     .Any(MatchesTarget);
-        }
-
-        private IEnumerable<INamedTypeSymbol> GetSourceConversionTargets()
-        {
-            _sourceConversionTargets = _sourceConversionTargets ?? _compilation
-                .GetSymbolsWithName(_ => true, SymbolFilter.Type, _cancellationToken)
-                .OfType<INamedTypeSymbol>()
-                .Where(type => type.TypeKind == TypeKind.Struct && !type.IsGenericType && !type.IsRefLikeType)
-                .Where(type => !type.GetMembers(WellKnownMemberNames.ImplicitConversionName).IsEmpty)
-                .ToArray();
-
-            return _sourceConversionTargets;
         }
 
         private bool MatchesElement(ITypeSymbol argument, ITypeSymbol element, bool includeNull = false)

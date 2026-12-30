@@ -98,9 +98,13 @@ public sealed partial class WhenShortcutsAreGenerated
             .ShouldBeEmpty();
     }
 
-    private static Compilation Generate(string name, string source, ImmutableArray<MetadataReference> references)
+    private static Compilation Generate(
+        string name,
+        string source,
+        ImmutableArray<MetadataReference> references,
+        LanguageVersion? language = default)
     {
-        var options = new CSharpParseOptions(Records.LanguageVersion);
+        var options = new CSharpParseOptions(language ?? Records.LanguageVersion);
         var compilation = CSharpCompilation.Create(
             name,
             [CSharpSyntaxTree.ParseText(source, options)],

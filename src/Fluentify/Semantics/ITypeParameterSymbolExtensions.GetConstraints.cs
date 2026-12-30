@@ -29,7 +29,7 @@
 
             if (parameter.HasValueTypeConstraint)
             {
-                constraints.Add("struct");
+                constraints.Add(parameter.HasUnmanagedTypeConstraint ? "unmanaged" : "struct");
             }
 
             if (parameter.HasNotNullConstraint)

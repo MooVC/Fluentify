@@ -596,14 +596,15 @@ public sealed partial class WhenShortcutsAreGenerated
     private static async Task<(ImmutableArray<Diagnostic> Diagnostics, INamedTypeSymbol Extensions)> GenerateAsync(
         string source,
         string extensionType = "SettingsExtensions",
-        LanguageVersion? language = default)
+        LanguageVersion? language = default,
+        MetadataReference? dependency = default)
     {
         ImmutableArray<MetadataReference> references = await Classes.ReferenceAssemblies.ResolveAsync(LanguageNames.CSharp, CancellationToken.None);
         var options = new CSharpParseOptions(language ?? Classes.LanguageVersion);
         var compilation = CSharpCompilation.Create(
             "Shortcuts",
             [CSharpSyntaxTree.ParseText(source, options)],
-            references,
+            dependency is null ? references : references.Add(dependency),
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
         GeneratorDriver driver = CSharpGeneratorDriver.Create(
             [

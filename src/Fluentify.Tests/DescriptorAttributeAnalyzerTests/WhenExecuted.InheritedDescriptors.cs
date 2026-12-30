@@ -33,6 +33,34 @@ public partial class WhenExecuted
         }
 
         [Test]
+        [Arguments("Name", "public class Name<T> { }")]
+        [Arguments("get_Value", "public int Value { get; set; }")]
+        public async Task GivenAnAccessibleBasePropertyThenItsDescriptorRemainsReserved(string inherited, string member)
+        {
+            // Arrange
+            ExpectedDiagnostics.Add(Duplicate("WithAge", "Age", inherited, "User"));
+            TestCode = $$"""
+                using Fluentify;
+
+                public class Person
+                {
+                    [Descriptor("WithAge")]
+                    public string {{inherited}} { get; set; }
+                }
+
+                [Fluentify]
+                public sealed class User : Person
+                {
+                    {{member}}
+                    public int {|#0:Age|} { get; set; }
+                }
+                """;
+
+            // Act & Assert
+            await ActAndAssertAsync();
+        }
+
+        [Test]
         public async Task GivenTwoDefaultNamesThatCollideThenTheSecondPropertyIsReported()
         {
             // Arrange

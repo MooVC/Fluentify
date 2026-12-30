@@ -150,12 +150,15 @@ public sealed class WhenGetConstraintsIsCalled
     }
 
     [Test]
-    public void GivenValueTypeConstraintThenReturnsStructConstraint()
+    [Arguments(false, "struct")]
+    [Arguments(true, "unmanaged")]
+    public void GivenAValueTypeConstraintThenItsSpecificRestrictionIsPreserved(bool isUnmanaged, string expected)
     {
         // Arrange
         ITypeParameterSymbol parameter = Substitute.For<ITypeParameterSymbol>();
         _ = parameter.HasReferenceTypeConstraint.Returns(false);
         _ = parameter.HasValueTypeConstraint.Returns(true);
+        _ = parameter.HasUnmanagedTypeConstraint.Returns(isUnmanaged);
         _ = parameter.HasNotNullConstraint.Returns(false);
         _ = parameter.ConstraintTypes.Returns([]);
         _ = parameter.HasConstructorConstraint.Returns(false);
@@ -166,6 +169,6 @@ public sealed class WhenGetConstraintsIsCalled
         // Assert
         result
             .ShouldHaveSingleItem()
-            .ShouldBe("struct");
+            .ShouldBe(expected);
     }
 }

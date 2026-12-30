@@ -31,6 +31,8 @@ Two writable properties on a Fluentify type would generate the same update name.
 
 Descriptor values map directly to generated extension method names. Duplicate descriptor values on a single type would produce method name collisions and ambiguous intent, so each descriptor must be unique.
 
+A nested type such as `Name<T>` leaves an inherited `Name` property accessible. The compiler-generated getter for `Value` also leaves an inherited property called `get_Value` accessible. Both inherited properties still contribute their descriptors.
+
 ## Noncompliant Code Example
 
 ```csharp

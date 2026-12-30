@@ -3,6 +3,7 @@ namespace Fluentify.RecordGeneratorTests;
 using System.Collections.Immutable;
 using Fluentify.Snippets;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Emit;
 
 public sealed partial class WhenShortcutsAreGenerated
@@ -16,6 +17,59 @@ public sealed partial class WhenShortcutsAreGenerated
             public User Update() => this.WithName("Jane");
         }
         """;
+
+    [Test]
+    [Arguments("public readonly int Code = Code;", false)]
+    [Arguments("private int Code { get; init; } = Code;", false)]
+    [Arguments("protected int Code { get; init; } = Code;", false)]
+    [Arguments("internal int Code { get; init; } = Code;", false)]
+    [Arguments("public int Code { get; init; } = Code;", false)]
+    [Arguments("public readonly int Code = Code;", true)]
+    [Arguments("private int Code { get; init; } = Code;", true)]
+    public async Task GivenARecordWithAnExplicitPositionalMemberThenItsOtherDescriptorsAreInherited(string member, bool custom)
+    {
+        // Arrange
+        string deconstructor = custom
+            ? "public void Deconstruct(out string name, out int code) => (name, code) = (Name, Code);"
+            : "public void Deconstruct(out string name, out long code) => (name, code) = (Name, Code);";
+        string library = $$"""
+            using Fluentify;
+
+            [Fluentify]
+            public partial record Person([Descriptor("Named")] string Name, int Code)
+            {
+                {{member}}
+
+                public Person([Ignore] string Name, long Code) : this(Name, (int)Code) { }
+
+                {{deconstructor}}
+            }
+            """;
+        const string Consumer = """
+            using Fluentify;
+
+            [Fluentify]
+            public sealed partial record User(string Name) : Person(Name, 1)
+            {
+                public User Update() => this.Named("Jane");
+            }
+            """;
+        ImmutableArray<MetadataReference> references = await GetRecordReferencesAsync(library, LanguageVersion.CSharp10);
+
+        // Act
+        Compilation compilation = Generate("PositionalMemberMetadata", Consumer, references);
+
+        // Assert
+        INamedTypeSymbol extensions = compilation.GlobalNamespace
+            .GetTypeMembers("UserExtensions")
+            .ShouldHaveSingleItem();
+        extensions
+            .GetMembers("Named")
+            .ShouldHaveSingleItem();
+        extensions
+            .GetMembers("WithName")
+            .ShouldBeEmpty();
+    }
 
     [Test]
     [Arguments("Descriptor(\"Rename\")", "")]
@@ -455,10 +509,10 @@ public sealed partial class WhenShortcutsAreGenerated
             .ShouldBeEmpty();
     }
 
-    private static async Task<ImmutableArray<MetadataReference>> GetRecordReferencesAsync(string source)
+    private static async Task<ImmutableArray<MetadataReference>> GetRecordReferencesAsync(string source, LanguageVersion? language = default)
     {
         ImmutableArray<MetadataReference> references = await Records.ReferenceAssemblies.ResolveAsync(LanguageNames.CSharp, CancellationToken.None);
-        Compilation library = Generate("RecordsLibrary", source, references);
+        Compilation library = Generate("RecordsLibrary", source, references, language);
         using var stream = new MemoryStream();
         EmitResult result = library.Emit(stream);
         result.Success.ShouldBeTrue(string.Join(Environment.NewLine, result.Diagnostics));
