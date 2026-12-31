@@ -6,13 +6,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 # [Unreleased]
 
+# [4.2.0] - 2026-12-31
+
+## Upgrading from 4.1.0
+
+**Inherited record parameters now honor their declared attributes.** This fixes a defect in 4.1.0 and can require changes to existing callers.
+
+- For `Child([Descriptor("Named")] string Name) : Parent(Name)`, change `child.WithName("Sam")` to `child.Named("Sam")`. If the base record also uses `[Fluentify]`, the old call can return the base type. Use `[Descriptor("WithName")]` to retain the old setter name.
+- `[Hide]` makes the setter internal and `[Ignore]` omits it. Check callers that previously used a public setter.
+- With `[SkipAutoInitialization]`, supply an instance or initialize the property before calling the builder. A null value can now cause `NotSupportedException`.
+
+See the [4.2.0 release notes](docs/releases/4.2.0.md) for a migration example.
+
 ## Added
 
-- `[Descriptor(Set = "WithHeader", Remove = "WithoutHeader")]` generates typed dictionary updates. Setting an equivalent key replaces its value. Both methods preserve the source dictionary and its comparers.
-- Roslyn code fixes and Fix All support for ignored update results, missing `[Fluentify]` annotations, partial records, descriptor capitalization and redundant or ineffective attributes.
-- Collection shortcuts such as `[Shortcut("WithLine", Parameters = new[] { nameof(Line.Code), nameof(Line.Quantity) })]` append one element using typed arguments. They respect custom descriptors on the collection and its elements.
+- Collection shortcuts such as `[Shortcut("WithLine", Parameters = new[] { nameof(Line.Code), nameof(Line.Quantity) })]` append one element using typed arguments. They respect custom descriptors on the collection and its elements. [FLTFY19](docs/rules/FLTFY19.md) reports conflicts with existing overloads.
 - `[Descriptor("Including", Replace = "ReplaceLines", Clear = "ClearLines")]` adds optional replacement and clearing methods alongside the existing append method. [FLTFY20](docs/rules/FLTFY20.md) reports invalid collection descriptors.
 - `[Shortcut("WithoutDescription")]` clears a nullable scalar property on a copy. The shortcut uses the setter named by `[Descriptor]` and respects null-assignment guards.
+- `[Descriptor(Set = "WithHeader", Remove = "WithoutHeader")]` generates typed dictionary updates. Setting an equivalent key replaces its value. Both methods preserve the source dictionary and its comparers.
+- Roslyn code fixes and **Fix All** support ignored update results, missing `[Fluentify]` annotations, partial records, descriptor capitalization and redundant or ineffective attributes. Fluentify checks proposed edits for compiler errors and changes to existing method bindings.
 
 ## Changed
 
@@ -20,17 +32,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Fixed
 
-- Collection shortcuts report `FLTFY19` when they would redirect an existing call or make it ambiguous. The checks cover integer literals, null and multiple arguments that convert to a common generic element type, including closed generic structs and structs from referenced assemblies used in the project.
-- Generated extensions preserve `unmanaged` constraints and escape type parameters named after reserved keywords, such as `@class`. The generated `With` method avoids collisions between type parameters, property arguments and local variables.
-- Records with `dynamic` properties compile when Fluentify generates a parameterless constructor and builder methods. Builders retain runtime overload selection for user-defined instance setters. Inherited properties and dictionaries distinguish `dynamic` from a type parameter named `@dynamic`.
-- Shortcut conflict checks use the actual type arguments together, including on derived types and values returned by factories. Calls in generic methods are protected when both arguments convert to the same element type, even if a type parameter remains open.
-- Fluentify generates extensions once per partial type and skips writable base properties hidden by accessible members. Private and protected members, property accessors and nested generic types no longer suppress accessible base setters.
-- Inherited record parameters honor nullability and `[SkipAutoInitialization]`. A custom `Deconstruct` overload no longer causes Fluentify to inherit a secondary constructor's descriptor from a referenced record. Positional descriptors survive hidden fields, nonpublic properties and changes to tuple element names in `Deconstruct`. Fluentify records the exact primary constructor when several overloads share its parameter names.
-- Dictionary append and replacement validate the keys and values of each entry. Immutable dictionary setters retain the supplied value even when it compares equal to the old one. Dictionary updates accept nullable generic values and distinguish `dynamic` keys and values from type parameters named `@dynamic`.
-- Appending to a `HashSet<T>` or `SortedSet<T>` preserves its comparer.
-- Derived records honor positional descriptors across assemblies. Descriptor checks now include inherited and default names, and preserve explicit overrides during code fixes.
-- Mutable dictionaries without collection options keep the existing append overload for calls with `default` or `null`. Dictionary updates and typed collection shortcuts avoid collisions between generated argument names and generic parameters.
-- Code fixes preserve existing record constructors, avoid conflicting descriptor names and produce a valid discard assignment in the IDE. The capitalization fix is withheld when renaming a generated setter would affect existing callers in the solution. `FLTFY07` preserves property overrides and names that depend on generic type arguments. It still offers to remove redundant descriptors when constraints rule out `bool`.
+- Generate extensions once per partial type and respect member visibility when selecting inherited properties.
+- Preserve descriptors, nullability and `[SkipAutoInitialization]` on inherited positional record parameters, including those declared in referenced assemblies.
+- Preserve `unmanaged` constraints, escape C# keywords in property and type parameter names, and avoid naming collisions in generated `With` methods.
+- Generate valid constructors and builders for `dynamic` properties. Builders use a compatible instance setter when available and otherwise call the generated setter.
+- Generate whole-value setters for rectangular arrays and preserve row types when appending to jagged arrays.
+- Generate valid append methods for mutable dictionaries and collections that implement `ICollection<T>.Add` explicitly, such as `LinkedList<T>`. Preserve nullable collection element types.
+- Preserve the original comparer when appending to a `HashSet<T>` or `SortedSet<T>`.
+- Detect descriptor conflicts with inherited and default method names (`FLTFY13`). Avoid reporting a descriptor as redundant when removing it would change the generated method name (`FLTFY07`).
 
 # [4.1.0] - 2026-12-29
 

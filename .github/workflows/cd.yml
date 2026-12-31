@@ -23,6 +23,8 @@ jobs:
 
   build:
     name: Build, Test & Publish
+    outputs:
+      release_notes: ${{ steps.version.outputs.release_notes }}
     runs-on: windows-2025
     permissions:
       contents: read
@@ -55,6 +57,7 @@ jobs:
       run: dotnet restore ${{ env.solution }} --locked-mode
 
     - name: Extract and Format Version from Tag
+      id: version
       run: |
         if ($env:GITHUB_REF -match '^refs/tags/') {
           $rawTag = $env:GITHUB_REF -replace '^refs/tags/', ''
@@ -68,6 +71,11 @@ jobs:
         echo "version=$numeric" >> $env:GITHUB_ENV
         echo "semantic=$semantic" >> $env:GITHUB_ENV
         echo "informational=$rawTag" >> $env:GITHUB_ENV
+        $notes = "docs/releases/$rawTag.md"
+        if ($rawTag -match '^\d+\.\d+\.\d+$' -and (Test-Path -LiteralPath $notes -PathType Leaf)) {
+          "release_notes=$notes" >> $env:GITHUB_OUTPUT
+          "PackageReleaseNotes=$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/releases/tag/$rawTag" >> $env:GITHUB_ENV
+        }
       shell: pwsh
 
     - name: Build Solution
@@ -84,7 +92,7 @@ jobs:
     - name: Pack Solution
       run: dotnet pack ${{ env.solution }} --configuration ${{ env.configuration }} --no-build --output ./artifacts -p:Version=${{ env.semantic }}
 
-    - name: Test the package with the minimum supported SDK
+    - name: Compare against Fluentify 4.1.0 and test combined features on the minimum SDK
       shell: pwsh
       run: ./scripts/Test-Compatibility.ps1
 
@@ -125,6 +133,49 @@ jobs:
           }
         }
       shell: pwsh
+
+  release:
+    name: Publish GitHub Release
+    needs: build
+    if: github.event_name == 'push' && needs.build.outputs.release_notes != ''
+    runs-on: windows-2025
+    permissions:
+      contents: write
+
+    steps:
+    - name: Checkout release notes
+      uses: actions/checkout@v7.0.1
+      with:
+        persist-credentials: false
+        sparse-checkout: docs/releases
+
+    - name: Publish the tagged release notes
+      shell: pwsh
+      env:
+        GH_TOKEN: ${{ github.token }}
+        RELEASE_NOTES: ${{ needs.build.outputs.release_notes }}
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $tag = $env:GITHUB_REF_NAME
+        $lines = Get-Content -LiteralPath $env:RELEASE_NOTES
+        $title = $lines[0] -replace '^# ', ''
+        $body = ($lines | Select-Object -Skip 1) -join "`n"
+        if (-not $title.StartsWith("${tag}: ") -or [string]::IsNullOrWhiteSpace($body)) {
+          throw "Expected a release title starting with '${tag}: ' followed by release notes."
+        }
+
+        $published = gh release list --repo $env:GITHUB_REPOSITORY --limit 100 --json tagName --jq '.[].tagName'
+        if ($LASTEXITCODE -ne 0) {
+          throw 'Unable to check existing releases.'
+        }
+        if ($tag -in $published) {
+          Write-Host "Release $tag already exists."
+          exit 0
+        }
+
+        $notes = Join-Path $env:RUNNER_TEMP 'release-notes.md'
+        Set-Content -LiteralPath $notes -Value $body.Trim() -Encoding utf8
+        gh release create $tag --repo $env:GITHUB_REPOSITORY --verify-tag --title $title --notes-file $notes
 
   unlist:
     name: Unlist Previous Pre-release Package Versions
